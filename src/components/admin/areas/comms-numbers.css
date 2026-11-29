@@ -1,0 +1,516 @@
+/* Admin › Communications › 2. Phone numbers (areas/communications.jsx, NumbersSection): adding a number in the app
+   (country, type, what it does, area code, how many, search, buy) and releasing one, with typed confirmations. */
+.cnum-money {
+  font-family: var(--numeric, var(--display));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.comms-table td.cnum-number code {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.comms-table td.cnum-nowrap {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+.comms-table-actions .cnum-release-btn,
+.cnum-danger {
+  color: var(--bad);
+}
+
+.comms-table-actions .cnum-release-btn:hover:not(:disabled),
+.cnum-danger:hover:not(:disabled) {
+  border-color: var(--bad-line, color-mix(in oklab, var(--bad) 40%, var(--line)));
+  background: var(--bad-soft);
+}
+
+.cnum-release-row > td {
+  padding: 0 8px 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.cnum-release,
+.cnum-found {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  animation: cnum-rise 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.cnum-release {
+  border: 1px solid var(--bad-line, color-mix(in oklab, var(--bad) 35%, var(--line)));
+  background: color-mix(in oklab, var(--bad-soft) 55%, var(--card));
+}
+
+.cnum-release p,
+.cnum-warn p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.cnum-release p strong {
+  color: var(--ink);
+}
+
+.cnum-warn {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--warn-line, color-mix(in oklab, var(--warn) 35%, var(--line)));
+  border-radius: var(--radius-sm);
+  background: var(--warn-soft);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.cnum-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-size: 12.5px;
+}
+
+.cnum-confirm label {
+  color: var(--ink-2);
+}
+
+.cnum-confirm input,
+.cnum-field select,
+.cnum-field input {
+  min-width: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.cnum-confirm input {
+  flex: 0 1 200px;
+  font-family: var(--mono, ui-monospace, monospace);
+}
+
+.cnum-confirm input:focus-visible,
+.cnum-field select:focus-visible,
+.cnum-field input:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 22%, transparent);
+}
+
+.cnum-confirm .btn-small,
+.cnum-add-head .btn-small,
+.cnum-found .btn-small {
+  margin-left: 0;
+}
+
+.cnum-check {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.cnum-check input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.cnum-check:has(input:disabled) {
+  color: var(--ink-3);
+  cursor: not-allowed;
+}
+
+/* ---- add a number ---- */
+.cnum-add {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+
+.cnum-add-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.cnum-add-head > div {
+  display: grid;
+  flex: 1 1 320px;
+  gap: 2px;
+}
+
+.cnum-add-head h4 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.cnum-add-head p {
+  margin: 0;
+}
+
+.cnum-steps {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cnum-step {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  animation: cnum-rise 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.cnum-step:first-child {
+  border-top: 0;
+  padding-top: 2px;
+}
+
+.cnum-step-n {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink-2);
+  font-family: var(--numeric, var(--display));
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.cnum-step.is-done .cnum-step-n {
+  border-color: color-mix(in oklab, var(--accent) 45%, var(--line));
+  background: var(--surface-selected);
+  color: var(--accent-ink);
+}
+
+.cnum-step-body {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.cnum-fieldset {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.cnum-label,
+.cnum-fieldset > legend {
+  padding: 0;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 650;
+}
+
+.cnum-field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.cnum-field select {
+  width: min(100%, 360px);
+}
+
+.cnum-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 10px 14px;
+  max-width: 600px;
+}
+
+.cnum-pair .cnum-field select {
+  width: 100%;
+}
+
+.cnum-hint {
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.cnum-hint.is-warn {
+  color: var(--warn-ink, var(--warn));
+}
+
+.cnum-types {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+  gap: 8px;
+}
+
+.cnum-type {
+  position: relative;
+  display: grid;
+  gap: 3px;
+  padding: 10px 12px 10px 36px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
+}
+
+.cnum-type:hover {
+  border-color: var(--line-strong);
+}
+
+.cnum-type input {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.cnum-type.is-on {
+  border-color: var(--accent);
+  background: var(--surface-selected);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.cnum-type:has(input:focus-visible) {
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 26%, transparent);
+}
+
+.cnum-type-name {
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.cnum-type-cost {
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+
+.cnum-type-cost b,
+.cnum-cost b {
+  color: var(--ink);
+  font-family: var(--numeric, var(--display));
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+
+.cnum-type small {
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+
+.cnum-caps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+}
+
+.cnum-cap-group {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+
+.cnum-cap-group > span {
+  color: var(--ink-3);
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.cnum-go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: flex-end;
+}
+
+.cnum-go .cnum-field input {
+  width: 88px;
+  font-family: var(--numeric, var(--display));
+}
+
+.cnum-problem {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--bad-line, color-mix(in oklab, var(--bad) 35%, var(--line)));
+  border-radius: var(--radius-sm);
+  background: var(--bad-soft);
+  color: var(--ink);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.cnum-note {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.cnum-note svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.cnum-note.is-ok {
+  border-color: var(--ok-line, color-mix(in oklab, var(--ok) 35%, var(--line)));
+  background: var(--ok-soft);
+}
+
+.cnum-note.is-ok svg {
+  color: var(--ok);
+}
+
+.cnum-note.is-wait {
+  border-color: var(--info-line, color-mix(in oklab, var(--accent) 35%, var(--line)));
+  background: var(--info-soft, var(--surface-selected));
+}
+
+.cnum-note.is-wait svg {
+  color: var(--accent);
+}
+
+/* ---- the numbers a search holds ---- */
+.cnum-found {
+  border: 1px solid color-mix(in oklab, var(--accent) 40%, var(--line));
+  background: var(--card);
+  box-shadow: var(--elev-2);
+}
+
+.cnum-found > header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.cnum-found > header > div {
+  display: grid;
+  gap: 2px;
+}
+
+.cnum-found h5 {
+  margin: 0;
+  font-size: 13.5px;
+}
+
+.cnum-found header small {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.cnum-hold {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.cnum-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cnum-numbers code {
+  display: inline-block;
+  padding: 4px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: var(--numeric, var(--mono));
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cnum-cost {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin: 0;
+  font-size: 12.5px;
+}
+
+.cnum-cost dt {
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+
+.cnum-cost dd {
+  margin: 2px 0 0;
+  color: var(--ink-2);
+}
+
+.cnum-cost b {
+  font-size: 18px;
+}
+
+.cnum-portal {
+  margin: 0;
+}
+
+@keyframes cnum-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cnum-release,
+  .cnum-found,
+  .cnum-step {
+    animation: none;
+  }
+
+  .cnum-type {
+    transition: none;
+  }
+}

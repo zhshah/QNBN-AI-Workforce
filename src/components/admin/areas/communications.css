@@ -1,0 +1,748 @@
+/* Admin › Communications (areas/communications.jsx): the setup checklist and sections read from Azure, then how each
+   channel stands, its identity, its secrets and its test. */
+.comms {
+  display: grid;
+  gap: 14px;
+}
+
+.comms code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
+
+.comms-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  gap: 14px;
+}
+
+.comms-card {
+  align-content: start;
+}
+
+.comms-card > header > .chip {
+  flex: none;
+}
+
+.comms-card.is-attention {
+  border-color: color-mix(in oklab, var(--warn) 45%, var(--line));
+}
+
+.comms-facts {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  font-size: 12.5px;
+}
+
+.comms-facts > div {
+  display: grid;
+  grid-template-columns: minmax(110px, min(38%, 240px)) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.comms-facts dt {
+  color: var(--ink-3);
+}
+
+.comms-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.comms-identity {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.comms-identity svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--ok);
+}
+
+.comms-secrets {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+}
+
+.comms-secrets li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.comms-secrets li > span:first-of-type {
+  flex: 1;
+  min-width: 0;
+}
+
+.comms-secrets li > svg {
+  flex: none;
+  color: var(--ink-3);
+}
+
+/* A key set in the app (SecretField, compact): its own row, Set / Replace / Remove beside it. */
+.comms-secrets li.is-field {
+  display: block;
+}
+
+/* A card's Edit and how its settings stand; Edit opens the settings under them. */
+.comms-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  align-items: center;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.comms-card-actions .set-saved-note,
+.comms-subsection .comms-actions .set-saved-note {
+  flex: 1 1 200px;
+  text-align: right;
+}
+
+/* On this page: every step of the setup and every channel, each with how it stands. */
+.comms-map {
+  display: grid;
+  gap: 8px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.comms-map-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+}
+
+.comms-map-label {
+  flex: 0 0 116px;
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.comms-map ul {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comms-map-item {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  padding: 4px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.comms-map-item:hover {
+  border-color: color-mix(in oklab, var(--accent) 60%, var(--line));
+  color: var(--ink);
+}
+
+.comms-map-item:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 26%, transparent);
+}
+
+.comms-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--ink-3);
+  border-radius: 50%;
+}
+
+.comms-dot.is-ok {
+  border-color: var(--ok);
+  background: var(--ok);
+}
+
+.comms-dot.is-warn {
+  border-color: var(--warn);
+  background: var(--warn);
+}
+
+.comms-dot.is-bad {
+  border-color: var(--bad);
+  background: var(--bad);
+}
+
+.comms-dot.is-off {
+  border-color: var(--line);
+  background: var(--line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comms-map-item {
+    transition: none;
+  }
+}
+
+.comms-test {
+  display: grid;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.comms-test-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.comms-test input {
+  flex: 1 1 200px;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.comms-why,
+.comms-source {
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.comms .adm-int-test.is-warn {
+  border-left: 3px solid var(--warn);
+}
+
+.comms .adm-int-test.is-warn .adm-int-check svg {
+  color: var(--warn);
+}
+
+/* A note's words sit beside its icon, not under it. */
+.comms .adm-note > span {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* ---- the setup: identity, checklist and sections ---- */
+.comms-heading {
+  margin: 8px 0 0;
+  font: 650 15px/1.25 var(--display);
+}
+
+.comms-loading {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.comms-section,
+.comms-card,
+.comms-identity-card {
+  scroll-margin-top: 16px;
+  transition: box-shadow 0.4s ease;
+}
+
+.comms-section:focus,
+.comms-card:focus,
+.comms-identity-card:focus {
+  outline: none;
+}
+
+.comms .is-flash {
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 45%, transparent);
+}
+
+.comms-section > header > .chip {
+  flex: none;
+}
+
+.comms-section h4 {
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+
+.comms-identity-card {
+  display: grid;
+  gap: 10px;
+}
+
+.comms-ids {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 8px 14px;
+  margin: 0;
+  font-size: 12.5px;
+}
+
+.comms-ids dt {
+  color: var(--ink-3);
+}
+
+.comms-ids dd {
+  margin: 2px 0 0;
+}
+
+.comms-value {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+}
+
+.comms-copy {
+  flex: none;
+}
+
+.comms-roles summary,
+.comms-more summary {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.comms-roles ul {
+  display: grid;
+  gap: 12px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comms-roles li {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: 12.5px;
+}
+
+.comms-role-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.comms-role-head strong {
+  flex: 1 1 260px;
+  overflow-wrap: anywhere;
+}
+
+.comms-command {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.comms-command-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.comms-command pre {
+  max-height: 260px;
+  margin: 0;
+  padding: 10px 12px;
+  overflow: auto;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 11.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.comms-checklist {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.comms-checklist > header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.comms-checklist > header > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+.comms-checklist > header > div {
+  flex: 1;
+}
+
+.comms-checklist h3 {
+  margin: 0;
+}
+
+.comms-checklist header p {
+  margin: 2px 0 0;
+  color: var(--ink-3);
+}
+
+.comms-checklist ol {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comms-checklist li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 4px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.comms-checklist li > div {
+  display: grid;
+  gap: 2px;
+}
+
+.comms-checklist li small {
+  color: var(--ink-3);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.comms-checklist li.is-ok > svg {
+  color: var(--ok);
+}
+
+.comms-checklist li.is-warn > svg {
+  color: var(--warn);
+}
+
+.comms-checklist li.is-bad > svg {
+  color: var(--bad);
+}
+
+.comms-checklist li.is-todo > svg,
+.comms-checklist li.is-off > svg,
+.comms-checklist li.is-unknown > svg {
+  color: var(--ink-3);
+}
+
+.comms-warn,
+.comms-bad {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.comms-warn {
+  padding: 8px 10px;
+  border-left: 3px solid var(--warn);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.comms-bad {
+  color: var(--bad);
+}
+
+.comms-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.comms-actions a,
+.comms-actions .btn-small {
+  text-decoration: none;
+}
+
+.comms-subsection {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.comms-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-size: 12.5px;
+}
+
+.comms-row input:not([type="checkbox"], [type="radio"]),
+.comms-row select {
+  flex: 1 1 200px;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.comms-at {
+  color: var(--ink-3);
+  font-size: 12.5px;
+}
+
+.comms-choices {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comms-choice {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.comms-choice small {
+  color: var(--ink-3);
+}
+
+.comms-choice.is-on,
+.comms-choice:hover {
+  border-color: var(--accent);
+}
+
+.comms-checked {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.comms-checked .btn-primary {
+  justify-self: start;
+}
+
+.comms-more {
+  display: grid;
+  gap: 8px;
+}
+
+.comms-more[open] > summary {
+  margin-bottom: 6px;
+}
+
+.comms-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.comms-table-wrap {
+  overflow-x: auto;
+}
+
+.comms-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.comms-table th {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-3);
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.comms-table td {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.comms-table td .chip + .chip {
+  margin-left: 4px;
+}
+
+.comms-table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.comms-types {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+
+.comms-types.is-warn {
+  color: var(--warn);
+}
+
+.comms-types .adm-link {
+  margin-left: 6px;
+}
+
+.comms-domains {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comms-domain {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+}
+
+.comms-domain.is-error {
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+
+.comms-domain-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.comms-domain-head > svg {
+  color: var(--accent);
+}
+
+.comms-verify {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.comms-verify-item {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.comms-senders {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+}
+
+.comms-senders li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.comms-senders li > span:first-of-type {
+  flex: 1;
+  min-width: 0;
+}
+
+.comms-senders li > svg {
+  flex: none;
+  color: var(--ink-3);
+}
+
+@media (max-width: 720px) {
+  .comms-checklist li {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .comms-checklist li > .chip,
+  .comms-checklist li > button,
+  .comms-checklist li > span:last-child {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+/* The shared .btn-small leans right (margin-left: auto): in these rows it sits with the others. */
+.comms-actions .btn-small,
+.comms-row .btn-small,
+.comms-table-actions .btn-small,
+.comms-value .btn-small {
+  margin-left: 0;
+}

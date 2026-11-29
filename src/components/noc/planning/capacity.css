@@ -1,0 +1,492 @@
+/* Network planning › Capacity. Prefix cap- (the shared kit is planning.css, pl-). */
+.cap-root {
+  container: cap / inline-size;
+}
+.cap-hero .aur-actions {
+  flex: none;
+}
+.cap-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+.cap-map .vz-map-stage {
+  height: clamp(360px, 52vh, 560px);
+}
+.cap-map-card .aur-card-head,
+.cap-all .aur-card-head {
+  flex-wrap: wrap;
+}
+.cap-hot-card .aur-card-body {
+  max-height: clamp(420px, 60vh, 650px);
+  overflow-y: auto;
+}
+.cap-hot-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cap-hot {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgb(148 170 214 / 0.04);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+.cap-hot:hover {
+  background: var(--surface-hover);
+}
+.cap-hot.is-on {
+  border-color: color-mix(in srgb, var(--pl-info) 60%, transparent);
+  background: var(--surface-selected);
+}
+.cap-hot:focus-visible,
+.cap-row-btn:focus-visible,
+.cap-capex-toggle:focus-visible {
+  outline: 2px solid var(--focus, #8fb0ff);
+  outline-offset: 2px;
+}
+.cap-hot-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cap-hot-pct {
+  margin-left: auto;
+  font: 650 16px / 1 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.cap-hot-name {
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cap-hot-facts {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+.cap-hot-up {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-2);
+  font-size: 11.5px;
+}
+.cap-hot-up strong {
+  color: var(--pl-bad);
+}
+.cap-hot-ai {
+  display: flex;
+  min-width: 0;
+}
+.cap-bad {
+  color: var(--pl-bad) !important;
+  font-weight: 650;
+}
+.cap-warn {
+  color: var(--pl-warn) !important;
+  font-weight: 650;
+}
+.cap-ok {
+  color: var(--pl-ok) !important;
+}
+
+/* ---------- one cable ---------- */
+.cap-detail .aur-card-head {
+  flex-wrap: wrap;
+}
+.cap-detail-title {
+  min-width: 0;
+}
+.cap-detail-title h2 {
+  margin: 0;
+  font: 600 15.5px / 1.25 var(--display);
+}
+.cap-reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0 0 12px;
+  padding: 0;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  list-style: none;
+}
+.cap-reasons li::before {
+  content: "●";
+  margin-right: 6px;
+  color: var(--pl-warn);
+}
+.cap-budget {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.cap-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.cap-facts div {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.cap-facts dt {
+  color: var(--ink-3);
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.cap-facts dd {
+  margin: 0;
+  font: 650 15px / 1.2 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.cap-facts small {
+  color: var(--ink-3);
+  font-size: 11px;
+}
+.cap-grid3 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+}
+.cap-grid2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 14px;
+}
+.cap-panel {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgb(148 170 214 / 0.03);
+}
+.cap-panel h3,
+.cap-h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 8px;
+  font: 600 13px / 1.3 var(--display);
+}
+.cap-h3 {
+  margin: 18px 0 10px;
+  font-size: 14px;
+}
+.cap-h3-small {
+  margin: 12px 0 6px;
+  color: var(--ink-2);
+  font: 600 12px / 1.3 var(--text);
+}
+.cap-panel-sub {
+  margin: -4px 0 10px;
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+.cap-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+}
+.cap-ducts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.cap-duct {
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  border: 1.5px solid var(--line-strong, var(--line));
+  border-radius: 999px;
+}
+.cap-sub {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid transparent;
+  vertical-align: middle;
+}
+.cap-sub.is-this { background: var(--pl-info); }
+.cap-sub.is-legacy { background: var(--pl-muted); }
+.cap-sub.is-shared { background: var(--pl-ai); }
+.cap-sub.is-repair { border-color: var(--pl-warn); border-style: dashed; }
+.cap-sub.is-free { border-color: var(--pl-ok); border-style: dotted; }
+.cap-duct-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  color: var(--ink-2);
+  font-size: 11.5px;
+  list-style: none;
+}
+.cap-duct-list .cap-sub {
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+}
+.cap-closures {
+  display: grid;
+  gap: 8px;
+  max-height: 260px;
+  margin: 0;
+  padding: 0 4px 0 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.cap-closures li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(60px, 0.9fr) auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.cap-closure-id {
+  min-width: 0;
+}
+.cap-closure-id b,
+.cap-closure-id small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cap-closure-id small {
+  color: var(--ink-3);
+}
+.cap-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+/* The upgrade options and, for a hot cable, the AI workforce preparing the upgrade beside them. */
+.cap-up.has-ai {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(380px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.cap-up-options {
+  min-width: 0;
+}
+.cap-up.has-ai .wkf-panel {
+  margin-top: 12px;
+}
+.cap-option {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgb(148 170 214 / 0.035);
+}
+.cap-option.is-recommended {
+  border-color: transparent;
+  background: linear-gradient(150deg, rgb(167 139 250 / 0.12), transparent 60%), var(--card);
+}
+.cap-option.is-off {
+  opacity: 0.72;
+}
+.cap-option header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.cap-option h4 {
+  margin: 0;
+  font: 600 14px / 1.3 var(--display);
+}
+.cap-option p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.cap-option-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 12px;
+  margin: 4px 0;
+}
+.cap-option-facts dt {
+  color: var(--ink-3);
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.cap-option-facts dd {
+  margin: 0;
+  font: 650 13.5px / 1.3 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+p.cap-option-note {
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+.cap-capex-toggle {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-ink, var(--accent));
+  font: 600 12px var(--text);
+  cursor: pointer;
+}
+.cap-capex {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.cap-capex td {
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line-2, var(--line));
+}
+.cap-capex td + td {
+  padding-left: 12px;
+  text-align: right;
+}
+.cap-capex-total td {
+  border-bottom: 0;
+  font-weight: 700;
+}
+.cap-orders {
+  table-layout: fixed;
+}
+.cap-orders th:first-child { width: 22%; }
+.cap-orders th:nth-child(3) { width: 12%; }
+.cap-orders th:nth-child(4) { width: 18%; }
+.cap-orders th:nth-child(5) { width: 15%; }
+.cap-clip {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cap-plans {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cap-plans li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: baseline;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line-2, var(--line));
+  font-size: 12px;
+}
+.cap-plans li > span:nth-child(2) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cap-circuits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+/* ---------- every cable ---------- */
+.cap-table-wrap {
+  max-height: 480px;
+}
+.cap-table {
+  table-layout: fixed;
+}
+.cap-table th:first-child { width: 34%; }
+.cap-table .cap-col-tier { width: 10%; }
+.cap-table th:nth-child(3) { width: 18%; }
+.cap-table th:nth-child(4),
+.cap-table th:nth-child(5),
+.cap-table th:nth-child(6) { width: 9%; }
+.cap-row-btn {
+  display: grid;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cap-row-btn small {
+  overflow: hidden;
+  color: var(--ink-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cap-use {
+  display: grid;
+  grid-template-columns: minmax(40px, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.cap-assumptions {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 4px 16px 16px 32px;
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+
+@container cap (max-width: 1240px) {
+  .cap-grid3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .cap-grid3 > :first-child { grid-column: 1 / -1; }
+  .cap-budget { grid-template-columns: minmax(0, 1fr); }
+  .cap-up.has-ai { grid-template-columns: minmax(0, 1fr); }
+}
+@container cap (max-width: 980px) {
+  .cap-main,
+  .cap-grid2,
+  .cap-options { grid-template-columns: minmax(0, 1fr); }
+  .cap-hot-card .aur-card-body { max-height: 420px; }
+  .cap-table .cap-col-tier { display: none; }
+}
+@container cap (max-width: 640px) {
+  .cap-grid3 { grid-template-columns: minmax(0, 1fr); }
+  .cap-facts,
+  .cap-option-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cap-hot {
+    transition: none;
+  }
+}

@@ -1,0 +1,333 @@
+/* Admin's platform areas (the AI control center's Models tab, data-storage.jsx, organisation.jsx, copilot-mcp-sign-in.jsx) and the
+   platform groups' editors (editors/platform.*.jsx): how the services stand, checks, the restart, the deployment's part. */
+.plat {
+  display: grid;
+  gap: 14px;
+}
+
+.plat code,
+.plat-test code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  font-size: 11.5px;
+}
+
+.plat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 14px;
+}
+
+.plat-card {
+  align-content: start;
+}
+
+.plat-card > header > .chip {
+  flex: none;
+}
+
+.plat-card.is-attention {
+  border-color: color-mix(in oklab, var(--warn) 45%, var(--line));
+}
+
+/* A card's own actions (Edit, Check…) and how its settings stand; Edit opens the settings under them. */
+.plat-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  align-items: center;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-2, var(--line));
+}
+
+.plat-card-actions .set-saved-note {
+  flex: 1 1 200px;
+  text-align: right;
+}
+
+.plat-card > .plat-test {
+  margin-top: -2px;
+}
+
+/* A note's words sit beside its icon, not under it. */
+.plat .adm-note > span {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* No Key Vault yet: said once for a list of keys, with where to connect one. */
+.plat-novault {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.plat-novault > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+.plat-novault .adm-link {
+  display: inline;
+  font-size: inherit;
+}
+
+/* The keys and secrets an area lists, each set in the app and kept in Key Vault (SecretField). */
+.plat-secret-list {
+  display: grid;
+  gap: 2px;
+}
+
+.plat-secret-list > .sec-field {
+  padding: 8px 2px;
+  border-top: 1px solid var(--line-2, var(--line));
+}
+
+.plat-secret-list > .sec-field:first-child {
+  border-top: 0;
+}
+
+/* Data & storage › Key Vault: every key and secret the platform uses, by the area that uses it. */
+.plat-vault-list {
+  display: grid;
+  gap: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-2, var(--line));
+}
+
+.plat-vault-list h4 {
+  margin: 0;
+  font: 650 14px/1.3 var(--display);
+}
+
+.plat-vault-area {
+  display: grid;
+  gap: 8px;
+}
+
+.plat-vault-area h5 {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.plat-vault-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  gap: 10px;
+  align-items: start;
+}
+
+.plat-facts {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  font-size: 12.5px;
+}
+
+.plat-facts > div {
+  display: grid;
+  grid-template-columns: minmax(110px, min(38%, 240px)) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.plat-facts dt {
+  color: var(--ink-3);
+}
+
+.plat-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.plat-restart {
+  align-items: flex-start;
+  margin: 0;
+  border: 1px solid color-mix(in oklab, var(--warn) 55%, var(--line));
+}
+
+.plat-restart > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--warn);
+}
+
+.plat-restart-text {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+
+.plat-restart-text ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.plat-restart-text small {
+  color: var(--ink-3);
+}
+
+.plat-check {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.plat-check-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.plat-check-row small {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.plat-test {
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.plat-test.is-warn {
+  border-left: 3px solid var(--warn);
+}
+
+.plat-test .adm-int-check.is-ok svg {
+  color: var(--ok);
+}
+
+.plat-test .adm-int-check.is-bad svg {
+  color: var(--bad);
+}
+
+.plat-test .adm-int-check.is-warn svg {
+  color: var(--warn);
+}
+
+.plat-test .adm-int-check svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.plat-deployment-group {
+  display: grid;
+  gap: 6px;
+}
+
+.plat-deployment-group p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+
+.plat-deployment-group ul {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+}
+
+.plat-deployment-group li {
+  display: grid;
+  grid-template-columns: minmax(150px, max-content) minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+
+.plat-deployment-group li > span:nth-child(2) {
+  color: var(--ink-3);
+}
+
+.plat-value {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  text-align: right;
+}
+
+/* Copilot & MCP sign-in: full control for another organisation's people is a decision, never a default. */
+.plat-danger {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in oklab, var(--bad) 55%, var(--line));
+  border-left: 4px solid var(--bad);
+  border-radius: var(--radius-sm);
+  background: color-mix(in oklab, var(--bad) 8%, var(--surface));
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.plat-danger strong {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--bad);
+}
+
+.plat-danger label {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-weight: 600;
+}
+
+.plat-danger input {
+  margin-top: 3px;
+}
+
+.plat-warnings {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+}
+
+.plat-warnings li {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  color: var(--ink-2);
+}
+
+.plat-warnings svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--warn);
+}
+
+.plat-role select {
+  width: 100%;
+}
+
+@media (max-width: 700px) {
+  .plat-deployment-group li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .plat-value {
+    text-align: left;
+  }
+}

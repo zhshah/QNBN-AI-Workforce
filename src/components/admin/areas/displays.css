@@ -1,0 +1,81 @@
+/* Admin › Displays: the guide above the cards (areas/displays.jsx). */
+.dsp-guide {
+  display: grid;
+  gap: 12px;
+  padding: 14px 18px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-1, var(--card));
+}
+
+.dsp-guide > header {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.dsp-guide > header > svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--accent);
+}
+
+.dsp-guide > header span {
+  display: grid;
+  gap: 2px;
+}
+
+.dsp-guide > header b {
+  font: 650 14.5px/1.25 var(--display);
+}
+
+.dsp-guide > header small {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.dsp-guide ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 8px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dsp-guide li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.dsp-guide li > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+.dsp-guide li b {
+  color: var(--ink);
+}
+
+.dsp-guide nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dsp-guide nav .btn-small {
+  gap: 6px;
+  margin-left: 0;
+}
+
+.dsp-guide nav em {
+  color: var(--accent);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 650;
+}

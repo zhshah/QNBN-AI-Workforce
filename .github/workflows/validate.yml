@@ -1,0 +1,116 @@
+name: Validate
+
+# On every push and pull request, nothing is deployed and nothing touches Azure:
+#   - the infrastructure compiles (infra/main.bicep for azd, infra/app.bicep for the enterprise script, infra/front-door.bicep
+#     for Azure Front Door, and every module);
+#   - the enterprise deployment script parses and plans a public and a private deployment (hub DNS, internal ingress, a Key
+#     Vault, a private registry and alerts), and the deployment kit's self-test passes (Deployment/scripts/Test-Kit.ps1);
+#   - the app builds (React console with Vite, every server module's syntax);
+#   - the container image builds from the Dockerfile, the same build azd and the enterprise script run in Azure.
+on:
+  push:
+    branches: [main, Build-V2]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  infrastructure:
+    name: Infrastructure (Bicep, Azure Verified Modules)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: infra
+      - name: Compile the templates
+        run: |
+          az bicep install
+          az bicep build --file infra/main.bicep --stdout > /dev/null
+          az bicep build --file infra/app.bicep --stdout > /dev/null
+          az bicep build --file infra/front-door.bicep --stdout > /dev/null
+          for module in infra/modules/*.bicep; do az bicep build --file "$module" --stdout > /dev/null; done
+
+  enterprise-script:
+    name: Enterprise script (plan only)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            infra
+            scripts
+      - name: Parse
+        shell: pwsh
+        run: |
+          $tokens = $null; $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("$PWD/scripts/deploy-enterprise.ps1", [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count) { $errors | ForEach-Object { Write-Error "$($_.Extent.StartLineNumber): $($_.Message)" }; exit 1 }
+      - name: Plan a public deployment
+        shell: pwsh
+        run: ./scripts/deploy-enterprise.ps1 -ResourceGroupName rg-frontier-ci -Location swedencentral -PlanOnly
+      - name: Plan a private deployment (existing VNet, hub DNS zones, internal ingress, Key Vault, private registry, alerts)
+        shell: pwsh
+        run: >
+          ./scripts/deploy-enterprise.ps1 -ResourceGroupName rg-frontier-ci -Location swedencentral
+          -DeploymentMode Private -IngressMode Internal -VNetResourceGroupName rg-networking -VNetName corp-vnet
+          -SubnetName container-apps-subnet -PrivateEndpointSubnetName pe-subnet
+          -PrivateDnsZoneSubscriptionId 00000000-0000-0000-0000-000000000000
+          -PrivateDnsZoneResourceGroupName rg-private-dns-zones -EnableTeams
+          -CreateKeyVault -PrivateRegistry -AlertEmails ops@contoso.com -IndustryEdition telecom -PlanOnly
+
+  deployment-kit:
+    name: Deployment kit (offline self-test)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            Deployment
+            infra
+            scripts
+            server
+      - name: Parse every script, check the module, validate and plan the examples, check the template's placeholders
+        shell: pwsh
+        run: ./Deployment/scripts/Test-Kit.ps1
+
+  app:
+    name: App (Node.js 24, React, Vite)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Every folder the tests read: infra (the sign-in exclusions) and Deployment (the parameter file) too.
+          sparse-checkout: |
+            public
+            src
+            server
+            scripts
+            test
+            infra
+            Deployment
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Check the syntax of every server module and script
+        run: find server scripts \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n 1 node --check
+      - name: Unit tests (orchestrator plans and permissions, the network twin, the edition's processes; no Azure)
+        run: npm test
+
+  container:
+    name: Container image
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            public
+            src
+            server
+            scripts
+      - name: Build the image (the Dockerfile azd and the enterprise script build in Azure Container Registry)
+        run: docker build --tag frontier-workforce:ci .

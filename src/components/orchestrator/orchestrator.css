@@ -1,0 +1,2490 @@
+/* The AI Orchestrator: conversations, the chat with plans and live missions, and the context (you, the brief). */
+
+.orc {
+  position: relative;
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr) 300px;
+  gap: 16px;
+  height: var(--view-height);
+  min-height: 560px;
+}
+.orc-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- the guiding star ---------- */
+.orc-mark {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 42%, oklch(from var(--brand) calc(l + 0.08) c h), var(--brand) 72%);
+  box-shadow: 0 0 0 1px oklch(from var(--gold) l c h / 0.45), 0 6px 18px -8px oklch(from var(--brand) l c h / 0.7);
+}
+.orc-mark svg {
+  width: 78%;
+  height: 78%;
+}
+.orc-mark-glow {
+  fill: oklch(from var(--gold) l c h / 0.32);
+  filter: blur(3px);
+}
+.orc-mark-ray {
+  fill: var(--gold-soft);
+}
+.orc-mark-core {
+  fill: var(--gold);
+}
+.orc-msg.is-working .orc-mark {
+  animation: orc-twinkle 2.4s var(--ease-standard) infinite;
+}
+@keyframes orc-twinkle {
+  50% {
+    box-shadow: 0 0 0 1px oklch(from var(--gold) l c h / 0.7), 0 0 26px -2px oklch(from var(--gold) l c h / 0.55);
+  }
+}
+
+/* ---------- conversations: one panel, its header (the lockup and New request) fixed, the list scrolling ---------- */
+.orc-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: calc(16px * var(--radius-scale, 1));
+  background: var(--card);
+  box-shadow: var(--elev-1, none);
+}
+.orc-context {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow: auto;
+}
+.orc-side-head {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 14px 14px;
+  border-bottom: 1px solid var(--line-2);
+}
+/* The lockup: the star and the name on one line, optically centred on each other; under the name, what it is doing. */
+.orc-id {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  padding: 0 2px;
+}
+.orc-id > span {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.orc-id b {
+  overflow: hidden;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 16.5px;
+  font-weight: 680;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.orc-id small {
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.orc-new {
+  justify-content: center;
+  width: 100%;
+  min-height: 38px;
+}
+.orc-side-label {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+  padding: 12px 16px 6px;
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.orc-side-label span {
+  color: oklch(from var(--ink) l c h / 0.42);
+  font-variant-numeric: tabular-nums;
+}
+.orc-threads {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  margin: 0;
+  padding: 0 8px 10px;
+  overflow: auto;
+  list-style: none;
+  scrollbar-width: thin;
+}
+.orc-threads button {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: calc(10px * var(--radius-scale, 1));
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background var(--dur-fast),
+    border-color var(--dur-fast);
+}
+.orc-threads button:hover {
+  background: var(--surface-hover);
+}
+.orc-threads button.is-active {
+  border-color: oklch(from var(--accent) l c h / 0.22);
+  background: var(--surface-selected);
+}
+.orc-threads b {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: var(--fw-semibold);
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.orc-threads small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--ink-3);
+  font-size: 11.5px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.orc-thread-status {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.orc-thread-status.is-attention,
+.orc-thread-status.is-failed {
+  color: var(--bad);
+  font-weight: var(--fw-semibold);
+}
+.orc-thread-status.is-running {
+  color: var(--accent);
+  font-weight: var(--fw-semibold);
+}
+.orc-threads time {
+  flex: none;
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.orc-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+.orc-dot.is-gathering,
+.orc-dot.is-proposed {
+  background: var(--gold);
+}
+.orc-dot.is-running {
+  background: var(--accent);
+  box-shadow: 0 0 0 3px oklch(from var(--accent) l c h / 0.18);
+}
+.orc-dot.is-done {
+  background: var(--ok);
+}
+.orc-dot.is-attention,
+.orc-dot.is-failed {
+  background: var(--bad);
+}
+.orc-empty-list {
+  padding: 10px;
+  color: oklch(from var(--ink) l c h / 0.55);
+  font-size: var(--fs-sm);
+}
+
+/* ---------- the chat ---------- */
+.orc-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid var(--line);
+  border-radius: calc(16px * var(--radius-scale, 1));
+  background: var(--card);
+  box-shadow: var(--elev-1, none);
+  overflow: hidden;
+}
+/* Narrower screens: a slim bar over the chat opens the conversations and the context as panels. */
+.orc-bar {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 7px 10px 7px 12px;
+  border-bottom: 1px solid var(--line-2);
+}
+.orc-bar-title {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.orc-bar-title b {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.orc-bar-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: calc(10px * var(--radius-scale, 1));
+  background: var(--card);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast),
+    color var(--dur-fast),
+    background var(--dur-fast);
+}
+.orc-bar-btn:hover {
+  border-color: oklch(from var(--accent) l c h / 0.4);
+  color: var(--accent);
+}
+.orc-bar-btn[aria-expanded="true"] {
+  border-color: oklch(from var(--accent) l c h / 0.35);
+  background: var(--surface-selected);
+  color: var(--accent-ink);
+}
+.orc-bar-btn.is-side,
+.orc-bar-btn.is-new {
+  display: none;
+}
+.orc-bar-btn.is-new {
+  justify-content: center;
+  width: 32px;
+  padding: 0;
+}
+.orc-scrim {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  padding: 0;
+  border: 0;
+  border-radius: calc(16px * var(--radius-scale, 1));
+  background: oklch(from var(--brand) l c h / 0.2);
+  cursor: pointer;
+}
+.orc-feed {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px 26px 12px;
+  overflow: auto;
+}
+.orc-msg {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 100%;
+}
+.orc-msg.is-user {
+  justify-content: flex-end;
+}
+.orc-msg.is-user > .avatar {
+  width: 32px;
+  height: 32px;
+}
+.orc-msg-body {
+  min-width: 0;
+  max-width: min(820px, 100%);
+}
+.orc-msg.is-ai .orc-msg-body {
+  flex: 1;
+}
+.orc-msg.is-user .orc-msg-body {
+  padding: 10px 14px;
+  border-radius: var(--radius-lg) var(--radius-sm) var(--radius-lg) var(--radius-lg);
+  background: var(--surface-selected);
+}
+.orc-msg-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  color: oklch(from var(--ink) l c h / 0.55);
+  font-size: var(--fs-xs);
+}
+.orc-msg-meta b {
+  color: var(--ink);
+  font-size: var(--fs-sm);
+}
+.orc-msg-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.orc-msg.is-user .orc-msg-meta {
+  justify-content: flex-end;
+}
+.orc-user-text {
+  margin: 0;
+  font-size: var(--fs-base);
+  line-height: var(--lh-normal);
+  white-space: pre-wrap;
+}
+.orc-msg .asst-answer {
+  font-size: var(--fs-base);
+}
+.orc-tag {
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-selected);
+  color: var(--accent-ink);
+  font-size: 10px;
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.orc-tag.is-ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.orc-tag.is-bad {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+.orc-msg.is-report .orc-msg-body > .asst-answer {
+  padding: 12px 14px;
+  border-left: 3px solid var(--ok);
+  border-radius: var(--radius-md);
+  background: var(--ok-soft);
+}
+.orc-evidence {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+.orc-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+}
+.orc-link:hover:not(:disabled) {
+  text-decoration: underline;
+}
+.orc-link:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.orc-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--bad-soft);
+  color: var(--bad);
+  font-size: var(--fs-md);
+}
+.orc-note {
+  margin: 8px 0 0;
+  color: oklch(from var(--ink) l c h / 0.6);
+  font-size: var(--fs-sm);
+}
+
+/* ---------- the empty conversation: the situation brief ---------- */
+.orc-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 2px 0 10px;
+  container: orc-hero / inline-size;
+}
+/* One stage: the brief's headline over the live constellation of everyone the AI Orchestrator works through. */
+.orc-stage {
+  position: relative;
+  overflow: hidden;
+  padding: 22px 24px 4px;
+  border: 1px solid var(--line);
+  border-radius: calc(20px * var(--radius-scale, 1));
+  background:
+    radial-gradient(44% 50% at 50% 66%, oklch(from var(--accent) l c h / 0.1), transparent 72%),
+    radial-gradient(60% 90% at 0% 0%, oklch(from var(--gold) l c h / 0.08), transparent 60%),
+    linear-gradient(180deg, oklch(from var(--canvas) l c h / 0.7), var(--card) 46%);
+}
+.orc-stage::after {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(oklch(from var(--accent) l c h / 0.32) 1px, transparent 1.5px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(60% 55% at 100% 0%, #000, transparent 75%);
+  mask-image: radial-gradient(60% 55% at 100% 0%, #000, transparent 75%);
+  opacity: 0.45;
+  pointer-events: none;
+  content: "";
+}
+.orc-stage .hub {
+  z-index: 1;
+  margin: 2px 0 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.orc-hello {
+  position: relative;
+  z-index: 2;
+  max-width: 50em;
+}
+.orc-hello .orc-kicker {
+  color: var(--accent-ink);
+}
+.orc-hello h2 {
+  margin: 8px 0 8px;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.orc-hello p {
+  max-width: 64ch;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--fs-base);
+  line-height: 1.55;
+}
+/* Aurora Prism (light): the page hero's pastel aurora, its eyebrow in Prism Iris. */
+:root[data-theme="light"] .orc-stage {
+  border-color: rgb(75 59 239 / 0.14);
+  background:
+    radial-gradient(40% 46% at 50% 68%, rgb(75 59 239 / 0.08), transparent 72%),
+    var(--pastel, var(--card));
+  box-shadow:
+    0 1px 2px rgb(14 19 48 / 0.05),
+    0 18px 40px -26px rgb(75 59 239 / 0.45);
+}
+:root[data-theme="light"] .orc-hello .orc-kicker {
+  color: var(--accent);
+}
+/* Aurora dark: the constellation on a night sky. */
+:root[data-theme="dark"] .orc-stage {
+  border-color: rgb(148 170 214 / 0.14);
+  background:
+    radial-gradient(42% 48% at 50% 68%, rgb(91 140 255 / 0.17), transparent 72%),
+    radial-gradient(60% 80% at 0% 0%, rgb(46 230 197 / 0.1), transparent 58%),
+    radial-gradient(60% 80% at 100% 100%, rgb(167 139 250 / 0.1), transparent 62%),
+    linear-gradient(180deg, #0b1324, #070c18);
+  box-shadow: var(--elev-2);
+}
+:root[data-theme="dark"] .orc-stage::after {
+  background-image: radial-gradient(rgb(255 255 255 / 0.55) 1px, transparent 1.5px);
+  opacity: 0.2;
+}
+:root[data-theme="dark"] .orc-hello .orc-kicker {
+  color: oklch(from var(--gold) calc(l + 0.06) c h);
+}
+
+/* Sections under the stage: a plain heading in sentence case, the count beside it. */
+.orc-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.orc-sec-h,
+.orc-hero .vz-cap {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 15.5px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  text-transform: none;
+}
+.orc-hero .vz-cap {
+  margin-bottom: 12px;
+}
+.orc-sec-h span {
+  color: var(--ink-3);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--fw-semibold);
+}
+/* Six figures sit in two even rows of three, never four and an orphaned two. */
+.orc-hero .vz-kpis:has(> :nth-child(6):last-child) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* What needs the person now: one list, each row its own colour, what it is, and what a click does. */
+.orc-attn-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: calc(16px * var(--radius-scale, 1));
+  background: var(--card);
+  box-shadow: var(--elev-1, none);
+  list-style: none;
+}
+.orc-attn-list li {
+  animation: vz-rise 480ms var(--ease-decelerate) both;
+  animation-delay: calc(160ms + var(--i) * 80ms);
+}
+.orc-attn-list li + li {
+  border-top: 1px solid var(--line-2);
+}
+.orc-attn {
+  --tc: var(--accent-2);
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 16px 12px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-fast);
+}
+.orc-attn:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+.orc-attn:focus-visible {
+  outline: 2px solid var(--focus, var(--accent));
+  outline-offset: -2px;
+}
+.orc-attn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.orc-attn.is-bad {
+  --tc: var(--bad);
+}
+.orc-attn.is-warn {
+  --tc: var(--warn);
+}
+.orc-attn.is-ok {
+  --tc: var(--ok);
+}
+.orc-attn.is-info {
+  --tc: var(--accent);
+}
+.orc-attn.is-ai {
+  --tc: oklch(0.56 0.2 295);
+}
+.orc-attn-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: calc(10px * var(--radius-scale, 1));
+  background: oklch(from var(--tc) l c h / 0.12);
+  color: var(--tc);
+}
+.orc-attn-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.orc-attn-text b {
+  font-size: 13.5px;
+  font-weight: var(--fw-semibold);
+  line-height: 1.35;
+}
+.orc-attn-text small {
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 12.5px;
+  line-height: 1.4;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.orc-attn-text em {
+  color: var(--tc);
+  font-style: normal;
+  font-weight: var(--fw-semibold);
+}
+.orc-attn-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+}
+.orc-attn-go svg {
+  transition: transform var(--dur-fast);
+}
+.orc-attn:hover:not(:disabled) .orc-attn-go svg {
+  transform: translateX(2px);
+}
+
+/* Jobs to start from: a two-column list, the job's name over its first words; the full text on hover. */
+.orc-starters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows, 1), auto);
+  grid-auto-flow: column;
+  column-gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.orc-starters li {
+  min-width: 0;
+  border-top: 1px solid var(--line-2);
+}
+.orc-starters button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: 2px 12px;
+  width: 100%;
+  height: 100%;
+  padding: 11px 10px;
+  border: 0;
+  border-radius: calc(10px * var(--radius-scale, 1));
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-fast);
+}
+.orc-starters button:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+.orc-starters button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.orc-starters b {
+  grid-column: 1;
+  font-size: 13.5px;
+  font-weight: var(--fw-semibold);
+  line-height: 1.3;
+}
+.orc-starters span {
+  display: -webkit-box;
+  grid-column: 1;
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 12.5px;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.orc-starters svg {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  color: var(--ink-3);
+  opacity: 0.55;
+  transition:
+    color var(--dur-fast),
+    opacity var(--dur-fast),
+    transform var(--dur-fast);
+}
+.orc-starters button:hover:not(:disabled) svg {
+  color: var(--accent);
+  opacity: 1;
+  transform: translate(1px, -1px);
+}
+
+/* How a job runs: six steps on one quiet line. */
+.orc-flow {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.orc-flow li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-right: 14px;
+}
+.orc-flow li::after {
+  position: absolute;
+  top: 11px;
+  right: 8px;
+  left: 32px;
+  height: 1px;
+  background: var(--line);
+  content: "";
+}
+.orc-flow li:last-child::after {
+  display: none;
+}
+.orc-flow span {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-bottom: 6px;
+  border: 1px solid oklch(from var(--accent) l c h / 0.35);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--accent-ink);
+  font-family: var(--numeric, inherit);
+  font-size: 11px;
+  font-weight: var(--fw-bold);
+}
+.orc-flow b {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: var(--fw-semibold);
+}
+.orc-flow small {
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+@container orc-hero (max-width: 700px) {
+  .orc-flow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 18px;
+  }
+  .orc-flow li:nth-child(3)::after {
+    display: none;
+  }
+  .orc-starters {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-auto-flow: row;
+  }
+}
+@container orc-hero (max-width: 560px) {
+  .orc-hello h2 {
+    font-size: 22px;
+  }
+  .orc-hero .vz-kpis:has(> :nth-child(6):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .orc-attn {
+    grid-template-columns: 32px minmax(0, 1fr) 14px;
+    gap: 12px;
+  }
+  .orc-attn-icon {
+    width: 32px;
+    height: 32px;
+  }
+  .orc-attn-go > span {
+    display: none;
+  }
+}
+
+/* ---------- mentions ---------- */
+.orc-chip {
+  --c: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 2px;
+  padding: 1px 8px 1px 6px;
+  border: 1px solid oklch(from var(--c) l c h / 0.28);
+  border-radius: var(--radius-pill);
+  background: var(--info-soft);
+  color: oklch(from var(--c) min(l, 0.42) c h);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+  vertical-align: 1px;
+}
+.orc-chip.is-person {
+  --c: oklch(from var(--accent) 0.5 0.06 230);
+}
+.orc-chip.is-customer {
+  --c: var(--gold);
+}
+.orc-chip.is-partner {
+  --c: oklch(0.5 0.13 300);
+}
+.orc-chip.is-entity {
+  --c: oklch(0.52 0.09 205);
+}
+.orc-chip.is-scenario {
+  --c: oklch(0.45 0.03 260);
+}
+.orc-chip.is-data {
+  --c: oklch(0.5 0.1 190);
+}
+.orc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ---------- the composer ---------- */
+.orc-composer {
+  position: relative;
+  padding: 12px 16px 10px;
+  border-top: 1px solid var(--line-2);
+  background: oklch(from var(--canvas) l c h / 0.45);
+}
+.orc-input {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 7px 7px 7px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: calc(14px * var(--radius-scale, 1));
+  background: var(--card);
+  box-shadow: 0 1px 2px oklch(0 0 0 / 0.04);
+  transition:
+    border-color var(--dur-fast),
+    box-shadow var(--dur-fast);
+}
+.orc-input:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px oklch(from var(--accent) l c h / 0.14);
+}
+/* The text box is part of the input: no fill, border or focus ring of its own (the input draws them). */
+.orc .orc-input textarea {
+  flex: 1;
+  min-height: 44px;
+  max-height: 180px;
+  padding: 6px 0;
+  overflow-y: auto;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-base);
+  line-height: var(--lh-normal);
+  resize: none;
+}
+.orc .orc-input textarea:focus-visible {
+  border-color: transparent;
+  outline: none;
+  box-shadow: none;
+}
+.orc-input textarea::placeholder {
+  color: var(--ink-3);
+}
+.orc-send {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--grad-button, var(--accent));
+  box-shadow: 0 6px 14px -8px oklch(from var(--accent) l c h / 0.85);
+  color: #ffffff;
+  cursor: pointer;
+  transition: filter var(--dur-fast);
+}
+.orc-send:hover:not(:disabled) {
+  filter: brightness(1.07);
+}
+.orc-send:disabled {
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink-3);
+  opacity: 1;
+  cursor: default;
+}
+.orc-send.is-stop {
+  background: var(--bad);
+  color: #fff;
+}
+.orc-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin-top: 8px;
+  padding: 0 2px;
+}
+.orc-hint {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+.orc-hint kbd {
+  padding: 0 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: var(--card);
+  font: inherit;
+  font-size: 10px;
+}
+.orc-picked {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.orc-picker {
+  position: absolute;
+  bottom: calc(100% - 4px);
+  left: 16px;
+  z-index: var(--z-popover);
+  width: min(460px, calc(100% - 32px));
+  max-height: 340px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  box-shadow: 0 18px 40px -16px oklch(from var(--brand) l c h / 0.45);
+  overflow: auto;
+}
+.orc-picker-group {
+  display: block;
+  padding: 8px 8px 3px;
+  color: oklch(from var(--ink) l c h / 0.5);
+  font-size: 10px;
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+.orc-picker-item {
+  display: grid;
+  grid-template-columns: 18px auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.orc-picker-item.is-active {
+  background: var(--surface-selected);
+}
+.orc-picker-item b {
+  font-size: var(--fs-md);
+  white-space: nowrap;
+}
+.orc-picker-item small {
+  overflow: hidden;
+  color: oklch(from var(--ink) l c h / 0.55);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.orc-picker-status {
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--bad-soft);
+  color: var(--bad);
+  font-size: 10px;
+  font-style: normal;
+  font-weight: var(--fw-semibold);
+  text-transform: uppercase;
+}
+
+/* ---------- the plan ---------- */
+.orc-plan,
+.orc-exec {
+  margin-top: 12px;
+  padding: 16px 16px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, oklch(from var(--canvas) l c h / 0.5), var(--card) 90px);
+  box-shadow: 0 10px 28px -20px oklch(from var(--brand) l c h / 0.6);
+}
+.orc-plan.is-old {
+  opacity: 0.62;
+}
+.orc-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--gold-ink);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+.orc-plan-head h3 {
+  margin: 4px 0 4px;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: var(--fs-xl);
+}
+.orc-plan-head p {
+  margin: 0;
+  color: oklch(from var(--ink) l c h / 0.75);
+  font-size: var(--fs-md);
+  line-height: var(--lh-normal);
+}
+.orc-verdict {
+  --c: var(--ok);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1px solid oklch(from var(--c) l c h / 0.3);
+  border-radius: var(--radius-md);
+  background: var(--info-soft);
+  color: oklch(from var(--c) min(l, 0.42) c h);
+}
+.orc-verdict.is-approval {
+  --c: var(--warn);
+}
+.orc-verdict.is-blocked {
+  --c: var(--bad);
+}
+.orc-verdict span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.orc-verdict b {
+  font-size: var(--fs-md);
+}
+.orc-verdict small {
+  color: oklch(from var(--ink) l c h / 0.62);
+  font-size: var(--fs-xs);
+}
+.orc-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+.orc-step {
+  display: grid;
+  grid-template-columns: 22px 30px minmax(0, 1fr) minmax(150px, 210px);
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--card);
+}
+.orc-step.is-blocked {
+  border-color: oklch(from var(--bad) l c h / 0.35);
+  background: var(--bad-soft);
+}
+.orc-step-n {
+  color: oklch(from var(--ink) l c h / 0.45);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  text-align: center;
+}
+.orc-step-type {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-md);
+  background: var(--surface-selected);
+  color: var(--accent);
+}
+.orc-step-main {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.orc-step-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.orc-step-title b {
+  font-size: var(--fs-md);
+}
+.orc-step-title em {
+  color: var(--gold-ink);
+  font-size: var(--fs-sm);
+  font-style: normal;
+  font-weight: var(--fw-bold);
+}
+.orc-slot {
+  margin: 0 1px;
+  padding: 0 6px;
+  border: 1px dashed oklch(from var(--gold) l c h / 0.7);
+  border-radius: var(--radius-pill);
+  background: oklch(from var(--gold) l c h / 0.1);
+  color: var(--gold-ink);
+  font-size: 0.92em;
+  font-weight: var(--fw-semibold);
+}
+.orc-step-cast {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-width: 0;
+}
+/* A long data question stays on its row, cut with an ellipsis (the whole of it on hover). */
+.orc-step-cast .orc-chip.is-data {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.orc-step-cast .orc-chip.is-data > svg {
+  margin-right: 4px;
+  vertical-align: -2px;
+}
+.orc-step-why {
+  margin: 0;
+  color: oklch(from var(--ink) l c h / 0.58);
+  font-size: var(--fs-xs);
+}
+.orc-who,
+.orc-person {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.orc-who > .avatar,
+.orc-person > .avatar {
+  width: 24px;
+  height: 24px;
+  font-size: 10px;
+}
+.orc-who > span,
+.orc-person > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.15;
+}
+.orc-who b,
+.orc-person b {
+  font-size: var(--fs-sm);
+}
+.orc-who small,
+.orc-person small {
+  overflow: hidden;
+  max-width: 220px;
+  color: oklch(from var(--ink) l c h / 0.55);
+  font-size: 10.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.orc-who.is-new b {
+  color: var(--gold-ink);
+}
+.orc-person.is-new b {
+  color: var(--gold-ink);
+}
+.orc-person.is-approver {
+  padding: 2px 10px 2px 3px;
+  border: 1px solid oklch(from var(--ok) l c h / 0.35);
+  border-radius: var(--radius-pill);
+  background: oklch(from var(--ok) l c h / 0.08);
+}
+.orc-person.is-approver b {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: oklch(from var(--ok) min(l, 0.42) c h);
+}
+.orc-arrow {
+  color: oklch(from var(--ink) l c h / 0.4);
+}
+.orc-plus {
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: oklch(0.5 0.13 300 / 0.1);
+  color: oklch(0.45 0.13 300);
+  font-size: 10.5px;
+  font-weight: var(--fw-semibold);
+}
+.orc-step-verdict {
+  --c: var(--ok);
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--info-soft);
+  color: oklch(from var(--c) min(l, 0.42) c h);
+}
+.orc-step-verdict.is-approval {
+  --c: var(--warn);
+}
+.orc-step-verdict.is-blocked {
+  --c: var(--bad);
+}
+.orc-step-verdict > svg {
+  flex: none;
+  margin-top: 1px;
+}
+.orc-step-verdict span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.orc-step-verdict b {
+  font-size: var(--fs-xs);
+}
+.orc-step-verdict small {
+  display: -webkit-box;
+  overflow: hidden;
+  color: oklch(from var(--ink) l c h / 0.62);
+  font-size: 10.5px;
+  line-height: 1.3;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.orc-deliverables {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0;
+  color: oklch(from var(--ink) l c h / 0.7);
+  font-size: var(--fs-sm);
+}
+.orc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+.orc-actions:empty {
+  display: none;
+}
+.orc-confirm {
+  min-width: 170px;
+  justify-content: center;
+}
+
+/* ---------- the work, live ---------- */
+.orc-exec {
+  border-color: oklch(from var(--accent) l c h / 0.3);
+}
+.orc-exec.is-done {
+  border-color: oklch(from var(--ok) l c h / 0.35);
+}
+.orc-new-agents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 10px 0 2px;
+  padding: 8px 10px;
+  border: 1px dashed oklch(from var(--gold) l c h / 0.6);
+  border-radius: var(--radius-md);
+}
+.orc-new-agents.is-contacts {
+  border-color: oklch(from var(--accent) l c h / 0.4);
+}
+.orc-mission {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--card);
+}
+.orc-mission-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.orc-mission-head b {
+  font-size: var(--fs-md);
+}
+.orc-mono {
+  color: oklch(from var(--ink) l c h / 0.5);
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: var(--fs-xs);
+}
+.orc-mission-status {
+  margin: 6px 0;
+  color: oklch(from var(--ink) l c h / 0.7);
+  font-size: var(--fs-sm);
+}
+.orc-pill {
+  --c: var(--accent);
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--info-soft);
+  color: oklch(from var(--c) min(l, 0.42) c h);
+  font-size: 10.5px;
+  font-weight: var(--fw-bold);
+  white-space: nowrap;
+}
+.orc-pill.is-ok {
+  --c: var(--ok);
+}
+.orc-pill.is-warn {
+  --c: var(--warn);
+}
+.orc-pill.is-bad {
+  --c: var(--bad);
+}
+.orc-pill.is-live {
+  --c: var(--live);
+}
+.orc-pill.is-muted {
+  --c: oklch(0.55 0 0);
+}
+.orc-progress {
+  height: 5px;
+  margin: 8px 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface-selected);
+  overflow: hidden;
+}
+.orc-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), var(--gold));
+  transition: width var(--dur-gentle) var(--ease-decelerate);
+}
+.orc-mission-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.orc-mission-steps li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 4px 0;
+  color: oklch(from var(--ink) l c h / 0.6);
+  font-size: var(--fs-sm);
+}
+.orc-mission-steps li > svg {
+  margin-top: 2px;
+}
+.orc-mission-steps li.is-done {
+  color: var(--ink);
+}
+.orc-mission-steps li.is-done > svg {
+  color: var(--ok);
+}
+.orc-mission-steps li.is-failed > svg {
+  color: var(--bad);
+}
+.orc-mission-steps li.is-running > svg,
+.orc-mission-steps li.is-waiting > svg {
+  color: var(--accent);
+}
+.orc-mission-steps span {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.orc-mission-steps small {
+  display: -webkit-box;
+  overflow: hidden;
+  color: oklch(from var(--ink) l c h / 0.55);
+  font-size: var(--fs-xs);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.orc-mission-steps em {
+  color: oklch(from var(--ink) l c h / 0.5);
+  font-size: var(--fs-xs);
+  font-style: normal;
+}
+/* Processes waiting for their turn in the plan, and what did not start. */
+.orc-waiting {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-sm);
+}
+.orc-waiting li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-items: flex-start;
+  gap: 8px;
+  color: oklch(from var(--ink) l c h / 0.7);
+}
+.orc-waiting li > svg {
+  margin-top: 2px;
+  color: var(--accent);
+}
+.orc-waiting li.is-note > svg {
+  color: var(--warn);
+}
+
+/* ---------- context ---------- */
+.orc-card {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: calc(16px * var(--radius-scale, 1));
+  background: var(--card);
+  box-shadow: var(--elev-1, none);
+}
+.orc-card h4 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 12px;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 650;
+}
+.orc-card h4 .orc-pill {
+  margin-left: auto;
+}
+.orc-you {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.orc-you > .avatar {
+  width: 36px;
+  height: 36px;
+}
+.orc-you span {
+  display: flex;
+  flex-direction: column;
+}
+.orc-you b {
+  font-size: var(--fs-md);
+}
+.orc-you small {
+  color: oklch(from var(--ink) l c h / 0.6);
+  font-size: var(--fs-xs);
+}
+.orc-perms {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 8px;
+  margin: 12px 0 8px;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-xs);
+}
+.orc-perms li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.orc-perms li.is-on > svg {
+  color: var(--ok);
+}
+.orc-perms li.is-off {
+  color: oklch(from var(--ink) l c h / 0.45);
+}
+.orc-perms li.is-off > svg {
+  color: var(--bad);
+}
+.orc-fine {
+  margin: 0;
+  color: oklch(from var(--ink) l c h / 0.55);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-snug);
+}
+/* Acting as you: the signed-in person, their roles and what plans may do on their behalf. */
+.orc-me-who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.orc-me-photo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--me-bg, var(--accent));
+  box-shadow: 0 0 0 2px var(--card), 0 0 0 3px oklch(from var(--accent) l c h / 0.25);
+  color: #fff;
+  font-size: 15px;
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.02em;
+}
+.orc-me-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.orc-me-who > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.orc-me-who b {
+  font-size: var(--fs-md);
+  overflow-wrap: anywhere;
+}
+.orc-me-who small {
+  color: oklch(from var(--ink) l c h / 0.65);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-snug);
+}
+.orc-me-upn {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.orc-me-why {
+  margin: 10px 0 0;
+  color: oklch(from var(--ink) l c h / 0.72);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-snug);
+}
+.orc-me-block {
+  display: grid;
+  gap: 5px;
+  margin-top: 12px;
+}
+.orc-me-label {
+  color: oklch(from var(--ink) l c h / 0.5);
+  font-size: 10px;
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+.orc-me-roles {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-snug);
+}
+.orc-me-roles li {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+/* A role's colour is a theme token, as Access management shows it. */
+.orc-me-dot {
+  --rc: oklch(from var(--accent) 0.5 0.02 h);
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--rc);
+}
+.orc-me-dot.is-gold {
+  --rc: var(--gold);
+}
+.orc-me-dot.is-navy {
+  --rc: var(--accent);
+}
+.orc-me-dot.is-steel {
+  --rc: oklch(from var(--accent-2) 0.56 calc(c * 0.62) h);
+}
+.orc-me-dot.is-green {
+  --rc: var(--ok);
+}
+.orc-me-dot.is-amber {
+  --rc: var(--warn);
+}
+.orc-me-dot.is-red {
+  --rc: var(--bad);
+}
+.orc-me-can {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-sm);
+}
+.orc-me-can li {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+.orc-me-can li:last-child {
+  border-bottom: 0;
+}
+.orc-me-can li.is-on > svg {
+  color: var(--ok);
+}
+.orc-me-can li.is-off {
+  color: oklch(from var(--ink) l c h / 0.55);
+}
+.orc-me-can li.is-off > svg {
+  color: oklch(from var(--ink) l c h / 0.4);
+}
+.orc-me-can em {
+  font-size: var(--fs-xs);
+  font-style: normal;
+  font-weight: var(--fw-semibold);
+}
+.orc-me-can li.is-on em {
+  color: var(--ok);
+}
+.orc-me .orc-fine {
+  margin-top: 10px;
+}
+.orc-me .orc-link {
+  margin-top: 8px;
+}
+.orc-objective {
+  margin: 0 0 10px;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-snug);
+}
+.orc-brief-row {
+  margin-top: 8px;
+}
+.orc-brief-row small {
+  color: oklch(from var(--ink) l c h / 0.5);
+  font-size: 10px;
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+.orc-brief-row ul {
+  margin: 3px 0 0;
+  padding-left: 16px;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-snug);
+}
+.orc-brief-row.is-open ul {
+  color: var(--warn);
+}
+.orc-brief.is-ready {
+  border-color: oklch(from var(--ok) l c h / 0.35);
+}
+.orc-guard-list {
+  display: grid;
+  gap: 5px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.orc-guard-list li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-snug);
+}
+.orc-guard-list span {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.orc-guard-list small {
+  flex: none;
+  font-weight: var(--fw-semibold);
+}
+.orc-guard-list small.is-ask {
+  color: var(--warn);
+}
+.orc-guard-list small.is-deny {
+  color: var(--bad);
+}
+.orc-guard-list small.is-redact {
+  color: var(--accent-2);
+}
+.orc-guard .orc-fine {
+  margin-bottom: 8px;
+}
+.orc-delete {
+  align-self: flex-start;
+  margin: 0 4px;
+  color: oklch(from var(--ink) l c h / 0.55);
+}
+
+@media (max-width: 1360px) {
+  .orc {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+  .orc-bar {
+    display: flex;
+  }
+  /* The context opens as a panel over the chat, from the bar's button. */
+  .orc-context {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 31;
+    width: min(340px, calc(100% - 24px));
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: calc(16px * var(--radius-scale, 1));
+    background: var(--canvas);
+    box-shadow: var(--elev-4, 0 24px 60px -20px rgb(0 0 0 / 0.4));
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(12px);
+    transition:
+      opacity 200ms var(--ease-standard),
+      transform 240ms var(--ease-decelerate),
+      visibility 0s linear 240ms;
+  }
+  .orc.is-panel-context .orc-context {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity 200ms var(--ease-standard),
+      transform 240ms var(--ease-decelerate);
+  }
+  .orc.is-panel-context .orc-scrim {
+    display: block;
+  }
+}
+@media (max-width: 980px) {
+  .orc {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .orc-bar-btn.is-side,
+  .orc-bar-btn.is-new {
+    display: inline-flex;
+  }
+  /* So do the conversations, from the left. */
+  .orc-side {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 31;
+    width: min(300px, calc(100% - 24px));
+    box-shadow: var(--elev-4, 0 24px 60px -20px rgb(0 0 0 / 0.4));
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(-12px);
+    transition:
+      opacity 200ms var(--ease-standard),
+      transform 240ms var(--ease-decelerate),
+      visibility 0s linear 240ms;
+  }
+  .orc.is-panel-side .orc-side {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity 200ms var(--ease-standard),
+      transform 240ms var(--ease-decelerate);
+  }
+  .orc.is-panel-side .orc-scrim {
+    display: block;
+  }
+  .orc-step {
+    grid-template-columns: 22px 30px minmax(0, 1fr);
+  }
+  .orc-step-verdict {
+    grid-column: 3;
+  }
+}
+@media (max-width: 640px) {
+  .orc-bar-btn.is-side,
+  .orc-bar-btn.is-context {
+    width: 32px;
+    padding: 0;
+    justify-content: center;
+    font-size: 0;
+    gap: 0;
+  }
+  .orc-feed {
+    padding: 16px 14px 10px;
+  }
+  .orc-hint {
+    display: none;
+  }
+}
+
+/* ---------- a visual answer ---------- */
+.orc-headline .asst-answer p {
+  margin: 0 0 4px;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 17.5px;
+  line-height: 1.38;
+}
+.orc-headline .asst-answer strong {
+  background: linear-gradient(transparent 64%, oklch(from var(--gold) l c h / 0.3) 64%);
+  font-weight: 650;
+}
+.orc-msg.is-ai .vz-answer {
+  margin-top: 2px;
+}
+.orc-next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.orc-msg.is-fresh .orc-next {
+  animation: vz-rise 520ms var(--ease-decelerate) 1.1s both;
+}
+.orc-next-act,
+.orc-next-ask {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 7px 13px;
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-size: var(--fs-sm);
+  text-align: left;
+  cursor: pointer;
+  transition: transform var(--dur-fast), box-shadow var(--dur-fast), border-color var(--dur-fast);
+}
+.orc-next-act {
+  border: 0;
+  background: linear-gradient(100deg, var(--brand), var(--accent));
+  box-shadow: 0 8px 18px -12px oklch(from var(--brand) l c h / 0.9);
+  color: #ffffff;
+  font-weight: var(--fw-semibold);
+}
+.orc-next-act svg {
+  color: var(--gold);
+}
+.orc-next-ask {
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+  color: var(--ink-2);
+}
+.orc-next-ask svg {
+  color: var(--accent);
+}
+.orc-next-act:hover:not(:disabled),
+.orc-next-ask:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.orc-next-ask:hover:not(:disabled) {
+  border-color: var(--accent-2);
+  color: var(--ink);
+}
+.orc-next-act:disabled,
+.orc-next-ask:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.orc-evidence-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+}
+.orc-systems {
+  display: inline-flex;
+  align-items: center;
+}
+.orc-systems > span {
+  display: inline-flex;
+  border-radius: 7px;
+  box-shadow: 0 0 0 2px var(--card);
+}
+.orc-systems > span + span {
+  margin-left: -4px;
+}
+.orc-evidence-text {
+  color: var(--ink-3);
+  font-size: var(--fs-sm);
+}
+
+/* ---------- while the AI works ---------- */
+.orc-reason {
+  margin-top: 4px;
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(100% 160% at 0% 0%, oklch(0.42 0.13 262 / 0.55), transparent 60%),
+    linear-gradient(135deg, #0b1630, #111f40);
+  box-shadow:
+    inset 0 0 0 1px oklch(0.8 0.1 240 / 0.16),
+    0 14px 30px -22px #0b1630;
+  color: #e8f0ff;
+}
+.orc-reason-track {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 0;
+}
+.orc-reason-core {
+  display: grid;
+  place-items: center;
+}
+.orc-beam {
+  position: relative;
+  width: 28px;
+  height: 2px;
+  margin: 0 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: linear-gradient(90deg, oklch(0.8 0.12 220 / 0.25), oklch(0.85 0.14 200 / 0.8));
+}
+.orc-beam.is-live::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, #ffffff, transparent);
+  transform: translateX(-100%);
+  animation: orc-beam 0.9s linear infinite;
+  content: "";
+}
+@keyframes orc-beam {
+  to {
+    transform: translateX(100%);
+  }
+}
+.orc-reason-node {
+  --c: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 6px 7px;
+  border: 1px solid oklch(from var(--c) calc(l + 0.2) c h / 0.5);
+  border-radius: 12px;
+  background: oklch(1 0 0 / 0.06);
+  animation: orc-node-in 380ms var(--ease-decelerate) both;
+}
+.orc-reason-node.is-running {
+  animation:
+    orc-node-in 380ms var(--ease-decelerate) both,
+    orc-glow 1.4s ease-in-out infinite;
+}
+.orc-reason-node.is-pending {
+  border-color: oklch(1 0 0 / 0.25);
+  color: var(--gold);
+}
+.orc-reason-node b {
+  display: block;
+  color: #ffffff;
+  font-size: 12px;
+}
+.orc-reason-node small {
+  display: block;
+  color: oklch(0.86 0.04 240 / 0.8);
+  font-size: 10.5px;
+}
+.orc-reason-node.is-done > svg {
+  color: #3dffa0;
+}
+.orc-reason-node.is-error > svg {
+  color: #ff6b7f;
+}
+@keyframes orc-node-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px) scale(0.96);
+  }
+}
+@keyframes orc-glow {
+  50% {
+    box-shadow: 0 0 22px 0 oklch(from var(--c) calc(l + 0.15) c h / 0.65);
+  }
+}
+.orc-reason-now {
+  margin: 10px 0 0;
+  overflow: hidden;
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.orc-shimmer {
+  background: linear-gradient(90deg, oklch(0.74 0.05 240) 0%, #ffffff 50%, oklch(0.74 0.05 240) 100%);
+  background-size: 200% 100%;
+  background-clip: text;
+  color: transparent;
+  animation: orc-shimmer 1.8s linear infinite;
+}
+@keyframes orc-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* ---------- speaking ---------- */
+.orc-mic {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.orc-mic:hover:not(:disabled) {
+  border-color: var(--accent-2);
+  color: var(--accent);
+}
+.orc-mic:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.orc-mic.is-on {
+  border-color: var(--live);
+  background: var(--live);
+  color: #ffffff;
+  animation: orc-mic 1.2s ease-out infinite;
+}
+@keyframes orc-mic {
+  from {
+    box-shadow: 0 0 0 0 oklch(from var(--live) l c h / 0.5);
+  }
+  to {
+    box-shadow: 0 0 0 11px oklch(from var(--live) l c h / 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orc-attn-list li,
+  .orc-msg.is-working .orc-mark,
+  .orc-msg.is-fresh .orc-next,
+  .orc-reason-node,
+  .orc-beam.is-live::after,
+  .orc-shimmer,
+  .orc-mic.is-on {
+    animation: none;
+  }
+  .orc-side,
+  .orc-context {
+    transition: none !important;
+  }
+}
+
+/* The dark theme: mention chips in light ink on a tint of their colour. */
+:root[data-theme="dark"] .orc-chip {
+  border-color: oklch(from var(--c) max(l, 0.7) c h / 0.45);
+  background: oklch(from var(--c) max(l, 0.6) c h / 0.16);
+  color: oklch(from var(--c) max(l, 0.86) min(c, 0.12) h);
+}
+:root[data-theme="dark"] .orc-person.is-approver b {
+  color: oklch(from var(--ok) max(l, 0.82) min(c, 0.14) h);
+}
+:root[data-theme="dark"] .orc-slot {
+  color: oklch(from var(--gold) max(l, 0.86) min(c, 0.12) h);
+}
+
+/* Where a conversation came from (an email, a WhatsApp message, a partner's agent…): a small icon, named on hover. */
+.orc-origin {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  color: var(--ink-3);
+}
+
+/* ---------- a Dynamics 365 record a step writes, an AI workforce playbook a step hands work to ---------- */
+.orc-chip.is-record {
+  --c: oklch(0.5 0.12 250);
+  gap: 6px;
+  max-width: min(100%, 420px);
+  padding: 2px 10px 2px 4px;
+  border-radius: var(--radius-md);
+}
+.orc-chip.is-record > img {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.orc-chip.is-record > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+.orc-chip.is-record b {
+  font-size: 11px;
+}
+.orc-chip.is-record small {
+  overflow: hidden;
+  color: oklch(from var(--ink) l c h / 0.62);
+  font-size: 10.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.orc-plus.is-gate {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: oklch(from var(--warn) l c h / 0.12);
+  color: oklch(from var(--warn) min(l, 0.44) c h);
+}
+.orc-who.is-compact > .avatar {
+  width: 20px;
+  height: 20px;
+}
+.orc-who.is-compact b {
+  font-size: 11px;
+}
+.cmd-ask.is-compact {
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.cmd-ask.is-compact button {
+  padding: 4px 10px;
+  font-size: var(--fs-xs);
+}
+
+/* ---------- saved as a reusable process, with its versions ---------- */
+.orc-saved {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid oklch(from var(--gold) l c h / 0.4);
+  border-radius: var(--radius-md);
+  background: linear-gradient(120deg, oklch(from var(--gold) l c h / 0.08), transparent 62%), var(--card);
+}
+.orc-saved-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+}
+.orc-saved-head > span:nth-child(2) {
+  display: flex;
+  flex: 1 1 240px;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+.orc-saved-head b {
+  color: var(--ink);
+  font-size: var(--fs-md);
+}
+.orc-saved-head small {
+  color: oklch(from var(--ink) l c h / 0.62);
+  font-size: var(--fs-xs);
+}
+.orc-saved-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: linear-gradient(145deg, var(--gold), oklch(from var(--gold) calc(l - 0.12) c h));
+  color: #fff;
+  box-shadow: 0 6px 16px -8px oklch(from var(--gold) l c h / 0.9);
+}
+.orc-versions {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.orc-versions li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--card);
+}
+.orc-versions li.is-latest {
+  border-color: oklch(from var(--gold) l c h / 0.45);
+}
+.orc-version-tag {
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  background: oklch(from var(--gold) l c h / 0.16);
+  color: oklch(from var(--gold) min(l, 0.42) c h);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+}
+.orc-version-main {
+  display: flex;
+  flex: 1 1 220px;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+.orc-version-main b {
+  overflow: hidden;
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.orc-version-main small {
+  color: oklch(from var(--ink) l c h / 0.6);
+  font-size: var(--fs-xs);
+}
+.orc-save-form {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed oklch(from var(--gold) l c h / 0.4);
+}
+.orc-save-form label {
+  display: grid;
+  gap: 4px;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+}
+.orc-save-form input[type="text"],
+.orc-save-form label > input:not([type]) {
+  min-width: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-sm);
+}
+.orc-save-form .orc-save-new {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: var(--fw-medium);
+}
+.orc-save-what,
+.orc-save-error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: oklch(from var(--ink) l c h / 0.68);
+  font-size: var(--fs-xs);
+}
+.orc-save-what > svg {
+  color: var(--ok);
+}
+.orc-save-error {
+  color: var(--bad);
+}
+.orc-save-actions {
+  display: flex;
+  gap: 8px;
+}
+:root[data-theme="dark"] .orc-chip.is-record small {
+  color: oklch(from var(--ink) l c h / 0.7);
+}
+:root[data-theme="dark"] .orc-plus.is-gate {
+  color: oklch(from var(--warn) max(l, 0.82) min(c, 0.14) h);
+}
+:root[data-theme="dark"] .orc-version-tag {
+  color: oklch(from var(--gold) max(l, 0.84) min(c, 0.12) h);
+}
+/* ---------- a platform action a step runs, an AI agent job a step gives, and what each did ---------- */
+.orc-chip.is-action,
+.orc-chip.is-job {
+  --c: oklch(0.5 0.11 280);
+  gap: 6px;
+  max-width: min(100%, 420px);
+  padding: 2px 10px 2px 6px;
+  border-radius: var(--radius-md);
+}
+.orc-chip.is-action.is-risk-write {
+  --c: oklch(0.5 0.12 250);
+}
+.orc-chip.is-action.is-risk-send {
+  --c: oklch(0.52 0.12 55);
+}
+.orc-chip.is-action.is-risk-money {
+  --c: var(--bad);
+}
+.orc-chip.is-job {
+  --c: oklch(0.5 0.1 190);
+}
+.orc-chip.is-action > span,
+.orc-chip.is-job > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+.orc-chip.is-action b,
+.orc-chip.is-job b {
+  font-size: 11px;
+}
+.orc-chip.is-action small,
+.orc-chip.is-job small {
+  overflow: hidden;
+  color: oklch(from var(--ink) l c h / 0.62);
+  font-size: 10.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.cmd-run {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 2px;
+}
+.cmd-run-outputs {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  flex-basis: 100%;
+  gap: 2px 10px;
+  margin: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-selected);
+  font-size: var(--fs-xs);
+}
+.cmd-run-outputs > div {
+  display: contents;
+}
+.cmd-run-outputs dt {
+  color: oklch(from var(--ink) l c h / 0.62);
+  font-weight: var(--fw-semibold);
+}
+.cmd-run-outputs dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.cmd-run-outputs em {
+  color: oklch(from var(--ink) l c h / 0.55);
+}
+.cmd-run-asks {
+  display: grid;
+  flex-basis: 100%;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: oklch(from var(--warn) min(l, 0.44) c h);
+  font-size: var(--fs-xs);
+}
+.cmd-run-asks li {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+.cmd-run-asks svg {
+  flex: none;
+  transform: translateY(2px);
+}
+.cmd-run-trace {
+  flex-basis: 100%;
+  font-size: var(--fs-xs);
+}
+.cmd-run-trace summary {
+  width: max-content;
+  color: var(--accent);
+  cursor: pointer;
+}
+.cmd-run-trace summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.cmd-run-trace ol {
+  display: grid;
+  gap: 3px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.cmd-run-trace li {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  color: oklch(from var(--ink) l c h / 0.75);
+  overflow-wrap: anywhere;
+}
+.cmd-run-trace li > svg {
+  flex: none;
+  transform: translateY(2px);
+}
+.cmd-run-trace li.is-ok > svg {
+  color: var(--ok);
+}
+.cmd-run-trace li.is-bad > svg {
+  color: var(--warn);
+}
+:root[data-theme="dark"] .orc-chip.is-action small,
+:root[data-theme="dark"] .orc-chip.is-job small {
+  color: oklch(from var(--ink) l c h / 0.7);
+}
+:root[data-theme="dark"] .cmd-run-asks {
+  color: oklch(from var(--warn) max(l, 0.82) min(c, 0.14) h);
+}

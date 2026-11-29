@@ -1,0 +1,1460 @@
+/* ---------- Microsoft Teams: the Platform page, the in-app card preview and the badges on approvals ---------- */
+.tms {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: calc(var(--view-height) - 68px);
+  min-height: 520px;
+}
+
+.tms.tms-loading {
+  align-items: center;
+  justify-content: center;
+  flex-direction: row;
+  gap: 8px;
+  color: var(--ink-3);
+}
+
+.tms .tms-hero {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  background: linear-gradient(120deg, oklch(from var(--brand) 0.239 calc(c * 1.13) h), oklch(from var(--brand) 0.306 calc(c * 1.48) h) 60%, var(--accent));
+  color: #fff;
+  box-shadow: var(--shadow);
+}
+
+.tms .tms-hero-mark {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-lg);
+  background: #fff;
+  box-shadow: 0 6px 16px -8px rgb(0 0 0 / 0.5);
+}
+
+.tms .tms-hero-text {
+  min-width: 0;
+}
+
+.tms .tms-kicker {
+  color: oklch(from var(--gold) 0.844 calc(c * 0.91) h);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.tms .tms-hero h2 {
+  margin: 3px 0;
+  color: oklch(from var(--gold) 0.919 calc(c * 0.52) h);
+  font: 650 20px var(--display);
+}
+
+.tms .tms-hero p {
+  max-width: 640px;
+  margin: 0;
+  color: rgb(255 255 255 / 0.82);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.tms .tms-kpis {
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: repeat(5, minmax(96px, 1fr));
+  gap: 8px;
+  margin-left: auto;
+}
+
+.tms .tms-kpi {
+  display: grid;
+  gap: 2px;
+  padding: 8px 12px;
+  border: 1px solid oklch(from var(--gold) 0.844 calc(c * 0.91) h / 0.28);
+  border-top: 3px solid oklch(from var(--gold) 0.735 calc(c * 1.15) h);
+  border-radius: var(--radius);
+  background: rgb(255 255 255 / 0.05);
+}
+
+.tms .tms-kpi strong {
+  font: 650 19px var(--display);
+}
+
+.tms .tms-kpi small {
+  color: rgb(255 255 255 / 0.74);
+  font-size: 11.5px;
+  line-height: 1.25;
+}
+
+.tms .tms-grid {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 12px;
+  min-height: 0;
+}
+
+.tms .tms-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 14px 16px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.tms .tms-card h4 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 0;
+  color: var(--ink);
+  font: 650 13px var(--display);
+}
+
+.tms .tms-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tms .tms-card-head > svg {
+  color: var(--accent);
+}
+
+.tms .tms-card-head h3 {
+  margin: 0 auto 0 0;
+  font: 650 15px var(--display);
+}
+
+.tms .tms-note {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.tms .tms-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 7px 12px;
+  margin: 0;
+  font-size: 12.5px;
+}
+
+.tms .tms-facts dt {
+  color: var(--ink-3);
+  font-weight: 600;
+}
+
+.tms .tms-facts dd {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.tms .tms-facts dd small {
+  display: block;
+  color: var(--ink-3);
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.tms .tms-facts .tms-mono {
+  font: 500 11.5px ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+.tms .tms-setup {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+
+.tms .tms-setup h4 {
+  margin: 0;
+}
+
+.tms .tms-setup ol {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.tms .tms-setup b {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.tms .tms-setup a:not(.btn-primary) {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.tms .tms-download {
+  justify-self: start;
+  text-decoration: none;
+}
+
+.tms .tms-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tms .tms-buttons .btn-secondary {
+  padding: 7px 12px;
+  font-size: 13px;
+}
+
+.tms .tms-result {
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--ok-soft);
+  color: var(--ok);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.tms .tms-result.is-bad {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+/* settings */
+.tms .tms-toggles {
+  display: grid;
+  gap: 9px;
+}
+
+.tms .tms-toggle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.tms .tms-toggle.is-disabled {
+  cursor: progress;
+}
+
+.tms .tms-toggle input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tms .tms-toggle i {
+  position: relative;
+  flex-shrink: 0;
+  width: 34px;
+  height: 20px;
+  border-radius: var(--radius-pill);
+  background: #c8ced8;
+  transition: background var(--dur-fast) var(--ease-standard);
+}
+
+.tms .tms-toggle i::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+  transition: transform var(--dur-fast) var(--ease-standard);
+}
+
+.tms .tms-toggle input:checked + i {
+  background: var(--accent);
+}
+
+.tms .tms-toggle input:checked + i::after {
+  transform: translateX(14px);
+}
+
+.tms .tms-toggle input:focus-visible + i {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.tms .tms-toggle strong {
+  display: block;
+  font-size: 13px;
+}
+
+.tms .tms-toggle small {
+  display: block;
+  color: var(--ink-3);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.tms .tms-time {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-left: 44px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.tms .tms-time input {
+  padding: 4px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: var(--ink);
+  font: 600 13px var(--text);
+}
+
+.tms .tms-time small {
+  color: var(--ink-3);
+  font-weight: 400;
+}
+
+/* people and teams with the app */
+.tms .tms-people {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tms .tms-people li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 2px;
+  border-bottom: 1px solid var(--line-2);
+}
+
+.tms .tms-people li:last-child {
+  border-bottom: 0;
+}
+
+.tms .tms-people li.is-removed {
+  opacity: 0.55;
+}
+
+.tms .tms-avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--surface-selected);
+  color: var(--accent-ink);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.tms .tms-avatar.is-team {
+  border-radius: var(--radius-sm);
+}
+
+.tms .tms-person {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.tms .tms-person strong {
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tms .tms-person small {
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tms .tms-people .chip {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  font-size: 11px;
+}
+
+.tms .tms-empty {
+  margin: 0;
+  padding: 14px 4px;
+  color: var(--ink-3);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+/* the live column: activity, approvals and the card preview */
+.tms .tms-live {
+  gap: 10px;
+  padding: 10px 12px;
+  overflow: hidden;
+}
+
+.tms .tms-tabs {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  box-shadow: none;
+}
+
+.tms .tms-tabs button {
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.tms .tms-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  padding: 6px 8px;
+  border-radius: var(--radius-md);
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.tms .tms-open:hover {
+  background: var(--surface-hover);
+}
+
+.tms .tms-live-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow: auto;
+}
+
+.tms .tms-filter {
+  align-self: flex-start;
+  margin-left: 0;
+}
+
+.tms .tms-log {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tms .tms-log li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px;
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--line-2);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.tms .tms-log li.tms-empty {
+  display: block;
+  border: 0;
+}
+
+.tms .tms-log-icon {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink-3);
+}
+
+.tms .tms-log li.is-ok .tms-log-icon {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.tms .tms-log li.is-info .tms-log-icon {
+  background: var(--info-soft);
+  color: var(--accent);
+}
+
+.tms .tms-log li.is-warn .tms-log-icon {
+  background: var(--warn-soft);
+  color: var(--warn-ink);
+}
+
+.tms .tms-log li.is-bad .tms-log-icon {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.tms .tms-log-text {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.tms .tms-log-text .link-button {
+  margin-left: 6px;
+  font-size: 12px;
+}
+
+.tms .tms-log time {
+  color: var(--ink-3);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tms .tms-approvals {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tms .tms-approvals li {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.tms .tms-approval-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.tms .tms-approval-head > span:first-child {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.tms .tms-approval-head small {
+  color: var(--ink-3);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.tms .tms-approval-head strong {
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.tms .tms-approval-meta {
+  display: grid;
+  gap: 3px;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.tms .tms-approval-meta .is-teams {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.tms .tms-approval-meta .link-button {
+  justify-self: start;
+  font-size: 12px;
+}
+
+/* a Teams chat around the card preview (Teams' light theme) */
+.tms .tms-preview {
+  display: grid;
+  gap: 8px;
+}
+
+.tms .tms-chat {
+  overflow: hidden;
+  border: 1px solid #e0e0e0;
+  border-radius: var(--radius-md);
+  background: #f5f5f5;
+}
+
+.tms .tms-chat-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #e0e0e0;
+  background: #fff;
+  color: #242424;
+  font-size: 13px;
+}
+
+.tms .tms-chat-bar small {
+  padding-left: 8px;
+  border-left: 1px solid #e0e0e0;
+  color: #616161;
+  font-size: 12px;
+}
+
+.tms .tms-chat-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 12px;
+}
+
+.tms .tms-chat-avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--brand);
+  color: oklch(from var(--gold) 0.844 calc(c * 0.91) h);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.tms .tms-chat-msg {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+
+.tms .tms-chat-meta {
+  color: #616161;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* the Adaptive Card itself */
+.tms .ac-card {
+  padding: 14px 16px;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+  color: #242424;
+  font: 400 13px/1.4 "Segoe UI", system-ui, sans-serif;
+}
+
+.tms .ac-text {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.tms .ac-text.is-small {
+  font-size: 12px;
+}
+
+.tms .ac-text.is-medium {
+  font-size: 15px;
+}
+
+.tms .ac-text.is-large {
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.tms .ac-text.is-extralarge {
+  font-size: 22px;
+}
+
+.tms .ac-text.is-bold {
+  font-weight: 600;
+}
+
+.tms .ac-text.is-subtle {
+  color: #616161;
+}
+
+.tms .ac-text.is-accent {
+  color: #5b5fc7;
+}
+
+.tms .ac-text.is-good {
+  color: #237b4b;
+}
+
+.tms .ac-text.is-warning {
+  color: #8a5a00;
+}
+
+.tms .ac-text.is-attention {
+  color: #c4314b;
+}
+
+.tms .ac-text a {
+  color: #5b5fc7;
+}
+
+.tms .ac-cols {
+  display: flex;
+  gap: 10px;
+}
+
+.tms .ac-col {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.tms .ac-col.is-auto {
+  flex: 0 0 auto;
+}
+
+.tms .ac-img {
+  display: block;
+  object-fit: cover;
+}
+
+.tms .ac-img.is-small {
+  width: 32px;
+  height: 32px;
+}
+
+.tms .ac-img.is-medium {
+  width: 52px;
+  height: 52px;
+}
+
+.tms .ac-img.is-large {
+  width: 100px;
+  height: 100px;
+}
+
+.tms .ac-img.is-person {
+  border-radius: 50%;
+}
+
+.tms .ac-box {
+  padding: 0;
+}
+
+.tms .ac-box.is-emphasis,
+.tms .ac-box.is-accent,
+.tms .ac-box.is-good,
+.tms .ac-box.is-attention,
+.tms .ac-box.is-warning {
+  margin-right: -16px;
+  margin-left: -16px;
+  padding: 10px 16px;
+  background: #f5f5f5;
+}
+
+.tms .ac-box.is-accent {
+  background: #ebebf8;
+}
+
+.tms .ac-box.is-good {
+  background: #e7f2da;
+}
+
+.tms .ac-box.is-attention {
+  background: #fcf4f6;
+}
+
+.tms .ac-box.is-warning {
+  background: #fbf6d9;
+}
+
+.tms .ac-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 3px 12px;
+  margin: 0;
+}
+
+.tms .ac-facts dt {
+  font-weight: 600;
+}
+
+.tms .ac-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.tms .ac-input {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #d1d1d1;
+  border-bottom-color: #616161;
+  border-radius: 4px;
+  background: #fff;
+  color: #616161;
+  font: inherit;
+  resize: none;
+}
+
+.tms .ac-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tms .ac-btn {
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 6px 12px;
+  border: 1px solid #d1d1d1;
+  border-radius: 4px;
+  background: #fff;
+  color: #242424;
+  font: 600 13px "Segoe UI", system-ui, sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.tms .ac-btn:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.tms .ac-btn.is-positive {
+  border-color: #5b5fc7;
+  background: #5b5fc7;
+  color: #fff;
+}
+
+.tms .ac-btn.is-destructive {
+  color: #c4314b;
+}
+
+.tms a.ac-btn:hover {
+  background: #f5f5f5;
+}
+
+/* the badge on approvals across the app (Operations, the PO approval phone, Access management, autonomous ops) */
+.tms-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 2px 9px 2px 5px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  color: var(--ink-2);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.tms-badge > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tms-badge > svg {
+  flex-shrink: 0;
+}
+
+.tms-badge.is-info {
+  border-color: oklch(from var(--accent) 0.88 0.03 h);
+  background: var(--info-soft);
+  color: var(--accent-ink);
+}
+
+.tms-badge.is-ok {
+  border-color: oklch(from var(--ok) 0.86 calc(c * 0.4) h);
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.tms-badge.is-bad {
+  border-color: oklch(from var(--bad) 0.86 calc(c * 0.35) h);
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.tms-inline-mark {
+  vertical-align: -2px;
+}
+
+.wf-access-row .tms-badge.wf-access-teams {
+  margin-top: 4px;
+}
+
+/* narrower windows: the hero's figures go on two rows */
+@media (max-width: 1360px) {
+  .tms .tms-kpis {
+    grid-template-columns: repeat(3, minmax(96px, 1fr));
+  }
+}
+
+.tms .tms-h4-link {
+  margin-left: auto;
+  font-size: 12px;
+}
+
+.tms .tms-designated strong,
+.tms .tms-designated small {
+  white-space: normal;
+}
+
+/* ---------- the approval simulator: an agent asks, the approver decides in Teams (a phone here), the agent carries on ---------- */
+.tms .tms-modes {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+.tms .tms-modes .seg button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tms .tms-modes small {
+  color: var(--ink-3);
+  font-size: 12.5px;
+}
+
+.tms .tms-sim {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(300px, 1fr) minmax(340px, 0.95fr) minmax(320px, 1.1fr);
+  gap: 12px;
+  min-height: 0;
+}
+
+/* in the simulator the hero gives its height to the three panels */
+.tms .tms-hero.is-compact {
+  padding: 10px 18px;
+}
+
+.tms .tms-hero.is-compact p {
+  display: none;
+}
+
+.tms .tms-hero.is-compact .tms-hero-mark {
+  width: 44px;
+  height: 44px;
+}
+
+.tms .tms-sim.tms-sim-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--ink-3);
+}
+
+.tms .tms-step {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--brand);
+  color: oklch(from var(--gold) 0.844 calc(c * 0.91) h);
+  font: 700 12px var(--display);
+}
+
+.tms .tms-sim-form {
+  display: grid;
+  gap: 9px;
+}
+
+.tms .tms-sim-form label {
+  display: grid;
+  gap: 4px;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tms .tms-sim-form select,
+.tms .tms-sim-form input {
+  width: 100%;
+  min-width: 0;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--ink);
+  font: 500 13px var(--font, inherit);
+}
+
+.tms .tms-sim-form small {
+  font-weight: 600;
+}
+
+.tms .tms-sim-form small.is-ok {
+  color: var(--ok);
+}
+
+.tms .tms-sim-form small.is-warn {
+  color: var(--warn);
+}
+
+.tms .tms-sim-money {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+}
+
+.tms .tms-sim-money span {
+  padding: 0 10px;
+  border-right: 1px solid var(--line);
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.tms .tms-sim-money input {
+  border: 0;
+  border-radius: 0;
+  font: 650 15px var(--display);
+}
+
+.tms .tms-sim-form .btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 2px;
+}
+
+.tms .tms-result.is-info {
+  background: var(--info-soft);
+  color: var(--accent);
+}
+
+.tms .tms-result.is-warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.tms .tms-sim-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tms .tms-sim-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tms .tms-sim-row:hover {
+  border-color: oklch(from var(--accent) l c h / 0.45);
+}
+
+.tms .tms-sim-row.is-active {
+  border-color: var(--accent);
+  box-shadow: inset 3px 0 0 var(--accent);
+  background: var(--info-soft);
+}
+
+.tms .tms-sim-row-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.tms .tms-sim-row-text small {
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 11px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tms .tms-sim-row-text strong {
+  overflow: hidden;
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* the approver's phone, in Teams' light theme */
+.tms .tms-sim-device {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-height: 0;
+  padding: 12px 14px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: radial-gradient(120% 70% at 50% 0%, oklch(from var(--accent) 0.96 0.02 h), var(--card) 70%);
+  box-shadow: var(--shadow);
+}
+
+.tms .tms-sim-device-head {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: 650 14px var(--display);
+}
+
+.tms .tms-phone {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  width: min(100%, 400px);
+  min-height: 300px;
+  overflow: hidden;
+  border: 10px solid #1b1d22;
+  border-radius: 34px;
+  background: #f5f5f5;
+  box-shadow: 0 0 0 1px #3b3f47, 0 22px 40px -18px rgb(10 20 40 / 0.55);
+}
+
+.tms .tms-phone-status {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 16px 3px;
+  background: #fff;
+  color: #242424;
+  font-size: 11.5px;
+}
+
+.tms .tms-phone-status span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tms .tms-phone-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 9px;
+  border-bottom: 1px solid #e0e0e0;
+  background: #fff;
+  color: #242424;
+}
+
+.tms .tms-phone-app {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--brand);
+  color: oklch(from var(--gold) 0.844 calc(c * 0.91) h);
+  font: 700 11px var(--display);
+}
+
+.tms .tms-phone-title {
+  display: grid;
+  min-width: 0;
+}
+
+.tms .tms-phone-title strong {
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tms .tms-phone-title small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #616161;
+  font-size: 11px;
+}
+
+.tms .tms-phone-chat {
+  flex: 1;
+  min-height: 0;
+  padding: 12px 10px;
+  overflow: auto;
+}
+
+.tms .tms-phone-msg {
+  display: grid;
+  gap: 4px;
+  animation: tms-arrive 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.tms .tms-phone-meta {
+  color: #616161;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.tms .tms-phone .ac-card {
+  padding: 12px 13px;
+  font-size: 12.5px;
+}
+
+.tms .tms-phone .ac-input:not(:disabled) {
+  color: #242424;
+}
+
+.tms .tms-phone .ac-btn:not(:disabled) {
+  cursor: pointer;
+}
+
+.tms .tms-phone .ac-btn.is-positive:not(:disabled):hover {
+  background: #4f52b2;
+}
+
+.tms .tms-phone-empty {
+  margin: 30px 10px;
+  color: #616161;
+  font-size: 12.5px;
+  text-align: center;
+}
+
+.tms .tms-phone-compose {
+  margin: 0 10px 10px;
+  padding: 8px 12px;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  background: #fff;
+  color: #9e9e9e;
+  font-size: 12px;
+}
+
+.tms .tms-sim-decide {
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: min(100%, 400px);
+}
+
+.tms .tms-sim-decide button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  font: 650 13.5px var(--display);
+  cursor: pointer;
+}
+
+.tms .tms-sim-approve {
+  border: 1px solid var(--ok);
+  background: var(--ok);
+  color: #fff;
+}
+
+.tms .tms-sim-reject {
+  border: 1px solid var(--bad);
+  background: var(--card);
+  color: var(--bad);
+}
+
+.tms .tms-sim-decide button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.tms .tms-sim-fineprint {
+  display: flex;
+  flex-shrink: 0;
+  gap: 6px;
+  max-width: 400px;
+  margin: 0;
+  text-align: left;
+}
+
+.tms .tms-sim-fineprint svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* what the agent does next */
+.tms .tms-sim-verdict {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  animation: tms-arrive 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.tms .tms-sim-verdict span {
+  display: grid;
+  gap: 2px;
+}
+
+.tms .tms-sim-verdict small {
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.tms .tms-sim-verdict.is-ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.tms .tms-sim-verdict.is-bad {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.tms .tms-sim-verdict.is-muted {
+  background: var(--line-2);
+  color: var(--ink-2);
+}
+
+.tms .tms-sim-mission {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin: 0;
+}
+
+.tms .tms-sim-mission small {
+  flex-basis: 100%;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.tms .tms-sim-mission .link-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tms .tms-sim-steps {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tms .tms-sim-steps li {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  padding: 0 0 12px;
+}
+
+.tms .tms-sim-steps li:not(:last-child)::before {
+  position: absolute;
+  top: 19px;
+  bottom: 2px;
+  left: 7.5px;
+  width: 1px;
+  background: var(--line);
+  content: "";
+}
+
+.tms .tms-sim-steps li > svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.tms .tms-sim-steps li span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tms .tms-sim-steps strong {
+  font-size: 13px;
+}
+
+.tms .tms-sim-steps small {
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.tms .tms-sim-steps .is-ok > svg {
+  color: var(--ok);
+}
+
+.tms .tms-sim-steps .is-info > svg {
+  color: var(--accent);
+}
+
+.tms .tms-sim-steps .is-warn > svg {
+  color: var(--warn);
+}
+
+.tms .tms-sim-steps .is-bad > svg {
+  color: var(--bad);
+}
+
+.tms .tms-sim-steps .is-muted {
+  opacity: 0.62;
+}
+
+@keyframes tms-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 1250px) {
+  .tms .tms-sim {
+    grid-template-columns: 1fr 1fr;
+  }
+  .tms .tms-sim-next {
+    grid-column: 1 / -1;
+  }
+}

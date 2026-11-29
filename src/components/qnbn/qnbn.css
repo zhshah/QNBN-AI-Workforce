@@ -1,0 +1,899 @@
+/* The Telecommunications pages (Network today, Clients): built on the Aurora kit (src/aurora.css). */
+.qn-hero h1 {
+  max-width: 30ch;
+}
+.qn-incident-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border-radius: calc(14px * var(--radius-scale));
+  background: linear-gradient(90deg, rgb(244 63 94 / 0.18), rgb(244 63 94 / 0.05)), var(--glass);
+  color: var(--ink);
+}
+.qn-incident-banner > svg {
+  flex: none;
+  color: var(--bad);
+}
+.qn-incident-banner div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.qn-incident-banner span {
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+.qn-incident-banner .aur-btn {
+  margin-left: auto;
+  flex: none;
+}
+.qn-table-wrap {
+  max-height: 430px;
+}
+.qn-table-wrap td:first-child,
+.qn-crm-list td:first-child {
+  white-space: nowrap;
+}
+.qn-clip {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+}
+.qn-late {
+  color: var(--bad);
+  font-weight: 650;
+}
+.qn-sla {
+  display: grid;
+  gap: 4px;
+  min-width: 130px;
+}
+.qn-sla small {
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+.qn-agent {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.qn-gauges {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.qn-gauge {
+  display: grid;
+  justify-items: center;
+  margin: 0;
+}
+.qn-gauge svg {
+  width: 100%;
+  max-width: 170px;
+}
+.qn-gauge-track {
+  fill: none;
+  stroke: rgb(148 170 214 / 0.16);
+  stroke-width: 10;
+  stroke-linecap: round;
+}
+.qn-gauge-value {
+  fill: none;
+  stroke-width: 10;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px rgb(34 211 238 / 0.45));
+  transition: stroke-dasharray 0.8s var(--ease-decelerate);
+}
+.qn-gauge-target {
+  stroke: var(--ink);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.qn-gauge figcaption {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  margin-top: -6px;
+  text-align: center;
+}
+.qn-gauge strong {
+  font: 650 22px / 1.1 var(--display);
+}
+.qn-gauge.is-ok strong {
+  color: var(--ok);
+}
+.qn-gauge.is-bad strong {
+  color: var(--bad);
+}
+.qn-gauge span {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.qn-gauge small {
+  color: var(--ink-3);
+  font-size: 11px;
+}
+.qn-facts {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 0;
+}
+.qn-facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line-2);
+  font-size: 12.5px;
+}
+.qn-facts dt {
+  color: var(--ink-2);
+}
+.qn-facts dd {
+  margin: 0;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.qn-stages {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 8px;
+  align-items: end;
+  margin-bottom: 12px;
+}
+.qn-stage {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+}
+.qn-stage-bar {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 74px;
+  border-radius: 8px;
+  background: rgb(148 170 214 / 0.08);
+  overflow: hidden;
+}
+.qn-stage-bar > span {
+  position: absolute;
+  inset: auto 0 0;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #6b98ff, rgb(167 139 250 / 0.55));
+  box-shadow: 0 0 14px rgb(91 140 255 / 0.4);
+}
+.qn-stage b {
+  font: 650 16px / 1 var(--display);
+}
+.qn-stage small {
+  color: var(--ink-3);
+  font-size: 10.5px;
+  line-height: 1.2;
+}
+.qn-stage.is-empty b {
+  color: var(--ink-3);
+}
+.qn-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.qn-list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 4px;
+  border-top: 1px solid var(--line-2);
+  font-size: 12.5px;
+}
+.qn-list li:first-child {
+  border-top: 0;
+}
+.qn-bars {
+  width: 100%;
+  height: 170px;
+}
+.qn-axis {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+.qn-hbars {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.qn-hbars li {
+  display: grid;
+  grid-template-columns: minmax(110px, 1.1fr) 2fr auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+}
+.qn-hbars-label {
+  overflow: hidden;
+  color: var(--ink-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.qn-hbars-track {
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  background: rgb(148 170 214 / 0.1);
+  overflow: hidden;
+}
+.qn-hbars-track > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--grad-signature);
+}
+.qn-hbars b {
+  font-variant-numeric: tabular-nums;
+}
+.qn-donut {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+}
+.qn-donut svg {
+  width: 170px;
+  height: 170px;
+}
+.qn-donut-track {
+  fill: none;
+  stroke: rgb(148 170 214 / 0.1);
+  stroke-width: 11;
+}
+.qn-donut-center {
+  fill: var(--ink);
+  font: 650 9.5px var(--display);
+}
+.qn-donut-sub {
+  fill: var(--ink-3);
+  font: 500 6px var(--text);
+}
+.qn-donut ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+}
+.qn-donut li {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.qn-donut li i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.qn-donut li b {
+  font-variant-numeric: tabular-nums;
+}
+
+.qn-sync {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+}
+.qn-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: rgb(148 170 214 / 0.06);
+  color: var(--ink-3);
+}
+.qn-search input[type="search"] {
+  min-width: 240px;
+  padding: 7px 2px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.qn-crm-tools select {
+  padding: 7px 10px;
+  border-radius: 999px;
+}
+
+/* ---------- Clients & services ---------- */
+.qn-crm {
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+.qn-crm-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.qn-crm-tools input[type="search"] {
+  min-width: 260px;
+  padding: 7px 12px;
+}
+.qn-crm-tools select {
+  padding: 7px 10px;
+}
+.qn-crm-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 440px;
+  gap: 16px;
+  min-height: 0;
+}
+.qn-crm-body.is-full {
+  grid-template-columns: minmax(0, 1fr);
+}
+.qn-crm-list {
+  max-height: calc(100vh - 330px);
+}
+.qn-crm-list tbody tr {
+  cursor: pointer;
+}
+.qn-drawer {
+  position: sticky;
+  top: 12px;
+  align-self: start;
+  max-height: calc(100vh - 250px);
+  overflow: auto;
+}
+.qn-drawer h3 {
+  margin: 14px 0 6px;
+  color: var(--ink-3);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.qn-drawer-head {
+  display: grid;
+  gap: 4px;
+}
+.qn-drawer-head h2 {
+  margin: 0;
+  font: 650 18px / 1.2 var(--display);
+}
+.qn-mini-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.qn-mini-kpis > div {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: rgb(148 170 214 / 0.05);
+}
+.qn-mini-kpis span {
+  color: var(--ink-3);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.qn-mini-kpis b {
+  font: 650 15px / 1.1 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.qn-kv {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 5px 12px;
+  margin: 0;
+  font-size: 12.5px;
+}
+.qn-kv dt {
+  color: var(--ink-3);
+}
+.qn-kv dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.qn-route {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.qn-stepper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.qn-stepper span {
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink-3);
+  font-size: 11px;
+}
+.qn-stepper span.is-done {
+  border-color: var(--ok-line);
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.qn-stepper span.is-current {
+  border-color: rgb(125 160 255 / 0.5);
+  background: linear-gradient(135deg, rgb(91 140 255 / 0.3), rgb(167 139 250 / 0.22));
+  color: var(--ink);
+  box-shadow: 0 0 12px rgb(91 140 255 / 0.35);
+}
+@media (max-width: 1280px) {
+  .qn-crm-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .qn-drawer {
+    position: static;
+    max-height: none;
+  }
+}
+
+/* ---------- client service and commercial tabs (QnbnService.jsx) ---------- */
+.qn-svc-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr);
+  gap: 14px;
+  margin: 0 0 14px;
+}
+.qn-svc-summary:has(> :only-child) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.qn-svc-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  align-content: start;
+}
+.qn-svc-tile {
+  display: grid;
+  gap: 3px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-2);
+  border-radius: 14px;
+  background: linear-gradient(160deg, rgb(148 170 214 / 0.08), rgb(148 170 214 / 0.02));
+}
+.qn-svc-tile span {
+  color: var(--ink-3);
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+}
+.qn-svc-tile b {
+  font-size: 21px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.qn-svc-tile small {
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+.qn-svc-tile.is-warn {
+  border-color: color-mix(in oklab, var(--warn) 45%, transparent);
+}
+.qn-svc-tile.is-warn b {
+  color: var(--warn);
+}
+.qn-svc-tile.is-bad {
+  border-color: color-mix(in oklab, var(--bad) 45%, transparent);
+}
+.qn-svc-tile.is-bad b {
+  color: var(--bad);
+}
+.qn-svc-bars {
+  padding: 12px 14px;
+  border: 1px solid var(--line-2);
+  border-radius: 14px;
+}
+.qn-svc-bars h3 {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.qn-svc-bars h3 + .qn-list,
+.qn-svc-bars .qn-hbars + h3 {
+  margin-top: 12px;
+}
+.qn-click {
+  cursor: pointer;
+}
+.qn-click:hover {
+  background: rgb(148 170 214 / 0.06);
+}
+.qn-good {
+  color: var(--ok);
+  font-weight: 650;
+}
+.qn-steps {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.qn-steps li {
+  display: grid;
+  grid-template-columns: 12px 120px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.qn-steps li::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--line-2);
+  border-radius: 50%;
+}
+.qn-steps li.is-done::before {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.qn-steps li b {
+  font-weight: 600;
+}
+.qn-svc-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.qn-svc-form {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.qn-svc-form input,
+.qn-svc-form select {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+@media (max-width: 1100px) {
+  .qn-svc-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.qn-svc-home .qn-svc-tile {
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.qn-svc-home .qn-svc-tile:hover {
+  border-color: var(--accent);
+}
+
+/* Designer -> Client accounts (Telecommunications) */
+.qn-accounts {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.qn-accounts-search {
+  width: 100%;
+  margin: 4px 0 12px;
+}
+.qn-accounts h3 {
+  margin: 16px 0 6px;
+  font-size: 13px;
+}
+@media (max-width: 1100px) {
+  .qn-accounts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.qn-accounts-table {
+  max-height: 70vh;
+}
+.qn-accounts .aur-table tbody tr {
+  cursor: pointer;
+}
+.qn-accounts .qn-list li {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+/* ---------- Dynamics 365: the app bar, the live counts, each record's strip and the list link ---------- */
+.qn-crm {
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+}
+.qn-d365-bar {
+  min-height: 46px;
+  overflow: hidden;
+  border-radius: calc(12px * var(--radius-scale));
+  box-shadow: var(--elev-2);
+}
+.qn-d365-logo {
+  flex: none;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.3));
+}
+.qn-d365-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-top: 12px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+.qn-d365-counts span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 3px 11px;
+  border: 1px solid rgb(79 70 229 / 0.18);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.7);
+}
+.qn-d365-counts b {
+  color: #3b2f9e;
+  font: 700 13.5px / 1.2 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+/* Dynamics 365 configured but not answering: a calm line under the hero, the bar's state in amber */
+.qn-d365-notice {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 6px 13px;
+  border: 1px solid rgb(217 119 6 / 0.22);
+  border-radius: 999px;
+  background: rgb(255 251 235 / 0.85);
+  color: #92400e;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.qn-d365-notice svg {
+  flex: none;
+}
+.qn-d365-notice b {
+  font-weight: 650;
+}
+.qn-d365-bar .crm-live.is-reconnecting {
+  background: rgba(232, 158, 40, 0.16);
+  color: #f5cf86;
+}
+.qn-d365-bar .crm-live.is-reconnecting .crm-live-dot {
+  background: #f0a73a;
+  animation: crm-pulse 2.6s ease-in-out infinite;
+}
+.qn-brand-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.qn-brand-badge img,
+.qn-crm .aur-eyebrow img {
+  flex: none;
+}
+.qn-d365-list {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+.qn-d365-record {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(90deg, #eef2ff, #f5f3ff 60%, #ecfeff);
+}
+.qn-d365-record span {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+}
+.qn-d365-record b {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 12.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.qn-d365-record small {
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 11.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.qn-d365-record .aur-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+}
+:root[data-theme="dark"] .qn-d365-record {
+  background: linear-gradient(90deg, rgb(91 140 255 / 0.14), rgb(167 139 250 / 0.1));
+}
+:root[data-theme="dark"] .qn-d365-counts span {
+  border-color: rgb(148 170 214 / 0.2);
+  background: rgb(255 255 255 / 0.04);
+}
+:root[data-theme="dark"] .qn-d365-counts b {
+  color: #c4b5fd;
+}
+:root[data-theme="dark"] .qn-d365-notice {
+  border-color: rgb(251 191 36 / 0.24);
+  background: rgb(251 191 36 / 0.08);
+  color: #fcd34d;
+}
+/* ---------- Inventory (Dynamics 365 Field Service): the CRM page's spare parts tab ---------- */
+.qn-inv {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.qn-inv-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+.qn-inv-strip > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 1px solid rgb(79 70 229 / 0.18);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.7);
+}
+.qn-inv-strip > span svg {
+  flex: none;
+  color: var(--accent, #4f46e5);
+}
+.qn-inv-strip b {
+  color: #3b2f9e;
+  font: 700 13.5px / 1.2 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.qn-inv-strip > span.is-bad {
+  border-color: color-mix(in oklab, var(--bad) 45%, transparent);
+}
+.qn-inv-strip > span.is-bad b,
+.qn-inv-strip > span.is-bad svg {
+  color: var(--bad);
+}
+.qn-inv-strip > .qn-inv-d365 {
+  margin-left: auto;
+  color: var(--ink-3);
+}
+.qn-inv-stores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.qn-inv-store {
+  display: inline-grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 6px;
+  padding: 7px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: calc(12px * var(--radius-scale, 1));
+  background: var(--card, #fff);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--dur-fast, 120ms) ease, background var(--dur-fast, 120ms) ease;
+}
+.qn-inv-store small {
+  grid-column: 2;
+  color: var(--ink-3);
+  font-size: 11px;
+  font-weight: 500;
+}
+.qn-inv-store:hover {
+  border-color: var(--accent, #4f46e5);
+}
+.qn-inv-store.is-on {
+  border-color: var(--accent, #4f46e5);
+  background: rgb(79 70 229 / 0.08);
+  color: var(--ink);
+}
+.qn-inv-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  font-size: 12.5px;
+}
+.qn-inv-low {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.qn-inv-note {
+  max-width: 100%;
+  white-space: normal;
+}
+.qn-inv-sub {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-3);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.qn-inv-feeds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.qn-inv-feed {
+  padding: 14px 16px;
+  min-width: 0;
+}
+.qn-inv-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.qn-inv-form select,
+.qn-inv-form input {
+  flex: 1 1 140px;
+  min-width: 0;
+  padding: 7px 10px;
+}
+.qn-inv-form input[type="number"] {
+  flex: 0 0 70px;
+}
+.qn-inv-form .aur-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.qn-inv-move {
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+@media (max-width: 1100px) {
+  .qn-inv-feeds {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+:root[data-theme="dark"] .qn-inv-strip > span {
+  border-color: rgb(148 170 214 / 0.2);
+  background: rgb(255 255 255 / 0.04);
+}
+:root[data-theme="dark"] .qn-inv-strip b {
+  color: #c4b5fd;
+}
+:root[data-theme="dark"] .qn-inv-store {
+  background: rgb(255 255 255 / 0.03);
+}
+:root[data-theme="dark"] .qn-inv-store.is-on {
+  background: rgb(167 139 250 / 0.14);
+}

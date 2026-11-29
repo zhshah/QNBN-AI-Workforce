@@ -1,0 +1,550 @@
+/* The NOC's AI workforce on shift (NOC › AI workforce): the console's themes through its tokens; prefix wfb-. */
+.wfb-page {
+  min-width: 0;
+}
+.wfb-hero {
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+.wfb-hero-text {
+  flex: 1 1 520px;
+  min-width: 0;
+}
+.wfb-hero-text h1 {
+  max-width: 36ch;
+  overflow-wrap: anywhere;
+}
+.wfb-hero-text p {
+  max-width: 96ch;
+}
+.wfb-faces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.wfb-faces li {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  width: 52px;
+  color: var(--ink-3);
+  font-size: 11px;
+  text-align: center;
+}
+.wfb-faces li.is-working {
+  color: var(--ink);
+  font-weight: 600;
+}
+.wfb-faces li:not(.is-working) .wkf-face {
+  opacity: 0.72;
+}
+.wfb-wait-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 7px 10px;
+  border: 1px dashed var(--line-strong, var(--line));
+  border-radius: calc(9px * var(--radius-scale, 1));
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.wfb-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: var(--warn);
+  box-shadow: 0 0 0 3px var(--warn-soft);
+  animation: wfb-pulse 1.8s ease-in-out infinite;
+}
+@keyframes wfb-pulse {
+  50% {
+    box-shadow: 0 0 0 5px var(--warn-soft);
+  }
+}
+.wfb-wait-line > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.wfb-wait-line b {
+  color: var(--ink);
+}
+.wfb-duty {
+  display: grid;
+  flex: 0 1 400px;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: calc(12px * var(--radius-scale, 1));
+  background: var(--card);
+}
+.wfb-kicker,
+.wfb-label {
+  color: var(--ink-3);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.wfb-manager {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.wfb-manager > span:last-child {
+  display: grid;
+  min-width: 0;
+}
+.wfb-manager strong {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wfb-manager small,
+.wfb-duty-next {
+  color: var(--ink-2);
+  font-size: 12px;
+}
+.wfb-duty-next {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+.wfb-duty-next svg {
+  flex: none;
+  margin-top: 2px;
+}
+.wfb-duty-next > span {
+  min-width: 0;
+}
+.wfb-roster {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.wfb-roster li {
+  display: grid;
+  min-width: 0;
+  max-width: 100%;
+  padding: 4px 9px;
+  border: 1px solid var(--line);
+  border-radius: calc(8px * var(--radius-scale, 1));
+  background: var(--surface-2);
+  font-size: 11.5px;
+}
+.wfb-roster li span {
+  color: var(--ink-3);
+}
+.wfb-roster li b {
+  overflow: hidden;
+  color: var(--ink);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wfb-kpis .aur-kpi-value small {
+  color: var(--ink-3);
+  font-size: 0.55em;
+  font-weight: 600;
+}
+.wfb-error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* the hand-offs, live */
+.wfb-strip {
+  min-width: 0;
+}
+.wfb-strip .aur-card-head .wkf-live {
+  margin-left: auto;
+}
+.wfb-handoffs {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 2px 2px 8px;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+.wfb-handoffs:focus-visible {
+  outline: 2px solid var(--focus, var(--accent));
+  outline-offset: 2px;
+  border-radius: calc(10px * var(--radius-scale, 1));
+}
+.wfb-handoff {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
+.wfb-handoff button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  row-gap: 2px;
+  width: 300px;
+  min-height: 64px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: calc(10px * var(--radius-scale, 1));
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.wfb-handoff.is-partner button {
+  border-left-color: var(--warn);
+}
+.wfb-handoff.is-customer button {
+  border-left-color: var(--gold, var(--warn));
+}
+.wfb-handoff.is-person button {
+  border-left-color: var(--accent-2, var(--accent));
+}
+.wfb-handoff button:hover:not(:disabled) {
+  background: var(--surface-hover, var(--surface-2));
+}
+.wfb-handoff button:disabled {
+  cursor: default;
+}
+.wfb-handoff button:focus-visible {
+  outline: 2px solid var(--focus, var(--accent));
+  outline-offset: 1px;
+}
+.wfb-handoff-who {
+  display: flex;
+  grid-row: 1 / span 2;
+  align-items: center;
+  gap: 3px;
+  color: var(--ink-3);
+}
+.wfb-handoff-text {
+  display: grid;
+  min-width: 0;
+}
+.wfb-handoff-text b {
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wfb-handoff-text small {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: 11.5px;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.wfb-handoff time {
+  grid-column: 2;
+  color: var(--ink-3);
+  font-size: 11px;
+}
+.wfb-strip-empty {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+/* the crew */
+.wfb-crew {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(292px, 1fr));
+  gap: 14px;
+  align-items: start;
+  min-width: 0;
+}
+.wfb-agent {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+  padding: 14px;
+  border-top: 3px solid var(--line-strong, var(--line));
+  /* the foundation's cards (the waiting card) adapt to the agent card's width */
+  container-type: inline-size;
+}
+.wfb-agent.is-working {
+  border-top-color: var(--violet, var(--accent));
+}
+.wfb-agent.is-waiting {
+  border-top-color: var(--warn);
+}
+.wfb-agent-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.wfb-agent-id {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.wfb-agent-id h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.2;
+}
+.wfb-focus {
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wfb-state {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill, 999px);
+  color: var(--ink-3);
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.wfb-state.is-working {
+  border-color: color-mix(in srgb, var(--violet, var(--accent)) 45%, transparent);
+  background: color-mix(in srgb, var(--violet, var(--accent)) 12%, transparent);
+  color: var(--violet, var(--accent));
+}
+.wfb-state.is-waiting {
+  border-color: var(--warn-line);
+  background: var(--warn-soft);
+  color: var(--warn-ink, var(--warn));
+}
+.wfb-now {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: calc(9px * var(--radius-scale, 1));
+  background: color-mix(in srgb, var(--violet, var(--accent)) 8%, var(--surface));
+}
+.wfb-now.is-watching,
+.wfb-now.is-quiet {
+  background: var(--surface-2);
+}
+.wfb-now p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.wfb-now .wkf-link {
+  justify-self: start;
+  font-size: 11.5px;
+}
+.wfb-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+.wfb-counts b {
+  color: var(--ink);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.wfb-counts .is-ok b {
+  color: var(--ok);
+}
+.wfb-missions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wfb-missions button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 5px 6px;
+  border: 0;
+  border-radius: calc(7px * var(--radius-scale, 1));
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.wfb-missions button:hover:not(:disabled) {
+  background: var(--surface-hover, var(--surface-2));
+}
+.wfb-missions button:disabled {
+  cursor: default;
+}
+.wfb-missions button:focus-visible {
+  outline: 2px solid var(--focus, var(--accent));
+  outline-offset: 1px;
+}
+.wfb-missions .wkf-status {
+  flex: 0 0 auto;
+  max-width: 46%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wfb-mission-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wfb-with {
+  flex: 0 0 auto;
+  color: var(--ink-3);
+  font-size: 11px;
+}
+.wfb-loop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+}
+.wfb-loop ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wfb-who {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 2px 8px 2px 2px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill, 999px);
+  background: var(--surface);
+  font-size: 11.5px;
+}
+.wfb-who > span:last-child {
+  overflow: hidden;
+  color: var(--ink-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wfb-who.is-partner {
+  border-color: var(--warn-line);
+}
+.wfb-who.is-customer {
+  border-color: var(--gold-line, var(--line));
+}
+.wfb-more {
+  align-self: center;
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+.wfb-waits {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.wfb-outcomes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+}
+.wfb-outcomes ul,
+.wfb-results-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wfb-outcomes li,
+.wfb-results-list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 6px;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.wfb-outcomes li svg,
+.wfb-results-list li svg {
+  margin-top: 2px;
+  color: var(--ok);
+}
+.wfb-outcomes time,
+.wfb-results-list time {
+  color: var(--ink-3);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.wfb-results-list li {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.wfb-results-list li:last-child {
+  border-bottom: 0;
+}
+
+/* the day: outcomes and the NOC's missions from the foundation */
+.wfb-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 14px;
+  align-items: start;
+  min-width: 0;
+}
+@media (max-width: 1180px) {
+  .wfb-bottom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 720px) {
+  .wfb-duty {
+    flex-basis: 100%;
+  }
+  .wfb-handoff button {
+    width: 260px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wfb-handoffs {
+    scroll-behavior: auto;
+  }
+  .wfb-dot {
+    animation: none;
+  }
+}

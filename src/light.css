@@ -1,0 +1,212 @@
+/*
+ * Enterprise light: the console's default look. Pages first drawn for a dark "mission control" stage get a light
+ * version here: white cards with a quiet brand wash, slate ink, one confident blue. Every rule is scoped to
+ * :root[data-theme="light"], so the dark look (each person's switch, or Admin's choice) is untouched.
+ */
+
+/* ---------- heroes: the Platform tabs, Deployment, Documentation, About, the AI workforce, the AI Orchestrator ---------- */
+:root[data-theme="light"] :is(.cop-hero, .dep .dep-hero, .ind-hero, .trust-hero, .bc-hero, .bc-scale, .sig-hero, .tms .tms-hero, .about-hero, .wk-hero, .docs-hero, .dep-adopt) {
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(640px 240px at 100% 0%, rgb(37 99 235 / 0.07), transparent 70%),
+    radial-gradient(520px 220px at 0% 100%, rgb(124 58 237 / 0.045), transparent 70%),
+    #fff;
+  color: var(--ink);
+  box-shadow: var(--elev-2);
+}
+:root[data-theme="light"] :is(.cop-hero, .dep .dep-hero, .ind-hero, .trust-hero, .bc-hero, .sig-hero, .tms .tms-hero, .about-hero, .docs-hero) {
+  position: relative;
+  overflow: hidden;
+}
+:root[data-theme="light"] :is(.cop-hero, .dep .dep-hero, .ind-hero, .trust-hero, .bc-hero, .sig-hero, .tms .tms-hero, .about-hero, .docs-hero)::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--grad-signature-v);
+}
+:root[data-theme="light"] :is(.cop-hero, .dep .dep-hero, .ind-hero, .trust-hero, .bc-hero, .bc-scale, .sig-hero, .tms .tms-hero, .about-hero, .wk-hero, .docs-hero, .dep-adopt) :is(h1, h2, h3, h4) {
+  color: var(--ink);
+}
+:root[data-theme="light"] :is(.cop-hero, .dep .dep-hero, .ind-hero, .trust-hero, .bc-hero, .bc-scale, .sig-hero, .tms .tms-hero, .about-hero, .wk-hero, .docs-hero, .dep-adopt) p {
+  color: var(--ink-2);
+}
+:root[data-theme="light"] :is(.cop-hero, .sig-hero)::after {
+  opacity: 0.45;
+}
+
+/* Kickers and labels in the accent; figures in ink. */
+:root[data-theme="light"] :is(.docs-hero small, .about-hero small, .about-hero-brand span, .wk-kicker, .dep-editions li small, .dep .dep-adopt .dep-go) {
+  color: var(--accent);
+}
+:root[data-theme="light"] :is(.docs-hero-stats span, .about-hero-stats span, .bc-hero-kpis small, .bc-scale-kpis small, .bc-scale-mix-title, .bc-scale-mix-legend, .wk-ratio-facts) {
+  color: var(--ink-3);
+}
+:root[data-theme="light"] :is(.docs-hero-stats strong, .about-hero-stats strong, .bc-scale-mix-legend b, .wk-ratio-big span, .about-hero-name) {
+  color: var(--ink);
+}
+/* The About page's credit: on the white hero its white role line and pale gold label would not read. */
+:root[data-theme="light"] .about-credit-label {
+  color: var(--gold-ink);
+}
+:root[data-theme="light"] .about-credit-role {
+  color: var(--ink-2);
+}
+:root[data-theme="light"] :is(.bc-hero-kpis div, .bc-scale-kpis div, .wk-ratio, .about-hero-brand) {
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  box-shadow: none;
+}
+:root[data-theme="light"] .bc-scale-kpis div.is-gold {
+  border-color: var(--gold-line);
+  background: var(--gold-soft);
+}
+:root[data-theme="light"] :is(.bc-scale-kpis .is-gold strong, .bc-scale-mix-legend .is-net) {
+  color: var(--gold-ink);
+}
+:root[data-theme="light"] .bc-scale-mix-bar {
+  background: #e8edf4;
+}
+:root[data-theme="light"] .wk-ratio-big strong {
+  color: var(--accent);
+  text-shadow: none;
+}
+:root[data-theme="light"] .dep-editions li {
+  border-color: var(--line);
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+:root[data-theme="light"] .dep-editions li.is-active {
+  border-color: var(--info-line);
+  background: var(--info-soft);
+  color: var(--accent-ink);
+}
+:root[data-theme="light"] .tms .tms-hero-mark {
+  box-shadow: 0 0 0 1px var(--line), 0 4px 10px -6px rgb(16 24 40 / 0.25);
+}
+:root[data-theme="light"] .dep-hero-text {
+  color: var(--accent);
+}
+:root[data-theme="light"] .dep-kpi {
+  border-color: var(--line);
+  border-top-color: var(--accent);
+  background: var(--surface-2);
+}
+:root[data-theme="light"] .dep-kpi dd {
+  color: var(--ink);
+}
+:root[data-theme="light"] .dep-kpi dt {
+  color: var(--ink-3);
+}
+
+/* The stat tiles inside the Platform tabs' heroes: white tiles, accent top edge, ink figures, slate labels. */
+:root[data-theme="light"] :is(.cop-kpi, .sig-kpi, .tms .tms-kpi, .trust-kpi, .mc-hero-stat) {
+  border-color: var(--line);
+  background: var(--surface-2);
+}
+:root[data-theme="light"] :is(.cop-kpi, .sig-kpi, .tms .tms-kpi, .trust-kpi) {
+  border-top-color: var(--accent);
+}
+:root[data-theme="light"] :is(.cop-kpi strong, .sig-kpi strong, .tms .tms-kpi strong, .trust-kpi strong, .mc-hero-stat b, .mc-hero .mc-gold) {
+  color: var(--ink);
+}
+:root[data-theme="light"] :is(.cop-kpi small, .sig-kpi small, .tms .tms-kpi small, .trust-kpi small, .mc-hero-stat span) {
+  color: var(--ink-3);
+}
+:root[data-theme="light"] :is(.cop-kicker, .sig-kicker, .tms .tms-kicker, .trust-kicker, .bc-kicker, .trust-kpi svg, .bc-num) {
+  color: var(--accent);
+}
+:root[data-theme="light"] .mc-hero {
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(640px 240px at 100% 0%, rgb(37 99 235 / 0.07), transparent 70%),
+    radial-gradient(520px 220px at 0% 100%, rgb(124 58 237 / 0.045), transparent 70%),
+    #fff;
+  color: var(--ink);
+  box-shadow: var(--elev-2);
+}
+:root[data-theme="light"] .mc-hero h2 {
+  color: var(--ink);
+}
+:root[data-theme="light"] .mc-hero p {
+  color: var(--ink-2);
+}
+:root[data-theme="light"] .ind-running small {
+  color: var(--ink-3);
+}
+:root[data-theme="light"] :is(.ind-running span, .ind-running .btn-small) {
+  color: var(--accent);
+}
+
+/* ---------- the AI Orchestrator ---------- */
+:root[data-theme="light"] .orc-mark {
+  background: radial-gradient(circle at 50% 38%, #4f7ff5, #1d4ed8 74%);
+  box-shadow: 0 0 0 1px rgb(37 99 235 / 0.25), 0 6px 14px -8px rgb(29 78 216 / 0.6);
+}
+:root[data-theme="light"] .orc-reason {
+  background: linear-gradient(180deg, #f8fafc, #fff);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+:root[data-theme="light"] .orc-reason-node {
+  border-color: var(--line);
+  background: #fff;
+}
+:root[data-theme="light"] .orc-reason-node.is-pending {
+  border-color: var(--info-line);
+  color: var(--accent);
+}
+:root[data-theme="light"] .orc-reason-node b {
+  color: var(--ink);
+}
+:root[data-theme="light"] .orc-reason-node small {
+  color: var(--ink-3);
+}
+:root[data-theme="light"] .orc-reason-node.is-done > svg {
+  color: var(--ok);
+}
+:root[data-theme="light"] .orc-reason-node.is-error > svg {
+  color: var(--bad);
+}
+
+/* ---------- Operations center: the value tile ---------- */
+:root[data-theme="light"] .ao-kpi.is-value {
+  border-color: var(--info-line);
+  background: linear-gradient(135deg, #eef4ff, #f5f3ff);
+  box-shadow: var(--elev-1);
+}
+:root[data-theme="light"] .ao-kpi.is-value .ao-kpi-label {
+  color: var(--accent-ink);
+}
+:root[data-theme="light"] .ao-kpi.is-value .ao-kpi-label svg {
+  color: var(--accent);
+}
+:root[data-theme="light"] .ao-kpi.is-value .ao-kpi-value {
+  color: #1e3a8a;
+}
+:root[data-theme="light"] .ao-assisted {
+  color: var(--ink-3);
+}
+
+/* ---------- Admin's live preview: its sample AI command center, as the real board looks in the light theme ---------- */
+:root[data-theme="light"] .adm-pv-dark {
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(120% 90% at 30% -10%, rgb(37 99 235 / 0.1), transparent 60%),
+    linear-gradient(180deg, #fff, #f5f8fc);
+  color: var(--ink-2);
+}
+:root[data-theme="light"] .adm-pv-kicker {
+  color: var(--accent-ink);
+}
+:root[data-theme="light"] .adm-pv-dark strong {
+  color: var(--ink);
+}
+:root[data-theme="light"] .adm-pv-face {
+  box-shadow: 0 0 0 1.5px #fff;
+}
+:root[data-theme="light"] .adm-pv-pill {
+  background: var(--info-soft);
+  box-shadow: inset 0 0 0 1px rgb(37 99 235 / 0.25);
+  color: var(--accent-ink);
+}

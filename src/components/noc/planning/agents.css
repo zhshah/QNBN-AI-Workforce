@@ -1,0 +1,154 @@
+/* The AI workforce on the planning pages (agentWork.jsx): tags on the lists, the agents beside each piece of work and
+   the decisions waiting on the planning manager. Prefix pla- (the workforce cards are wkf-). */
+.pla-tag {
+  --pla-tone: var(--aur-violet, #a78bfa);
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 1px 8px;
+  border: 1px solid color-mix(in srgb, var(--pla-tone) 42%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--pla-tone) 13%, transparent);
+  color: var(--pla-tone);
+  font-size: 10.5px;
+  font-weight: 650;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.pla-tag.is-ok { --pla-tone: var(--ok, #34d399); }
+.pla-tag.is-warn { --pla-tone: var(--warn, #fbbf24); }
+.pla-tag.is-bad { --pla-tone: var(--bad, #fb7185); }
+.pla-tag.is-muted { --pla-tone: var(--ink-3, #8b97ae); }
+:root[data-theme="light"] .pla-tag { --pla-tone: #6d28d9; }
+:root[data-theme="light"] .pla-tag.is-ok { --pla-tone: #047857; }
+:root[data-theme="light"] .pla-tag.is-warn { --pla-tone: #b45309; }
+:root[data-theme="light"] .pla-tag.is-bad { --pla-tone: #b91c1c; }
+:root[data-theme="light"] .pla-tag.is-muted { --pla-tone: #64748b; }
+
+/* ---------- Planning & growth: what the agents are doing, and the decisions waiting ---------- */
+.pla-agents {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(330px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.pla-decisions {
+  container-type: inline-size;
+}
+.pla-decisions .aur-card-head > div {
+  flex: 1;
+  min-width: 0;
+}
+.pla-count {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--warn-line, rgb(251 191 36 / 0.45));
+  border-radius: 999px;
+  background: var(--warn-soft, rgb(251 191 36 / 0.14));
+  color: var(--warn, #fbbf24);
+  font: 700 13px / 1 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+:root[data-theme="light"] .pla-count { color: #b45309; }
+.pla-decisions-body {
+  display: grid;
+  gap: 12px;
+}
+.pla-decision-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pla-decision-list > li {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.pla-decision-about {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 650;
+}
+.pla-decision-about > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pla-decision-about .wkf-link {
+  flex: none;
+}
+.pla-none,
+.pla-more {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.pla-none {
+  padding: 14px 16px;
+  border: 1px dashed var(--line-strong, var(--line));
+  border-radius: 12px;
+}
+.pla-tasks {
+  display: grid;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-2, var(--line));
+}
+.pla-tasks h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--ink-2);
+  font: 600 12.5px / 1.3 var(--display);
+}
+.pla-tasks ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pla-tasks li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1px 8px;
+  font-size: 12px;
+}
+.pla-tasks li b {
+  white-space: nowrap;
+}
+.pla-tasks li span {
+  overflow: hidden;
+  color: var(--ink-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pla-tasks li small {
+  grid-column: 2;
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@container pl (max-width: 1180px) {
+  .pla-agents { grid-template-columns: minmax(0, 1fr); }
+  /* Stacked, what waits for a decision comes first. */
+  .pla-agents > .pla-decisions { order: -1; }
+}

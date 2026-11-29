@@ -1,0 +1,1037 @@
+/* The NOC video wall: a full-screen mission-control view, always dark whatever the console's theme. Sizes follow the
+   screen (a 1920×1080 wall display or a laptop), nothing scrolls sideways. */
+.wall-root {
+  /* The wall's own palette. */
+  --w-bg: #02060e;
+  --w-panel: rgb(9 18 36 / 0.86);
+  --w-panel-2: rgb(14 28 54 / 0.72);
+  --w-line: rgb(110 160 230 / 0.17);
+  --w-line-strong: rgb(110 170 240 / 0.32);
+  --w-ink: #e8f1ff;
+  --w-ink-2: #aebfd8;
+  --w-ink-3: #7f92b0;
+  --w-accent: #36f1ff;
+  --w-ok: #3dffa0;
+  --w-warn: #ffb020;
+  --w-bad: #ff4d6a;
+  --w-ai: #c48bff;
+  --w-info: #7fb2ff;
+  /* The console's tokens, dark, for what the wall embeds (the alarm console, the map). */
+  --ink: #e9eef8;
+  --ink-2: #b4bfd3;
+  --ink-3: #8b97ae;
+  --line: rgb(148 170 214 / 0.15);
+  --line-2: rgb(148 170 214 / 0.085);
+  --line-strong: rgb(148 170 214 / 0.28);
+  --card: #0d1422;
+  --surface: #0d1422;
+  --surface-2: #111a2c;
+  --surface-hover: rgb(107 152 255 / 0.08);
+  --surface-selected: rgb(107 152 255 / 0.16);
+  --glass: rgb(12 19 33 / 0.74);
+  --glass-strong: rgb(9 14 26 / 0.9);
+  --accent: #6b98ff;
+  --accent-ink: #a9c1ff;
+  --ok: #34d399;
+  --warn: #fbbf24;
+  --bad: #fb7185;
+  --ok-soft: rgb(52 211 153 / 0.14);
+  --warn-soft: rgb(251 191 36 / 0.13);
+  --bad-soft: rgb(251 113 133 / 0.14);
+  --info-soft: rgb(107 152 255 / 0.14);
+  color-scheme: dark;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: clamp(8px, 1.1vh, 16px);
+  padding: clamp(10px, 1.5vh, 22px) clamp(12px, 1.4vw, 26px);
+  overflow: hidden;
+  background:
+    radial-gradient(1200px 720px at 72% 8%, rgb(28 72 150 / 0.28), transparent 62%),
+    radial-gradient(900px 620px at 8% 92%, rgb(16 150 200 / 0.13), transparent 62%),
+    linear-gradient(rgb(54 241 255 / 0.025) 1px, transparent 1px) 0 0 / 100% 42px,
+    var(--w-bg);
+  color: var(--w-ink);
+  font-family: "Inter Aurora", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-size: clamp(12px, 1.35vh, 16px);
+  line-height: 1.35;
+}
+.wall-root *,
+.wall-root *::before,
+.wall-root *::after {
+  box-sizing: border-box;
+}
+.wall-mono {
+  font-family: "JetBrains Mono Aurora", "Cascadia Mono", Consolas, ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.wall-dim {
+  color: var(--w-ink-3);
+}
+.wall-grow {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- top bar ---------- */
+.wall-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: clamp(12px, 1.6vw, 30px);
+  padding: clamp(8px, 1.1vh, 14px) clamp(12px, 1.2vw, 20px);
+  border: 1px solid var(--w-line);
+  border-radius: 16px;
+  background: linear-gradient(100deg, rgb(54 241 255 / 0.08), transparent 45%), var(--w-panel);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
+}
+.wall-brand {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1vw, 18px);
+  min-width: 0;
+}
+.wall-brand > span:last-child {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.wall-brand strong {
+  overflow: hidden;
+  font: 650 clamp(15px, 2.1vh, 26px) / 1.15 "Space Grotesk Aurora", "Inter Aurora", system-ui, sans-serif;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.wall-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  height: clamp(34px, 5vh, 58px);
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: #fff;
+  overflow: hidden;
+}
+.wall-logo img {
+  display: block;
+  /* The wordmark's ink is the left half of its canvas (472 of 960 px): the box shows just that. */
+  height: clamp(22px, 3.4vh, 44px);
+  width: calc(clamp(22px, 3.4vh, 44px) * 1.5);
+  object-fit: cover;
+  object-position: left center;
+}
+.wall-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--w-accent);
+  font-size: clamp(10px, 1.15vh, 13px);
+  font-weight: 650;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.wall-live {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--w-ok);
+  box-shadow: 0 0 0 0 rgb(61 255 160 / 0.6);
+  animation: wall-live 2s ease-out infinite;
+}
+@keyframes wall-live {
+  70% {
+    box-shadow: 0 0 0 9px rgb(61 255 160 / 0);
+  }
+}
+.wall-shift {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.wall-shift strong {
+  overflow: hidden;
+  font-size: clamp(14px, 1.9vh, 22px);
+  font-weight: 650;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.wall-shift small {
+  overflow: hidden;
+  color: var(--w-ink-2);
+  font-size: clamp(11px, 1.3vh, 15px);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.wall-clock {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+}
+.wall-clock strong {
+  font-size: clamp(30px, 6.2vh, 76px);
+  font-weight: 600;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 0 24px rgb(54 241 255 / 0.35);
+}
+.wall-clock strong span {
+  color: var(--w-ink-3);
+  font-size: 0.55em;
+}
+.wall-clock small {
+  color: var(--w-ink-2);
+  font-size: clamp(11px, 1.3vh, 15px);
+  white-space: nowrap;
+}
+.wall-controls {
+  display: flex;
+  gap: 8px;
+}
+.wall-btn {
+  display: inline-grid;
+  place-items: center;
+  width: clamp(36px, 4.6vh, 48px);
+  height: clamp(36px, 4.6vh, 48px);
+  border: 1px solid var(--w-line-strong);
+  border-radius: 12px;
+  background: rgb(110 160 230 / 0.08);
+  color: var(--w-ink);
+  cursor: pointer;
+}
+.wall-btn:hover {
+  border-color: var(--w-accent);
+  background: rgb(54 241 255 / 0.12);
+}
+.wall-btn:focus-visible,
+.wall-dot:focus-visible {
+  outline: 2px solid var(--w-accent);
+  outline-offset: 2px;
+}
+.wall-btn.is-small {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+.wall-btn.is-text {
+  width: auto;
+  padding: 0 14px;
+  font: 600 clamp(11px, 1.3vh, 14px) / 1 "Inter Aurora", "Segoe UI", system-ui, sans-serif;
+  white-space: nowrap;
+}
+
+/* ---------- KPIs ---------- */
+.wall-kpis {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: clamp(8px, 0.8vw, 14px);
+}
+.wall-kpi {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: clamp(8px, 1.1vh, 14px) clamp(10px, 0.9vw, 16px);
+  overflow: hidden;
+  border: 1px solid var(--w-line);
+  border-radius: 14px;
+  background: linear-gradient(160deg, rgb(91 140 255 / 0.12), transparent 60%), var(--w-panel);
+}
+.wall-kpi::after {
+  position: absolute;
+  inset: 0 14px auto;
+  height: 2px;
+  background: var(--tone, var(--w-info));
+  opacity: 0.8;
+  content: "";
+}
+.wall-kpi.is-ok {
+  --tone: var(--w-ok);
+}
+.wall-kpi.is-warn {
+  --tone: var(--w-warn);
+}
+.wall-kpi.is-bad {
+  --tone: var(--w-bad);
+}
+.wall-kpi.is-ai {
+  --tone: var(--w-ai);
+}
+.wall-kpi-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  color: var(--w-ink-3);
+  font-size: clamp(10px, 1.15vh, 13px);
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.wall-kpi-label svg {
+  flex: none;
+  color: var(--tone, var(--w-info));
+}
+.wall-kpi-value {
+  font: 650 clamp(20px, 3.6vh, 44px) / 1.05 "Space Grotesk Aurora", "Inter Aurora", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--tone, #fff);
+  white-space: nowrap;
+}
+.wall-kpi.is-info .wall-kpi-value {
+  color: #fff;
+}
+.wall-kpi-note {
+  overflow: hidden;
+  color: var(--w-ink-2);
+  font-size: clamp(10px, 1.15vh, 13px);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ---------- the main area: the map and the side column ---------- */
+.wall-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: clamp(8px, 0.9vw, 16px);
+  min-height: 0;
+}
+.wall-panel {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid var(--w-line);
+  border-radius: 16px;
+  background: var(--w-panel);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.035);
+}
+.wall-panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--w-ink);
+  font: 650 clamp(12px, 1.5vh, 17px) / 1.2 "Space Grotesk Aurora", "Inter Aurora", system-ui, sans-serif;
+  letter-spacing: 0.02em;
+}
+.wall-panel h2 svg {
+  color: var(--w-accent);
+}
+.wall-side {
+  display: grid;
+  grid-template-rows: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(8px, 0.9vw, 16px);
+  min-height: 0;
+}
+
+/* The map fills its panel (MapSnippet keeps its own look, always the night chart here). */
+.wall-map {
+  overflow: hidden;
+}
+.wall-map .vz-map {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  margin: 0;
+  border-radius: 16px;
+}
+.wall-map .vz-map-stage {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+.wall-map .vz-map-caption {
+  display: none;
+}
+.wall-map-summary {
+  position: absolute;
+  bottom: clamp(44px, 6vh, 64px);
+  left: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  max-width: calc(100% - 28px);
+  pointer-events: none;
+}
+.wall-map-summary span {
+  padding: 5px 11px;
+  border: 1px solid var(--w-line);
+  border-radius: 999px;
+  background: rgb(4 12 26 / 0.78);
+  color: var(--w-ink-2);
+  font-size: clamp(11px, 1.3vh, 14px);
+  backdrop-filter: blur(6px);
+}
+.wall-map-summary b {
+  color: #fff;
+}
+.wall-map-summary .is-ok {
+  color: var(--w-ok);
+}
+.wall-map-summary .is-warn {
+  color: var(--w-warn);
+}
+.wall-map-summary .is-bad {
+  color: var(--w-bad);
+}
+/* On the light theme MapSnippet draws a daylight chart: the wall keeps the night chart. */
+:root[data-theme="light"] .wall-root .vz-map {
+  background: #050d1a;
+  box-shadow: 0 0 0 1px oklch(0.72 0.1 225 / 0.28);
+}
+:root[data-theme="light"] .wall-root .vz-map-stage {
+  background: radial-gradient(120% 95% at 55% 42%, #0e2647 0%, #071528 55%, #030913 100%);
+}
+:root[data-theme="light"] .wall-root .vz-map-stage::after {
+  background-image: linear-gradient(oklch(0.82 0.1 220 / 0.05) 1px, transparent 1px), linear-gradient(90deg, oklch(0.82 0.1 220 / 0.05) 1px, transparent 1px);
+}
+:root[data-theme="light"] .wall-root .vz-hex {
+  fill: #3cc8ff;
+}
+:root[data-theme="light"] .wall-root .vz-hex.is-0 {
+  fill-opacity: 0.075;
+}
+:root[data-theme="light"] .wall-root .vz-hex.is-1 {
+  fill-opacity: 0.13;
+}
+:root[data-theme="light"] .wall-root .vz-hex.is-2 {
+  fill-opacity: 0.24;
+}
+:root[data-theme="light"] .wall-root .vz-hex.is-3 {
+  fill-opacity: 0.42;
+}
+:root[data-theme="light"] .wall-root .vz-map-cables path {
+  stroke-opacity: 0.34;
+}
+:root[data-theme="light"] .wall-root .vz-map-site {
+  fill: #cfe6ff;
+}
+:root[data-theme="light"] .wall-root .vz-line-glow {
+  stroke-opacity: 0.55;
+}
+:root[data-theme="light"] .wall-root :is(.vz-pt, .vz-pt-permit) {
+  stroke: #04101f;
+}
+:root[data-theme="light"] .wall-root .vz-map-label {
+  fill: #e8f3ff;
+  stroke: #04101f;
+}
+:root[data-theme="light"] .wall-root .vz-map-label.is-line {
+  fill: #9ff6ff;
+}
+:root[data-theme="light"] .wall-root :is(.vz-map-label.is-line.is-cut, .vz-map-label.is-fault) {
+  fill: #ff8a9b;
+}
+:root[data-theme="light"] .wall-root :is(.vz-map-label.is-line.is-warn, .vz-map-label.is-line.is-risk) {
+  fill: #ffd27a;
+}
+:root[data-theme="light"] .wall-root .vz-map-wait {
+  color: #9fb6d3;
+}
+:root[data-theme="light"] .wall-root :is(.vz-map-title, .vz-map-coord, .vz-map-legend) {
+  border-color: oklch(0.82 0.1 220 / 0.22);
+  background: oklch(0.2 0.04 250 / 0.7);
+  box-shadow: none;
+}
+:root[data-theme="light"] .wall-root .vz-map-title {
+  color: #eaf4ff;
+}
+:root[data-theme="light"] .wall-root .vz-map-coord {
+  color: oklch(0.86 0.06 215 / 0.9);
+}
+:root[data-theme="light"] .wall-root .vz-live-dot {
+  background: #3dffa0;
+}
+:root[data-theme="light"] .wall-root :is(.vz-map-legend, .vz-map-scale) {
+  color: #d3e5f8;
+}
+:root[data-theme="light"] .wall-root .vz-map-legend i {
+  box-shadow: 0 0 6px var(--c);
+}
+:root[data-theme="light"] .wall-root .vz-map-scale i {
+  border-color: #d3e5f8;
+}
+.wall-root .vz-map-title,
+.wall-root .vz-map-legend {
+  font-size: clamp(11px, 1.25vh, 14px);
+}
+
+/* ---------- repair clocks ---------- */
+.wall-sla {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 0.9vh, 12px);
+  padding: clamp(10px, 1.3vh, 16px) clamp(12px, 1vw, 18px);
+  overflow: hidden;
+}
+.wall-sla-list {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(5px, 0.8vh, 10px);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  mask-image: linear-gradient(#000 86%, transparent);
+}
+.wall-sla-row {
+  position: relative;
+  display: grid;
+  flex: none;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: clamp(6px, 0.9vh, 10px) 12px clamp(9px, 1.2vh, 13px);
+  overflow: hidden;
+  border: 1px solid var(--w-line);
+  border-radius: 12px;
+  background: var(--w-panel-2);
+}
+.wall-sla-row.is-bad {
+  border-color: rgb(255 77 106 / 0.45);
+  background: linear-gradient(90deg, rgb(255 77 106 / 0.16), transparent 70%), var(--w-panel-2);
+}
+.wall-sla-row.is-warn {
+  border-color: rgb(255 176 32 / 0.38);
+}
+.wall-pri {
+  display: grid;
+  place-items: center;
+  min-width: 34px;
+  padding: 3px 6px;
+  border-radius: 8px;
+  font-weight: 750;
+  font-size: clamp(11px, 1.3vh, 14px);
+}
+.wall-pri.is-bad {
+  background: rgb(255 77 106 / 0.2);
+  color: var(--w-bad);
+}
+.wall-pri.is-warn {
+  background: rgb(255 176 32 / 0.18);
+  color: var(--w-warn);
+}
+.wall-sla-main {
+  display: grid;
+  min-width: 0;
+}
+.wall-sla-main strong,
+.wall-sla-main small {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.wall-sla-main small {
+  color: var(--w-ink-2);
+}
+.wall-sla-clock {
+  display: grid;
+  justify-items: end;
+}
+.wall-sla-clock b {
+  font-size: clamp(16px, 2.6vh, 30px);
+  font-weight: 650;
+  line-height: 1.05;
+}
+.wall-sla-row.is-bad .wall-sla-clock b {
+  color: var(--w-bad);
+}
+.wall-sla-row.is-warn .wall-sla-clock b {
+  color: var(--w-warn);
+}
+.wall-sla-row.is-ok .wall-sla-clock b {
+  color: var(--w-ok);
+}
+.wall-sla-clock small {
+  color: var(--w-ink-3);
+  font-size: clamp(10px, 1.1vh, 12px);
+  white-space: nowrap;
+}
+.wall-sla-bar {
+  position: absolute;
+  right: 12px;
+  bottom: 4px;
+  left: 12px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgb(110 160 230 / 0.15);
+}
+.wall-sla-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--w-ok);
+}
+.wall-sla-row.is-warn .wall-sla-bar span {
+  background: var(--w-warn);
+}
+.wall-sla-row.is-bad .wall-sla-bar span {
+  background: var(--w-bad);
+}
+
+/* ---------- the rotating panel ---------- */
+.wall-rotor {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(10px, 1.3vh, 16px) clamp(12px, 1vw, 18px) clamp(10px, 1.2vh, 14px);
+  overflow: hidden;
+}
+.wall-rotor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.wall-rotor-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.wall-dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(110 160 230 / 0.3);
+  cursor: pointer;
+}
+.wall-dot.is-on {
+  width: 22px;
+  border-radius: 6px;
+  background: var(--w-accent);
+}
+.wall-rotor-progress {
+  display: block;
+  height: 2px;
+  margin: 8px 0 10px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(110 160 230 / 0.14);
+}
+.wall-rotor-progress span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--w-accent), var(--w-ai));
+  transition: width 1s linear;
+}
+.wall-rotor-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.wall-rotor-body > * {
+  height: 100%;
+  overflow: hidden;
+}
+.wall-embed {
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+/* Lists, chips and callouts inside the panels. */
+.wall-list {
+  display: grid;
+  gap: clamp(4px, 0.6vh, 8px);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+}
+.wall-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: clamp(5px, 0.7vh, 9px) 10px;
+  border: 1px solid var(--w-line);
+  border-radius: 10px;
+  background: var(--w-panel-2);
+}
+.wall-list li small {
+  flex: none;
+  max-width: 40%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.wall-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+.wall-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border: 1px solid var(--w-line);
+  border-radius: 999px;
+  background: rgb(110 160 230 / 0.1);
+  color: var(--w-ink-2);
+  font-size: clamp(10px, 1.15vh, 12.5px);
+  font-weight: 650;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+.wall-chip.is-ok {
+  border-color: rgb(61 255 160 / 0.32);
+  background: rgb(61 255 160 / 0.1);
+  color: var(--w-ok);
+}
+.wall-chip.is-warn {
+  border-color: rgb(255 176 32 / 0.36);
+  background: rgb(255 176 32 / 0.12);
+  color: var(--w-warn);
+}
+.wall-chip.is-bad {
+  border-color: rgb(255 77 106 / 0.42);
+  background: rgb(255 77 106 / 0.14);
+  color: var(--w-bad);
+}
+.wall-chip.is-info {
+  border-color: rgb(127 178 255 / 0.36);
+  color: var(--w-info);
+}
+.wall-chip.is-ai {
+  border-color: rgb(196 139 255 / 0.4);
+  background: rgb(196 139 255 / 0.12);
+  color: #dcc2ff;
+  text-transform: none;
+}
+.wall-chip.is-muted {
+  color: var(--w-ink-3);
+}
+.wall-callout {
+  display: grid;
+  gap: 3px;
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-left: 3px solid var(--w-warn);
+  border-radius: 10px;
+  background: rgb(255 176 32 / 0.08);
+}
+.wall-callout.is-bad {
+  border-color: var(--w-bad);
+  background: rgb(255 77 106 / 0.1);
+}
+.wall-callout span {
+  color: var(--w-ink-2);
+}
+.wall-empty {
+  margin: 0;
+  padding: 14px 4px;
+  color: var(--w-ink-3);
+}
+.wall-tonight-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.wall-tonight-head strong {
+  font-size: clamp(14px, 1.8vh, 20px);
+}
+.wall-roster {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 10px;
+  color: var(--w-ink-2);
+  font-size: clamp(10px, 1.2vh, 13px);
+}
+.wall-loss li {
+  display: grid;
+  grid-template-columns: 7.5em minmax(0, 1fr) auto auto;
+}
+.wall-loss-bar {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: rgb(110 160 230 / 0.14);
+}
+.wall-loss-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #1fb6ff, var(--w-accent));
+}
+.wall-loss-bar.is-warn span {
+  background: var(--w-warn);
+}
+.wall-loss-bar.is-bad span {
+  background: var(--w-bad);
+}
+.wall-orb {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 12%, transparent 14%), radial-gradient(circle, var(--w-ai), #4c1d95);
+  box-shadow: 0 0 12px rgb(196 139 255 / 0.7);
+  animation: wall-breathe 2.4s ease-in-out infinite;
+}
+@keyframes wall-breathe {
+  50% {
+    box-shadow: 0 0 20px rgb(196 139 255 / 0.95);
+  }
+}
+
+/* ---------- the ticker ---------- */
+.wall-ticker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: clamp(6px, 0.8vh, 10px) 12px;
+  border: 1px solid var(--w-line);
+  border-radius: 12px;
+  background: var(--w-panel);
+}
+.wall-ticker-tag {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgb(255 77 106 / 0.18);
+  color: var(--w-bad);
+  font-size: clamp(10px, 1.15vh, 12px);
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.wall-ticker-track {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+}
+.wall-ticker-run {
+  display: inline-flex;
+  gap: 44px;
+  white-space: nowrap;
+  animation: wall-ticker 70s linear infinite;
+}
+.wall-ticker-run span {
+  color: var(--w-ink-2);
+  font-size: clamp(12px, 1.4vh, 16px);
+}
+.wall-ticker-run span::before {
+  margin-right: 12px;
+  color: var(--w-accent);
+  content: "◆";
+}
+.wall-ticker-track.is-still .wall-ticker-run {
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  white-space: normal;
+  animation: none;
+}
+@keyframes wall-ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ---------- loading ---------- */
+.wall-loading {
+  grid-row: 2 / -1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  color: var(--w-ink-2);
+  font-size: clamp(14px, 1.8vh, 20px);
+  text-align: center;
+}
+.wall-loading svg {
+  color: var(--w-accent);
+  animation: wall-breathe 2.4s ease-in-out infinite;
+}
+.wall-loading.is-error svg {
+  color: var(--w-bad);
+}
+
+/* ---------- smaller screens (a laptop, a portrait monitor) ---------- */
+@media (max-width: 1599px) {
+  .wall-kpi-label {
+    letter-spacing: 0.05em;
+  }
+  .wall-kpi-label svg {
+    display: none;
+  }
+}
+@media (max-width: 1280px) {
+  .wall-kpis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .wall-top {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto;
+  }
+}
+@media (max-width: 980px) {
+  .wall-root {
+    overflow: auto;
+    grid-template-rows: auto auto auto auto;
+  }
+  .wall-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wall-map {
+    min-height: 360px;
+  }
+  .wall-side {
+    grid-template-rows: auto auto;
+  }
+  .wall-top {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .wall-shift {
+    display: none;
+  }
+}
+@media (max-height: 760px) {
+  .wall-kpi-note {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wall-live,
+  .wall-orb,
+  .wall-loading svg,
+  .wall-ticker-run {
+    animation: none;
+  }
+  .wall-rotor-progress span {
+    transition: none;
+  }
+}
+
+/* ---------- the AI workforce on shift ---------- */
+.wall-wf {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.wall-wf .wall-chip {
+  text-transform: none;
+}
+.wall-wf-agents {
+  display: grid;
+  flex: 1 1 auto;
+  align-content: start;
+  gap: clamp(4px, 0.6vh, 8px);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  /* rows that do not fit fade out at the bottom */
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent);
+}
+.wall-wf-agents li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: clamp(4px, 0.6vh, 8px) 10px;
+  border: 1px solid var(--w-line);
+  border-radius: 10px;
+  background: var(--w-panel-2);
+}
+.wall-wf-agents .wkf-face.is-md {
+  --s: clamp(26px, 3.4vh, 38px);
+}
+.wall-wf-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.wall-wf-text strong {
+  overflow: hidden;
+  color: var(--w-ink);
+  font-size: clamp(12px, 1.45vh, 16px);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wall-wf-text strong small {
+  font-weight: 500;
+}
+.wall-wf-text > span {
+  overflow: hidden;
+  color: var(--w-ink-2);
+  font-size: clamp(10.5px, 1.25vh, 13.5px);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wall-wf-count {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  border: 1px solid rgb(196 139 255 / 0.4);
+  border-radius: 999px;
+  background: rgb(196 139 255 / 0.12);
+  color: #dcc2ff;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.wall-wf-foot {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px;
+  flex: none;
+  padding-top: 8px;
+}
+@media (max-height: 860px) {
+  .wall-wf-block + .wall-wf-block {
+    display: none;
+  }
+}
+.wall-wf-block {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--w-info);
+  border-radius: 10px;
+  background: rgb(127 178 255 / 0.08);
+}
+.wall-wf-block.is-warn {
+  border-color: var(--w-warn);
+  background: rgb(255 176 32 / 0.08);
+}
+.wall-wf-block.is-ok {
+  border-color: var(--w-ok);
+  background: rgb(61 255 160 / 0.07);
+}
+.wall-wf-block p {
+  display: -webkit-box;
+  max-height: 2.7em;
+  margin: 0;
+  overflow: hidden;
+  color: var(--w-ink);
+  font-size: clamp(10.5px, 1.25vh, 13.5px);
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}

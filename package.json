@@ -1,0 +1,42 @@
+{
+  "name": "qnbn-ai-workforce",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "start": "vite build && node --env-file-if-exists=.env server/index.js",
+    "seed": "node --env-file-if-exists=.env scripts/seed.js",
+    "preflight": "node --env-file-if-exists=.env scripts/preflight.js",
+    "simulate": "node --env-file-if-exists=.env scripts/simulate-call.js",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "dependencies": {
+    "@azure/communication-call-automation": "^1.6.0",
+    "@azure/communication-email": "^1.1.0",
+    "@azure/communication-identity": "^1.3.1",
+    "@azure/identity": "^4.13.3",
+    "@azure/search-documents": "^13.0.0",
+    "@azure/storage-queue": "^12.32.0",
+    "azure-maps-control": "^3.7.4",
+    "express": "^5.2.1",
+    "lucide-react": "^1.47.0",
+    "mssql": "^12.7.2",
+    "pptxgenjs": "^4.0.1",
+    "qrcode-generator": "^2.0.4",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "ws": "^8.21.3"
+  },
+  "devDependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.1",
+    "@react-three/postprocessing": "^3.1.3",
+    "@tensorflow/tfjs-backend-wasm": "4.22.0",
+    "@vitejs/plugin-react": "^6.1.1",
+    "@vladmandic/face-api": "1.7.15",
+    "postprocessing": "^6.39.5",
+    "three": "^0.186.1",
+    "vite": "^8.3.0"
+  }
+}

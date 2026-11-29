@@ -1,0 +1,698 @@
+/* Admin › Monitoring & alerts (areas/monitoring-alerts.jsx) and its alert rules (editors/monitoring.rules.jsx). */
+.mon {
+  display: grid;
+  gap: 16px;
+}
+
+.mon h3 {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+
+.mon-muted {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.mon-warn {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin: 0 0 8px;
+  color: var(--warn);
+  font-size: 12.5px;
+}
+
+.mon-warn svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.mon-hero {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--ink-3);
+  border-radius: var(--radius-md, var(--radius));
+  background: var(--surface, var(--card));
+}
+
+.mon-hero > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.mon-hero h3 {
+  margin: 0 0 2px;
+  font-size: 17px;
+}
+
+.mon-hero p {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 12.5px;
+}
+
+.mon-hero.is-ok {
+  border-left-color: var(--ok);
+}
+
+.mon-hero.is-ok > svg {
+  color: var(--ok);
+}
+
+.mon-hero.is-warn {
+  border-left-color: var(--warn);
+}
+
+.mon-hero.is-warn > svg {
+  color: var(--warn);
+}
+
+.mon-hero.is-bad {
+  border-left-color: var(--bad);
+}
+
+.mon-hero.is-bad > svg {
+  color: var(--bad);
+}
+
+/* States: chips and dots */
+.mon-chip {
+  display: inline-block;
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink-3);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mon-chip.is-ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.mon-chip.is-warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.mon-chip.is-bad {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.mon-dot {
+  display: inline-block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ink-3);
+  opacity: 0.55;
+}
+
+.is-ok > .mon-tile-head > .mon-dot,
+.mon-dot.is-ok {
+  background: var(--ok);
+  opacity: 1;
+}
+
+.is-warn > .mon-tile-head > .mon-dot,
+.mon-dot.is-warn {
+  background: var(--warn);
+  opacity: 1;
+}
+
+.is-bad > .mon-tile-head > .mon-dot,
+.mon-dot.is-bad {
+  background: var(--bad);
+  opacity: 1;
+}
+
+/* The channels alerts can go out on */
+.mon-channels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mon-channels li {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  max-width: 100%;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+.mon-channels li small {
+  overflow: hidden;
+  color: var(--ink-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mon-channels .is-ok svg {
+  color: var(--ok);
+}
+
+.mon-channels .is-off svg {
+  color: var(--ink-3);
+}
+
+/* The board: a group of tiles per kind of service */
+.mon-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: 14px;
+}
+
+.mon-group {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md, var(--radius));
+  background: var(--surface, var(--card));
+}
+
+.mon-group h4 {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  margin: 0 0 8px;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+
+.mon-group ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mon-tile {
+  display: grid;
+  gap: 3px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+}
+
+.mon-tile.is-warn {
+  border-color: color-mix(in oklab, var(--warn) 45%, var(--line));
+}
+
+.mon-tile.is-bad {
+  border-color: color-mix(in oklab, var(--bad) 50%, var(--line));
+  background: color-mix(in oklab, var(--bad-soft) 45%, var(--card));
+}
+
+.mon-tile-head {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+
+.mon-tile-head strong {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.mon-tile p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.mon-tile small {
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+
+/* Incidents */
+.mon-section {
+  min-width: 0;
+}
+
+.mon-incidents {
+  display: grid;
+  gap: 10px;
+}
+
+.mon-incident {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--warn);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+}
+
+.mon-incident.is-bad {
+  border-left-color: var(--bad);
+}
+
+.mon-incident header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.mon-incident header small {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.mon-incident > p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.mon-ack {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  color: var(--ok);
+}
+
+.mon-ack svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.mon-ack-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mon-ack-form input {
+  flex: 1 1 260px;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+
+.mon-sent summary {
+  cursor: pointer;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.mon-deliveries {
+  display: grid;
+  gap: 5px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+}
+
+.mon-deliveries li {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+.mon-deliveries li > svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.mon-deliveries li.is-ok > svg {
+  color: var(--ok);
+}
+
+.mon-deliveries li.is-bad > svg {
+  color: var(--bad);
+}
+
+.mon-deliveries small {
+  display: block;
+  color: var(--ink-3);
+  overflow-wrap: anywhere;
+}
+
+/* Tables: recent incidents, Azure resources */
+.mon-table-wrap {
+  overflow-x: auto;
+}
+
+.mon-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.mon-table th {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-3);
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.mon-table td {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.mon-table td small {
+  display: block;
+  max-width: 460px;
+  color: var(--ink-3);
+  overflow-wrap: anywhere;
+}
+
+.mon-portal {
+  color: var(--ink-3);
+}
+
+.mon-portal:hover {
+  color: var(--accent);
+}
+
+/* The alert rules' editor */
+.mon-rules {
+  display: grid;
+  gap: 12px;
+}
+
+.mon-rule {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+}
+
+.mon-rule.is-off {
+  opacity: 0.75;
+}
+
+.mon-rule-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.mon-rule-head input[type="text"] {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+}
+
+.mon-rule-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 12px 18px;
+}
+
+.mon-field {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  min-width: 0;
+}
+
+.mon-field > span {
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.mon-field select,
+.mon-field input[type="number"],
+.mon-field input[type="time"] {
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+
+.mon-field small {
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+
+.mon-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+}
+
+.mon-inline input[type="number"] {
+  width: 80px;
+}
+
+.mon-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
+.mon-services {
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.mon-services summary {
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.mon-services fieldset {
+  margin: 8px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.mon-services legend {
+  padding: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.mon-services .mon-checks {
+  padding: 3px 0 0 20px;
+}
+
+/* Who: chips and the people picker */
+.mon-who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mon-who li {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  max-width: 100%;
+  padding: 4px 6px 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: 12.5px;
+}
+
+.mon-who li.is-missing {
+  border-color: var(--bad-line, var(--bad));
+  color: var(--bad);
+}
+
+.mon-who li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mon-who li small {
+  color: var(--ink-3);
+}
+
+.mon-who button {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+
+.mon-who button:hover {
+  background: var(--card);
+  color: var(--ink);
+}
+
+.mon-picker {
+  position: relative;
+  max-width: 520px;
+}
+
+.mon-picker input {
+  width: 100%;
+  padding: 7px 30px 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+
+.mon-picker-icon {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  color: var(--ink-3);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.mon-picker-list {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  max-height: 320px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.14);
+  list-style: none;
+}
+
+.mon-picker-list li {
+  display: grid;
+  gap: 1px;
+  padding: 7px 9px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.mon-picker-list li.is-active {
+  background: var(--surface-2);
+}
+
+.mon-picker-list li small {
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+
+.mon-picker-list li.mon-picker-note {
+  color: var(--ink-3);
+  cursor: default;
+  font-size: 12px;
+}
+
+.mon-picker-list .mon-picker-head {
+  padding: 6px 9px 2px;
+  color: var(--ink-3);
+  cursor: default;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.mon-gaps {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mon-gaps li {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  color: var(--warn);
+  font-size: 12.5px;
+}
+
+.mon-gaps li svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.mon-test {
+  display: grid;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.mon-test-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.mon-test-row small {
+  color: var(--ink-3);
+  font-size: 12px;
+}

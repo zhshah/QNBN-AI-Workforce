@@ -1,0 +1,1082 @@
+/* Foresight: predictions, forecasts, anomalies, client health and the models' record (follows the console's theme). */
+.fs-page {
+  --fs-hot: #ff6b4a;
+  --fs-band: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.fs-page .ag-note.is-ok {
+  border-color: color-mix(in srgb, var(--ok) 35%, transparent);
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.fs-page .aur-btn.is-small {
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.fs-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  align-items: start;
+  gap: 22px;
+}
+
+.fs-sources {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+/* ---------- autopilot ---------- */
+.fs-auto {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--card) 85%, transparent);
+}
+
+.fs-auto.is-on {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent), 0 14px 32px -18px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+.fs-auto-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fs-auto-head > svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.fs-auto-head > div {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.fs-auto-head b {
+  font: 700 14px/1.2 var(--display, inherit);
+}
+
+.fs-auto-head small {
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+
+.fs-switch {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink-3) 35%, transparent);
+  cursor: pointer;
+}
+
+.fs-switch i {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+  transition: transform 0.18s ease;
+}
+
+.fs-switch.is-on {
+  background: linear-gradient(120deg, #0fa4d8, #6d4dff);
+}
+
+.fs-switch.is-on i {
+  transform: translateX(20px);
+}
+
+.fs-switch:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.fs-auto-threshold {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.fs-auto-threshold input {
+  flex: 1;
+  accent-color: var(--accent);
+}
+
+.fs-auto-threshold b {
+  min-width: 38px;
+  color: var(--ink);
+  text-align: right;
+}
+
+.fs-auto-note {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.fs-auto-note svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--ok);
+}
+
+.fs-auto-log {
+  display: grid;
+  gap: 5px;
+  max-height: 170px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.fs-auto-log li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  padding: 6px 8px;
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  background: var(--surface-2, rgb(127 127 127 / 0.06));
+  font-size: 11.5px;
+}
+
+.fs-auto-log li.is-held {
+  border-left-color: var(--warn);
+}
+
+.fs-auto-log time {
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.fs-auto-log span {
+  display: grid;
+  min-width: 0;
+}
+
+.fs-auto-log b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fs-auto-log small {
+  color: var(--ink-3);
+}
+
+/* ---------- predictions ---------- */
+.fs-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.fs-radar-card {
+  position: sticky;
+  top: 12px;
+}
+
+.fs-radar svg,
+.fs-band svg {
+  display: block;
+}
+
+.fs-grid line.fs-grid,
+.fs-radar .fs-grid,
+.fs-band .fs-grid {
+  stroke: color-mix(in srgb, var(--ink-3) 22%, transparent);
+  stroke-width: 1;
+}
+
+.fs-axis {
+  fill: var(--ink-3);
+  font-size: 11px;
+}
+
+.fs-dot circle {
+  fill: color-mix(in srgb, var(--accent) 45%, transparent);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  cursor: pointer;
+  transition: r 0.2s ease;
+}
+
+.fs-dot.tone-warn circle {
+  fill: color-mix(in srgb, var(--warn) 45%, transparent);
+  stroke: var(--warn);
+}
+
+.fs-dot.tone-bad circle {
+  fill: color-mix(in srgb, var(--bad) 50%, transparent);
+  stroke: var(--bad);
+}
+
+.fs-dot.is-selected circle {
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+
+.fs-legend {
+  display: flex;
+  gap: 14px;
+  margin: 6px 0 0;
+  padding: 0;
+  color: var(--ink-3);
+  font-size: 12px;
+  list-style: none;
+}
+
+.fs-legend li::before {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 2px;
+  background: var(--accent);
+  content: "";
+}
+
+.fs-legend .tone-bad::before {
+  background: var(--bad);
+}
+
+.fs-legend .tone-warn::before {
+  background: var(--warn);
+}
+
+.fs-legend .is-zone {
+  margin-left: auto;
+}
+
+.fs-legend .is-zone::before {
+  width: 14px;
+  border-radius: 3px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--fs-hot) 55%, transparent), transparent);
+}
+
+.fs-preds {
+  display: grid;
+  gap: 10px;
+}
+
+.fs-pred {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 14px;
+  background: var(--card);
+  cursor: pointer;
+}
+
+.fs-pred.tone-warn {
+  border-left-color: var(--warn);
+}
+
+.fs-pred.tone-bad {
+  border-left-color: var(--bad);
+}
+
+.fs-pred.is-selected {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.fs-pred header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.fs-pred header small {
+  overflow: hidden;
+  color: var(--ink-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fs-pred header time {
+  margin-left: auto;
+  color: var(--ink-2);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.fs-pred h3 {
+  margin: 0;
+  font: 700 15px/1.3 var(--display, inherit);
+}
+
+.fs-pred p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.fs-pred-figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.fs-pred-figures span {
+  display: grid;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--surface-2, rgb(127 127 127 / 0.06));
+}
+
+.fs-pred-figures small {
+  color: var(--ink-3);
+  font-size: 11px;
+}
+
+.fs-pred-figures b {
+  font: 700 16px/1.2 var(--display, inherit);
+  font-variant-numeric: tabular-nums;
+}
+
+.fs-drivers {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fs-drivers li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 8px;
+  overflow: hidden;
+  border-radius: 7px;
+  background: var(--surface-2, rgb(127 127 127 / 0.05));
+  font-size: 12px;
+}
+
+.fs-drivers li span {
+  position: relative;
+  z-index: 1;
+  color: var(--ink);
+}
+
+.fs-drivers li i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: color-mix(in srgb, var(--fs-hot) 22%, transparent);
+}
+
+.fs-drivers li.is-down i {
+  background: color-mix(in srgb, var(--ok) 22%, transparent);
+}
+
+.fs-pred footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.fs-owner {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.fs-owner .avatar {
+  width: 26px;
+  height: 26px;
+}
+
+/* ---------- forecasts ---------- */
+.fs-forecasts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.fs-band-area {
+  fill: var(--fs-band);
+  stroke: none;
+}
+
+.fs-line-past {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 1.6;
+}
+
+.fs-line-next {
+  fill: none;
+  stroke: var(--accent);
+  stroke-dasharray: 6 4;
+  stroke-width: 2.4;
+}
+
+.fs-now {
+  stroke: var(--accent);
+  stroke-dasharray: 3 3;
+  stroke-width: 1;
+  opacity: 0.7;
+}
+
+.fs-forecast-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 18px;
+  margin-top: 6px;
+}
+
+.fs-forecast-foot span {
+  display: grid;
+}
+
+.fs-forecast-foot small {
+  color: var(--ink-3);
+  font-size: 11px;
+}
+
+.fs-forecast-foot b {
+  font: 700 16px/1.2 var(--display, inherit);
+}
+
+.fs-forecast-foot em {
+  margin-left: auto;
+  color: var(--ink-3);
+  font-size: 11.5px;
+  font-style: normal;
+}
+
+/* ---------- anomalies ---------- */
+.fs-anoms {
+  display: grid;
+  gap: 16px;
+}
+
+.fs-anom-list {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fs-anom-list li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 70px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--card);
+}
+
+.fs-anom-list li > div {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  min-width: 0;
+}
+
+.fs-anom-list b {
+  font-size: 13px;
+}
+
+.fs-anom-list small {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.fs-z {
+  position: relative;
+  z-index: 1;
+  font: 700 15px/1 var(--display, inherit);
+  color: var(--bad);
+  font-variant-numeric: tabular-nums;
+}
+
+.is-down .fs-z {
+  color: var(--accent);
+}
+
+.is-live .fs-z {
+  color: var(--warn);
+}
+
+.fs-anom-bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--bad) 14%, transparent), transparent);
+}
+
+.is-down .fs-anom-bar {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 14%, transparent), transparent);
+}
+
+/* ---------- client health ---------- */
+.fs-tiles {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.fs-tile {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.fs-tile small {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.fs-tile b {
+  font: 700 24px/1.15 var(--display, inherit);
+}
+
+.fs-tile em {
+  color: var(--ink-3);
+  font-size: 11.5px;
+  font-style: normal;
+}
+
+.fs-tile.is-ok b {
+  color: var(--ok);
+}
+
+.fs-tile.is-warn b {
+  color: var(--warn);
+}
+
+.fs-tile.is-bad b {
+  color: var(--bad);
+}
+
+.fs-tile.is-ai {
+  background: linear-gradient(140deg, color-mix(in srgb, #0fa4d8 10%, var(--card)), color-mix(in srgb, #6d4dff 10%, var(--card)));
+}
+
+.fs-filter {
+  display: flex;
+  gap: 6px;
+}
+
+.fs-filter button {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-2);
+  font: 600 12px/1 var(--body, inherit);
+  cursor: pointer;
+}
+
+.fs-filter button[aria-selected="true"] {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--ink);
+}
+
+.fs-clients {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fs-clients li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 140px auto;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--ok);
+  border-radius: 13px;
+  background: var(--card);
+}
+
+.fs-clients li.tier-watch {
+  border-left-color: var(--warn);
+}
+
+.fs-clients li.tier-at-risk {
+  border-left-color: var(--bad);
+}
+
+.fs-client-main {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.fs-client-main b {
+  font-size: 14px;
+}
+
+.fs-client-main small {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.fs-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.fs-chips span {
+  padding: 2px 8px;
+  border-radius: 7px;
+  font-size: 11px;
+}
+
+.fs-chips .is-down {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.fs-chips .is-up {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.fs-client-risk {
+  display: grid;
+  text-align: right;
+}
+
+.fs-client-risk small {
+  color: var(--ink-3);
+  font-size: 11px;
+}
+
+.fs-client-risk b {
+  font: 700 18px/1.15 var(--display, inherit);
+}
+
+.fs-client-risk em {
+  color: var(--ink-3);
+  font-size: 11px;
+  font-style: normal;
+}
+
+.fs-ring-track {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink-3) 20%, transparent);
+  stroke-width: 4;
+}
+
+.fs-ring-value {
+  fill: none;
+  stroke: var(--ok);
+  stroke-linecap: round;
+  stroke-width: 4;
+}
+
+.fs-ring.tone-warn .fs-ring-value {
+  stroke: var(--warn);
+}
+
+.fs-ring.tone-bad .fs-ring-value {
+  stroke: var(--bad);
+}
+
+.fs-ring text {
+  fill: var(--ink);
+  font: 700 12px/1 var(--display, inherit);
+}
+
+/* ---------- scorecard ---------- */
+.fs-models {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.fs-model-head {
+  margin: 4px 0 2px;
+  font: 700 17px/1.3 var(--display, inherit);
+}
+
+.fs-model-versus {
+  align-self: flex-start;
+  margin: 2px 0 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.fs-model-versus.is-better {
+  background: color-mix(in srgb, var(--ok) 16%, transparent);
+  color: var(--ok);
+}
+
+.fs-model-versus.is-worse {
+  background: color-mix(in srgb, var(--warn) 16%, transparent);
+  color: var(--warn);
+}
+
+.fs-model-detail {
+  margin: 0 0 10px;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.fs-weeks {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 10px;
+}
+
+.fs-weeks > div {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+.fs-weeks small,
+.fs-weeks em {
+  color: var(--ink-3);
+  font-size: 11px;
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.fs-weeks em {
+  color: var(--ink-2);
+}
+
+.fs-weeks span {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 90px;
+}
+
+.fs-weeks i {
+  display: block;
+  width: 16px;
+  border-radius: 5px 5px 2px 2px;
+}
+
+.fs-weeks .is-actual,
+.fs-weeks-legend .is-actual::before {
+  background: var(--ink-3);
+}
+
+.fs-weeks .is-normal,
+.fs-weeks-legend .is-normal::before {
+  background: color-mix(in srgb, var(--ink-3) 45%, transparent);
+}
+
+.fs-weeks .is-predicted,
+.fs-weeks-legend .is-predicted::before {
+  background: linear-gradient(180deg, #0fa4d8, #6d4dff);
+}
+
+.fs-weeks-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 10px 0 0;
+  padding: 0;
+  color: var(--ink-3);
+  font-size: 11.5px;
+  list-style: none;
+}
+
+.fs-weeks-legend li::before {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 3px;
+  content: "";
+  vertical-align: -1px;
+}
+
+.fs-naive {
+  margin-left: 6px;
+  color: var(--ink-3);
+  font: 500 11.5px/1 var(--font, inherit);
+  font-style: normal;
+}
+
+/* The Aurora card pads its head only: Foresight's card bodies sit inside the same gutter. */
+.fs-page .aur-card > :not(.aur-card-head) {
+  margin-inline: 16px;
+}
+
+.fs-page .aur-card > :last-child {
+  margin-bottom: 16px;
+}
+
+/* The Goals page keeps its own cards' layout. */
+.fs-page .ag-embed .aur-card > :not(.aur-card-head) {
+  margin-inline: 0;
+}
+
+.fs-page .ag-embed .aur-card > :last-child {
+  margin-bottom: 0;
+}
+
+.fs-bands,
+.fs-ledger {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fs-bands li {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 2px 10px;
+  font-size: 12.5px;
+}
+
+.fs-bands li i {
+  display: block;
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, var(--warn), var(--bad));
+}
+
+.fs-bands li em {
+  grid-column: 2;
+  color: var(--ink-3);
+  font-size: 11.5px;
+  font-style: normal;
+}
+
+.fs-ledger li {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 2px 10px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: var(--surface-2, rgb(127 127 127 / 0.06));
+  font-size: 12px;
+}
+
+.fs-ledger li span {
+  grid-row: 1 / 3;
+  align-self: center;
+  font-weight: 700;
+}
+
+.fs-ledger li.is-hit span {
+  color: var(--ok);
+}
+
+.fs-ledger li.is-miss span {
+  color: var(--ink-3);
+}
+
+.fs-ledger li em {
+  color: var(--ink-3);
+  font-style: normal;
+}
+
+.fs-foot {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 4px 0 0;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+@media (max-width: 1300px) {
+  .fs-hero,
+  .fs-grid,
+  .fs-forecasts,
+  .fs-models {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fs-radar-card {
+    position: static;
+  }
+
+  .fs-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .fs-clients li {
+    grid-template-columns: 44px minmax(0, 1fr) 120px;
+  }
+
+  .fs-clients li > .aur-btn {
+    grid-column: 2 / 4;
+    justify-self: start;
+  }
+}
+
+/* The risk register: predictions ranked by exposure, one calm row each (severity is a small marker, not a colour wash). */
+.fs-register {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0 0 4px;
+  list-style: none;
+}
+
+.fs-register-head,
+.fs-register li > button {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) 64px minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 12.5px;
+  text-align: left;
+}
+
+.fs-register-head {
+  padding-top: 2px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  color: var(--ink-3);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.fs-register li > button {
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.fs-register li > button:hover {
+  background: color-mix(in srgb, var(--ink-3) 7%, transparent);
+}
+
+.fs-register li.is-selected > button {
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.fs-register-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.fs-register-title > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fs-register-title i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.fs-register li.tone-bad .fs-register-title i {
+  background: var(--bad);
+}
+
+.fs-register li.tone-warn .fs-register-title i {
+  background: var(--warn);
+}
+
+.fs-register-when {
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.fs-register-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 72px;
+  align-items: center;
+  gap: 8px;
+}
+
+.fs-register-track {
+  position: relative;
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink-3) 14%, transparent);
+  overflow: hidden;
+}
+
+.fs-register-track > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.fs-register-bar.is-exposure .fs-register-track > span {
+  background: color-mix(in srgb, var(--ink) 62%, transparent);
+}
+
+.fs-register-bar b {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: right;
+}

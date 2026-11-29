@@ -1,0 +1,68 @@
+/* The top bar's health dot (monitoring/HealthDot.jsx): every service working, degraded or interrupted. */
+.hd {
+  display: inline-flex;
+  flex: none;
+  gap: 5px;
+  align-items: center;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+}
+
+button.hd {
+  cursor: pointer;
+}
+
+button.hd:hover {
+  border-color: var(--ink-3);
+}
+
+.hd-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ink-3);
+}
+
+.hd.is-ok .hd-dot {
+  background: var(--ok);
+}
+
+.hd.is-warn .hd-dot {
+  background: var(--warn);
+}
+
+.hd.is-bad .hd-dot {
+  background: var(--bad);
+  box-shadow: 0 0 0 3px var(--bad-soft);
+}
+
+.hd b {
+  font-weight: 700;
+}
+
+.hd.is-warn b {
+  color: var(--warn);
+}
+
+.hd.is-bad b {
+  color: var(--bad);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hd.is-bad .hd-dot {
+    animation: hd-pulse 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes hd-pulse {
+  50% {
+    box-shadow: 0 0 0 5px transparent;
+  }
+}

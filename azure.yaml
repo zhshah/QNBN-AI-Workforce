@@ -1,0 +1,82 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+
+# QNBN AI Workforce for the Azure Developer CLI.
+#   azd auth login
+#   azd up          # provisions infra/main.bicep, builds the image in Azure Container Registry and deploys it
+# Options are azd environment values (azd env set NAME value), listed in infra/main.parameters.json and the README.
+name: qnbn-ai-workforce
+metadata:
+  template: qnbn-ai-workforce@1.0.0
+requiredVersions:
+  azd: ">= 1.11.0"
+infra:
+  provider: bicep
+  path: infra
+  module: main
+services:
+  web:
+    project: .
+    host: containerapp
+    # The Dockerfile builds the React console and the Node.js server itself: nothing runs on the deploying machine.
+    language: docker
+    docker:
+      path: ./Dockerfile
+      context: .
+      remoteBuild: true
+hooks:
+  postprovision:
+    windows:
+      shell: pwsh
+      run: ./infra/hooks/postprovision.ps1
+      interactive: true
+      continueOnError: true
+    posix:
+      shell: sh
+      run: ./infra/hooks/postprovision.sh
+      interactive: true
+      continueOnError: true
+# `azd pipeline config` copies these settings from the azd environment to GitHub (variables and secrets), and
+# .github/workflows/azure-dev.yml passes them back to azd, so a deployment from GitHub keeps every setting.
+pipeline:
+  provider: github
+  variables:
+    - AZURE_RESOURCE_GROUP
+    - CHAT_MODEL
+    - CHAT_MODEL_VERSION
+    - CHAT_MODEL_CAPACITY
+    - EMBEDDING_MODEL
+    - EMBEDDING_MODEL_VERSION
+    - EMBEDDING_MODEL_CAPACITY
+    - MODEL_DEPLOYMENT_TYPE
+    - VOICELIVE_MODEL
+    - ACS_DATA_LOCATION
+    - ACS_CALLER_ID
+    - DEPLOY_SQL
+    - ENABLE_TEAMS
+    - AUTH_CLIENT_ID
+    - AUTH_TENANT_ID
+    - ACCESS_REQUIRE_SIGN_IN
+    - ACCESS_ADMINS
+    - DEMO_TOOLS
+    - COPILOT_ENTRA_CLIENT_ID
+    - COPILOT_ENTRA_AUDIENCES
+    - D365_SALES_URL
+    - D365_SERVICE_URL
+    - D365_CONTACT_CENTER_URL
+    - FABRIC_QUERY_URI
+    - FABRIC_DATABASE
+    - FABRIC_WORKSPACE_ID
+    - FABRIC_DATABASE_TELECOM
+    - FABRIC_DATABASE_ID_TELECOM
+    - M365_MAILBOX
+    - DEMO_INBOX
+    - DEMO_GUEST_PHONE
+    - WHATSAPP_PROVIDER
+    - WHATSAPP_NUMBER
+    - INFOBIP_BASE_URL
+    - INFOBIP_WHATSAPP_SENDER
+    - INFOBIP_SMS_SENDER
+  secrets:
+    - AUTH_CLIENT_SECRET
+    - INFOBIP_API_KEY
+    - INFOBIP_WEBHOOK_TOKEN

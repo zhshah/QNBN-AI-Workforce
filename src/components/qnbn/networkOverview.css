@@ -1,0 +1,306 @@
+/* ---------- Network today: the Telecommunications executive overview (on the hotel's live-tile kit in dashboard.css) ---------- */
+.net-xo {
+  gap: 10px;
+}
+
+/* The identity line on top, eight KPIs in one row under it. */
+.net-hero {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 12px 14px 12px 18px;
+}
+
+.net-hero .xo-id {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 4px 16px;
+}
+
+.net-hero .xo-id h2 {
+  font-size: 19px;
+}
+
+.net-hero .xo-crew {
+  margin: 0 0 0 auto;
+}
+
+.net-hero .xo-hero-mark {
+  top: -30px;
+  right: 10px;
+  bottom: auto;
+  left: auto;
+  width: 132px;
+}
+
+.xo-kpis.net-kpis {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+/* A narrower page (an expanded navigation, a smaller screen): the tab above already names the page, and the KPI captions
+   tighten so they still read in full. */
+@container hotel-today (max-width: 1460px) {
+  .net-hero .net-eyebrow-text {
+    display: none;
+  }
+
+  .net-hero .xo-kpi-label {
+    gap: 4px;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+}
+
+@container hotel-today (max-width: 1260px) {
+  .xo-kpis.net-kpis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Faults being fixed, by priority, as one bar. */
+.net-prio {
+  display: flex;
+  gap: 2px;
+  height: 6px;
+  margin-top: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(148 163 184 / 0.2);
+  transform-origin: 0 50%;
+  animation: net-grow-x 1.2s var(--xo-ease) 0.3s backwards;
+}
+
+.net-prio i {
+  min-width: 0;
+}
+
+@keyframes net-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* The charts are taller than the hotel's: two to a row. */
+.net-xo .xo-chart {
+  height: 172px;
+}
+
+.net-hover {
+  fill: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+/* R6 and R5: the ring says whether the target is met (a tick) or missed (a warning). */
+.net-hero .xo-ring-text {
+  color: color-mix(in srgb, var(--c) 80%, var(--ink));
+}
+
+.net-hero .xo-ring-text svg {
+  position: static;
+  display: block;
+}
+
+/* The hours a cable was cut, as a band behind the alarms. */
+.net-cut-band {
+  fill: rgb(225 29 72 / 0.07);
+}
+
+:root[data-theme="dark"] .net-cut-band {
+  fill: rgb(251 113 133 / 0.1);
+}
+
+/* Why fibre failed: the hotel's donut-and-bars, with room for a client's name and a monthly figure in QAR. */
+.net-xo .xo-mix {
+  grid-template-columns: auto minmax(0, 1.1fr) minmax(0, 1fr);
+  height: 172px;
+}
+
+.net-xo .xo-nat-row {
+  grid-template-columns: minmax(0, 104px) minmax(0, 1fr) auto;
+}
+
+.net-xo .xo-nat-row b {
+  white-space: nowrap;
+}
+
+.xo-axis.is-teal {
+  fill: #0f766e;
+}
+
+.xo-axis.is-violet {
+  fill: #6d28d9;
+}
+
+.xo-axis.is-rose {
+  fill: #be123c;
+}
+
+.xo-line.is-glow {
+  filter: drop-shadow(0 3px 5px rgb(15 23 42 / 0.16));
+}
+
+.xo-cut {
+  animation: net-blink 1.6s ease-in-out infinite;
+}
+
+@keyframes net-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.xo-chart-now {
+  position: absolute;
+  top: -2px;
+  right: 2px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink-3);
+  font: 650 10.5px/1.6 var(--text);
+  pointer-events: none;
+}
+
+/* Legend marks for the network's series (bars square, lines thin). */
+.net-xo .xo-legend i[style] {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
+
+.xo-legend i.is-teal-line {
+  background: #0d9488;
+}
+
+.xo-legend i.is-violet-line {
+  background: #7c3aed;
+}
+
+.xo-legend i.is-rose-line {
+  background: #e11d48;
+}
+
+.xo-legend i.is-amber,
+.xo-legend i.is-indigo {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
+
+.xo-legend i.is-amber {
+  background: linear-gradient(180deg, #fbbf24, #f97316);
+}
+
+.xo-legend i.is-indigo {
+  background: linear-gradient(180deg, #6366f1, #2563eb);
+}
+
+.xo-legend i.is-cut {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e11d48;
+}
+
+/* Orders in flight: one rising column per stage, from the request to the handover. */
+.net-flow {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 6px;
+  align-items: end;
+  height: 172px;
+  padding: 18px 2px 0;
+}
+
+.net-flow-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  height: 100%;
+}
+
+.net-flow-bar {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 9px;
+  background: hsl(var(--hue) 85% 60% / 0.09);
+}
+
+.net-flow-bar i {
+  display: block;
+  width: 100%;
+  height: var(--h);
+  border-radius: 9px;
+  background: linear-gradient(180deg, hsl(var(--hue) 88% 68%), hsl(var(--hue) 78% 52%));
+  box-shadow: 0 8px 16px -8px hsl(var(--hue) 80% 45% / 0.7);
+  transform-origin: 50% 100%;
+  animation: xo-grow 0.9s var(--xo-ease) calc(var(--i) * 60ms) backwards;
+}
+
+.net-flow-col b {
+  color: var(--ink);
+  font: 700 15px/1 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+
+.net-flow-col small {
+  min-height: 2.3em;
+  color: var(--ink-3);
+  font-size: 10px;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.net-flow-risk {
+  position: absolute;
+  top: -2px;
+  right: 2px;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+/* The fault queue: priority, client and fault, the repair-time clock, how long ago. */
+.net-ticket {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(120px, 160px) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.net-ticket .xo-row-main small {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.net-ticket-clock {
+  min-width: 0;
+}
+
+.net-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 2px 0;
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .net-prio,
+  .net-flow-bar i,
+  .xo-cut {
+    animation: none !important;
+  }
+}

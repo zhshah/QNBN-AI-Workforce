@@ -1,0 +1,546 @@
+/* ---------- Platform › Microsoft 365 Copilot and Microsoft Agent 365: the integration in three steps each ---------- */
+.cst-hero h2 {
+  font-size: 23px;
+}
+
+.cst-hero-mark.is-a365 {
+  background: conic-gradient(from 210deg, #0f6cbd, #1aa5a5, #5b5fc7, #0f6cbd);
+  box-shadow:
+    0 8px 22px -8px rgb(15 108 189 / 0.75),
+    inset 0 0 0 1px rgb(255 255 255 / 0.25);
+}
+
+/* the three steps, an arrow between each */
+.cst-steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr) 28px minmax(0, 1fr);
+  align-items: stretch;
+  gap: 6px;
+}
+
+.cst-slot {
+  display: flex;
+  min-width: 0;
+}
+
+.cst-slot > .cst-step {
+  flex: 1;
+}
+
+.cst-arrow {
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+}
+
+.cst-arrow svg {
+  width: 28px;
+  height: 28px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.cst-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 18px 18px 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.cst-step::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, #2f80ed, #7c5cf6, #e2559b);
+  content: "";
+}
+
+.cst.is-a365 .cst-step::before {
+  background: linear-gradient(90deg, #0f6cbd, #1aa5a5, #5b5fc7);
+}
+
+.cst-step-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.cst-num {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--brand);
+  box-shadow: 0 0 0 4px var(--gold-soft);
+  color: oklch(from var(--gold) 0.844 calc(c * 0.91) h);
+  font: 700 20px var(--display);
+}
+
+.cst-step-title {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.cst-step-title small {
+  color: var(--ink-3);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cst-step-title h3 {
+  margin: 0;
+  font: 650 17px var(--display);
+}
+
+.cst-step-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--info-soft);
+  color: var(--accent);
+}
+
+.cst-step-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.cst-lead {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.cst-where {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cst-where li {
+  position: relative;
+  padding-left: 16px;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.cst-where li::before {
+  position: absolute;
+  top: 6px;
+  left: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  content: "";
+}
+
+.cst-step-state {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 2px -18px 0;
+  padding: 10px 18px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.cst-step-state svg {
+  flex-shrink: 0;
+}
+
+.cst-step-state.is-ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.cst-step-state.is-todo {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.cst-step-state.is-next {
+  background: var(--line-2);
+  color: var(--ink-2);
+}
+
+/* a command to copy */
+.cst-cmd {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 4px 8px;
+  padding: 8px 8px 9px 11px;
+  border-radius: var(--radius-sm);
+  background: #0e1726;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  color: #dfe8f5;
+}
+
+.cst-cmd-label {
+  grid-column: 1 / -1;
+  color: rgb(223 232 245 / 0.62);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cst .cst-cmd pre {
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  background: none;
+  color: inherit;
+  font: 500 11.5px/1.55 ui-monospace, "Cascadia Code", "Cascadia Mono", Consolas, monospace;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.cst-cmd .cop-icon-btn {
+  border-color: rgb(255 255 255 / 0.16);
+  background: rgb(255 255 255 / 0.06);
+  color: #dfe8f5;
+}
+
+.cst-cmd .cop-icon-btn:hover:not(:disabled) {
+  border-color: #8ab4ff;
+  color: #8ab4ff;
+}
+
+/* things to ask (click to copy) */
+.cst-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cst-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  color: var(--ink);
+  font: 550 12px inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cst-chip svg {
+  flex-shrink: 0;
+  color: var(--ink-3);
+}
+
+.cst-chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.cst-chip:hover svg {
+  color: var(--accent);
+}
+
+.cst-chip.is-done,
+.cst-chip.is-done svg {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
+.cst-link {
+  align-self: flex-start;
+}
+
+/* the second row: what people see (or the registry), and the latest calls */
+.cst-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 12px;
+}
+
+.cst-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.cst-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cst-card-head > svg {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+.cst-card-head h3 {
+  margin: 0;
+  font: 650 15px var(--display);
+}
+
+.cst-card-head small {
+  margin-left: auto;
+  color: var(--ink-3);
+  font-size: 11.5px;
+  text-align: right;
+}
+
+.cst-card-head .chip {
+  margin-left: auto;
+}
+
+/* a Copilot Chat window */
+.cst-chat {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: linear-gradient(180deg, #f6f7fc, #edf0f8);
+}
+
+.cst-chat-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+  color: #1b1b1b;
+  font-size: 13.5px;
+  font-weight: 650;
+}
+
+.cst-chat-logo {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: conic-gradient(from 200deg, #2f80ed, #7c5cf6, #e2559b, #f2994a, #18b39a, #2f80ed);
+}
+
+.cst-chat-agent {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #ece9fb;
+  color: #5b45c8;
+  font-size: 11.5px;
+  font-weight: 650;
+}
+
+.cst-chat-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+}
+
+.cst-msg {
+  max-width: 88%;
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 14px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.cst-msg.is-me {
+  align-self: flex-end;
+  border-bottom-right-radius: 4px;
+  background: #e3e0fb;
+  color: #1d1b2f;
+}
+
+.cst-msg.is-agent {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-self: flex-start;
+  gap: 2px 9px;
+  border: 1px solid var(--line);
+  border-bottom-left-radius: 4px;
+  background: #fff;
+  color: #1b1b1b;
+}
+
+.cst-msg.is-agent .avatar {
+  grid-row: span 3;
+  width: 30px;
+  height: 30px;
+}
+
+.cst-msg.is-agent p {
+  margin: 0;
+}
+
+.cst-msg-who {
+  color: #555b66;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.cst-msg-src {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #7a7f8c;
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.cst-chat-input {
+  margin: 0 14px 14px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: #8a8f9c;
+  font-size: 12.5px;
+}
+
+/* the latest calls from Copilot or Agent 365 */
+.cst-calls {
+  max-height: none;
+}
+
+.cst-empty {
+  margin: 0;
+  padding: 14px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--ink-3);
+  font-size: 12.5px;
+  text-align: center;
+}
+
+.cst-quick > span .link-button {
+  justify-self: start;
+  margin-top: 4px;
+}
+
+/* the registry preview, framed like the Microsoft 365 admin center */
+.cst-admin {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.cst-admin-bar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 12px;
+  background: #1f1f1f;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.cst-admin-bar > span:last-child {
+  margin-left: auto;
+  color: rgb(255 255 255 / 0.66);
+  font-weight: 500;
+}
+
+.cst-admin-logo {
+  display: grid;
+  grid-template-columns: 7px 7px;
+  gap: 2px;
+}
+
+.cst-admin-logo i {
+  width: 7px;
+  height: 7px;
+}
+
+.cst-admin-logo i:nth-child(1) {
+  background: #f25022;
+}
+
+.cst-admin-logo i:nth-child(2) {
+  background: #7fba00;
+}
+
+.cst-admin-logo i:nth-child(3) {
+  background: #00a4ef;
+}
+
+.cst-admin-logo i:nth-child(4) {
+  background: #ffb900;
+}
+
+.cst .cst-reg {
+  border: 0;
+  border-radius: 0;
+}
+
+.cst-id {
+  overflow: hidden;
+  color: var(--ink-2);
+  font: 500 11.5px ui-monospace, "Cascadia Code", "Cascadia Mono", Consolas, monospace;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cst-foot {
+  margin: 0;
+}
+
+@media (max-width: 1280px) {
+  .cst-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1100px) {
+  .cst-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cst-arrow {
+    transform: rotate(90deg);
+  }
+}

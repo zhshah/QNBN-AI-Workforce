@@ -1,0 +1,687 @@
+/* ---------- The value breakdown (vb-): how the agents' value is calculated, line by line ---------- */
+.vb {
+  container-type: inline-size;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  color: var(--ink);
+}
+
+.vb .vb-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+
+.vb .vb-head-text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.vb .vb-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--gold-ink);
+  font: 650 10.5px/1.2 var(--display);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+
+.vb .vb-title {
+  margin: 0;
+  color: var(--ink);
+  font: 650 24px/1.15 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+
+.vb .vb-title small {
+  display: block;
+  margin-top: 3px;
+  color: var(--ink-3);
+  font: 500 13px/1.3 var(--text);
+}
+
+.vb .vb-period {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.vb .vb-toggle {
+  display: inline-grid;
+  grid-auto-flow: column;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.vb .vb-toggle button {
+  display: grid;
+  gap: 1px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ink-2);
+  text-align: left;
+  transition: background var(--dur-fast) var(--ease-standard);
+}
+
+.vb .vb-toggle button:hover {
+  background: var(--surface-hover);
+}
+
+.vb .vb-toggle b {
+  font: 650 12.5px/1.2 var(--display);
+}
+
+.vb .vb-toggle small {
+  color: var(--ink-3);
+  font-size: 11px;
+}
+
+.vb .vb-toggle button[aria-pressed="true"] {
+  background: var(--card);
+  box-shadow: var(--elev-1);
+  color: var(--ink);
+}
+
+.vb .vb-toggle button[aria-pressed="true"] b {
+  color: var(--accent);
+}
+
+.vb .vb-quote {
+  position: relative;
+  margin: 0;
+  padding: 12px 16px 10px 44px;
+  border-left: 3px solid var(--gold);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--gold-soft);
+}
+
+.vb .vb-quote > svg {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  color: var(--gold-ink);
+}
+
+.vb .vb-quote blockquote {
+  margin: 0;
+  color: var(--ink);
+  font: 500 14px/1.55 var(--text);
+}
+
+.vb .vb-quote figcaption {
+  margin-top: 6px;
+  color: var(--ink-3);
+  font-size: 11px;
+}
+
+.vb .vb-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+}
+
+@container (min-width: 1060px) {
+  .vb .vb-grid {
+    grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr);
+  }
+}
+
+.vb .vb-main {
+  min-width: 0;
+}
+
+.vb .vb-table-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+  color: var(--ink-2);
+  font: 650 12.5px/1.3 var(--display);
+}
+
+.vb .vb-reasons {
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: 600 12px/1.3 var(--text);
+}
+
+.vb .vb-reasons:hover {
+  text-decoration: underline;
+}
+
+.vb .vb-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 12.5px;
+}
+
+.vb .vb-col-count {
+  width: 13%;
+}
+
+.vb .vb-col-each {
+  width: 18%;
+}
+
+.vb .vb-col-total {
+  width: 17%;
+}
+
+.vb .vb-table thead th {
+  padding: 7px 8px;
+  border-bottom: 2px solid var(--line);
+  color: var(--ink-3);
+  font: 650 10.5px/1.3 var(--display);
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+  vertical-align: bottom;
+}
+
+.vb .vb-table thead th:not(:first-child) {
+  text-align: right;
+}
+
+.vb .vb-table td,
+.vb .vb-table tbody th,
+.vb .vb-table tfoot th {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line-2);
+  font-weight: 400;
+  text-align: left;
+  vertical-align: top;
+}
+
+.vb .vb-table .vb-num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.vb .vb-what {
+  display: block;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.vb .vb-why {
+  display: block;
+  margin-top: 1px;
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 11.5px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vb .vb-why.is-open {
+  white-space: normal;
+}
+
+.vb .vb-each b {
+  display: block;
+  font-weight: 600;
+}
+
+.vb .vb-each small {
+  display: block;
+  color: var(--ink-3);
+  font-size: 11px;
+  white-space: normal;
+}
+
+.vb .vb-table .vb-amount {
+  font-weight: 650;
+}
+
+.vb .vb-cat th,
+.vb .vb-cat td {
+  padding-top: 9px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--accent);
+  font: 650 12.5px/1.3 var(--display);
+}
+
+.vb .vb-cat small,
+.vb .vb-sum small,
+.vb .vb-table tfoot small {
+  margin-left: 8px;
+  color: var(--ink-3);
+  font: 500 11.5px/1.3 var(--text);
+}
+
+.vb .is-aicost .vb-cat th,
+.vb .is-aicost .vb-amount {
+  color: var(--bad);
+}
+
+.vb .vb-table .vb-sum th,
+.vb .vb-table .vb-sum td {
+  border-top: 2px solid var(--line);
+  border-bottom: 2px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  font: 650 13px/1.3 var(--display);
+}
+
+.vb .vb-table tfoot th,
+.vb .vb-table tfoot td {
+  color: var(--ink);
+  font: 650 13px/1.3 var(--display);
+}
+
+.vb .vb-table .vb-net th,
+.vb .vb-table .vb-net td {
+  border-top: 2px solid var(--ink-2);
+}
+
+.vb .vb-table .vb-year th,
+.vb .vb-table .vb-year td {
+  border-bottom: 0;
+  background: var(--gold-soft);
+}
+
+.vb .vb-table .vb-year td {
+  color: var(--gold-ink);
+  font-size: 15px;
+}
+
+.vb .vb-side {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.vb .vb-card {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.vb .vb-card.is-sanity {
+  border-top: 3px solid var(--ok);
+}
+
+.vb .vb-card.is-today {
+  background: var(--surface-2);
+}
+
+.vb .vb-h {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  color: var(--ink);
+  font: 650 13px/1.3 var(--display);
+}
+
+.vb .vb-h > svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.vb .vb-h b {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.vb .vb-checks {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+}
+
+.vb .vb-checks dt {
+  color: var(--ok);
+  font: 650 13.5px/1.3 var(--display);
+}
+
+.vb .vb-checks dd {
+  margin: 1px 0 0;
+  color: var(--ink-2);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.vb .vb-assume,
+.vb .vb-today {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vb .vb-assume li,
+.vb .vb-today li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.vb .vb-assume span {
+  color: var(--ink-2);
+}
+
+.vb .vb-assume b {
+  max-width: 190px;
+  font-weight: 650;
+  text-align: right;
+}
+
+.vb .vb-assume small {
+  grid-column: 1 / -1;
+  color: var(--ink-3);
+  font-size: 11px;
+}
+
+.vb .vb-left {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding-left: 16px;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.vb .vb-today small {
+  display: block;
+  color: var(--ink-3);
+  font-size: 11px;
+}
+
+.vb .vb-today b {
+  font-variant-numeric: tabular-nums;
+}
+
+.vb .vb-today b.is-cost {
+  color: var(--bad);
+}
+
+.vb .vb-note {
+  margin: 6px 0 0;
+  color: var(--ink-3);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.vb-loading {
+  margin: 0;
+  padding: 24px;
+  color: var(--ink-3);
+  text-align: center;
+}
+
+/* ---------- Whose figures a value is worked out from: the reference ones or the organisation's (Admin › Value model) ---------- */
+.vb-source {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 4px;
+  max-width: 100%;
+  color: var(--ink-3);
+  font: 500 11px/1.35 var(--text);
+}
+
+.vb-source > svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.vb-source.is-own {
+  color: var(--accent);
+}
+
+.vb-source.is-dark {
+  color: oklch(from var(--gold) 0.84 calc(c * 1.09) h);
+}
+
+:root[data-theme="light"] .vb-source.is-dark {
+  color: var(--ink-3);
+}
+
+/* ---------- Admin › Value model (vm-): the panel above the groups, and each group's sections ---------- */
+.vm-panel {
+  display: grid;
+  gap: 10px;
+}
+
+.vm-status {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vm-status li {
+  display: grid;
+  gap: 2px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--ink-3);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  font-size: 12.5px;
+}
+
+.vm-status li.is-own {
+  border-left-color: var(--accent);
+}
+
+.vm-status span {
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+
+.vm-now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+
+.vm-now b {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.vm-sections {
+  display: grid;
+  gap: 14px;
+}
+
+.vm-section {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 12px 14px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.vm-section > legend {
+  padding: 0 6px;
+  font: 650 12.5px/1.3 var(--display);
+}
+
+.vm-section-note {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+/* ---------- "How calculated": the link on every screen that shows the value, and its drawer ---------- */
+.vb-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: 600 11.5px/1.3 var(--text);
+  white-space: nowrap;
+}
+
+.vb-link:hover span {
+  text-decoration: underline;
+}
+
+.vb-link.is-icon {
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  color: var(--ink-3);
+}
+
+.vb-link.is-icon:hover {
+  background: var(--surface-hover);
+  color: var(--accent);
+}
+
+.vb-link.is-dark {
+  color: oklch(from var(--gold) 0.84 calc(c * 1.09) h);
+}
+
+.vb-layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.vb-scrim {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: oklch(from var(--brand) 0.18 0.02 h / 0.4);
+  backdrop-filter: blur(1.5px);
+  cursor: default;
+  animation: vb-fade var(--dur-normal) var(--ease-standard);
+}
+
+.vb-drawer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(1180px, 96vw);
+  height: 100%;
+  border-left: 1px solid var(--line);
+  background: var(--card);
+  box-shadow: var(--elev-4);
+  animation: vb-in var(--dur-gentle) var(--ease-decelerate);
+}
+
+@keyframes vb-in {
+  from {
+    transform: translateX(28px);
+    opacity: 0;
+  }
+}
+
+@keyframes vb-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.vb-drawer-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px 12px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--surface-2), var(--card));
+}
+
+.vb-drawer-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: #fff;
+}
+
+.vb-drawer-title {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.vb-drawer-title small {
+  color: var(--gold-ink);
+  font: 650 10.5px/1.2 var(--display);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+
+.vb-drawer-title h2 {
+  margin: 0;
+  color: var(--ink);
+  font: 650 17px/1.3 var(--display);
+}
+
+.vb-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  color: var(--ink-2);
+}
+
+.vb-close:hover {
+  background: var(--surface-hover);
+  color: var(--ink);
+}
+
+.vb-drawer-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px 20px 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vb-drawer,
+  .vb-scrim {
+    animation: none;
+  }
+}

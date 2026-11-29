@@ -1,0 +1,286 @@
+/* Network planning › Rollout & demand. Prefix ro- (the shared kit is planning.css, pl-). */
+.ro-root {
+  container: ro / inline-size;
+}
+.ro-hero .aur-actions {
+  flex: none;
+}
+.ro-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+.ro-map-card .aur-card-head {
+  flex-wrap: wrap;
+}
+.ro-map .vz-map-stage {
+  height: clamp(380px, 56vh, 600px);
+}
+.ro-demand .aur-card-body {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 10px;
+}
+.ro-tabs .pl-chip[aria-selected="true"] {
+  border-color: color-mix(in srgb, var(--pl-info) 55%, transparent);
+  background: color-mix(in srgb, var(--pl-info) 16%, transparent);
+  color: var(--ink);
+}
+.ro-demand-list {
+  max-height: clamp(340px, 50vh, 560px);
+  overflow-y: auto;
+}
+.ro-items {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ro-items li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 2px;
+  border-bottom: 1px solid var(--line-2, var(--line));
+  font-size: 12.5px;
+}
+.ro-items li > div:first-child {
+  min-width: 0;
+}
+.ro-items b,
+.ro-items small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ro-items small {
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+.ro-item-facts {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  text-align: right;
+}
+.ro-table {
+  table-layout: fixed;
+}
+.ro-table th:first-child { width: 20%; }
+.ro-table th:nth-child(2) { width: 27%; }
+.ro-table th:nth-child(3) { width: 18%; }
+.ro-table th:nth-child(4) { width: 10%; }
+.ro-table th:nth-child(5) { width: 14%; }
+.ro-row-btn {
+  display: grid;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ro-row-btn:focus-visible {
+  outline: 2px solid var(--focus, #8fb0ff);
+  outline-offset: 2px;
+}
+.ro-row-btn small {
+  overflow: hidden;
+  color: var(--ink-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-transform: capitalize;
+}
+.ro-bar {
+  display: grid;
+  grid-template-columns: minmax(50px, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.ro-sub {
+  display: block;
+  margin-top: 3px;
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ro-h2 {
+  margin: 4px 0 10px;
+  font: 600 15px / 1.3 var(--display);
+}
+.ro-cases {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.ro-case {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 14px 16px;
+}
+.ro-case header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.ro-case header b {
+  font: 600 14px / 1.2 var(--display);
+}
+.ro-case-main {
+  display: grid;
+  gap: 2px;
+}
+.ro-case-value {
+  font: 650 22px / 1.1 var(--display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.ro-case-main small {
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+.ro-case-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 10px;
+  margin: 0;
+}
+.ro-case-facts dt {
+  color: var(--ink-3);
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.ro-case-facts dd {
+  margin: 0;
+  font: 650 13px / 1.3 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.ro-case-lines {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--line-2, var(--line));
+  color: var(--ink-2);
+  font-size: 11.5px;
+  list-style: none;
+}
+.ro-case-lines li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.ro-assumptions {
+  display: grid;
+  gap: 3px;
+  margin: 12px 0 0;
+  padding-left: 18px;
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+/* Turn an area's demand into orders: the area's facts beside the AI workforce. */
+.ro-ai .aur-card-head > div {
+  min-width: 0;
+}
+.ro-ai .aur-card-body {
+  display: grid;
+  gap: 14px;
+}
+.ro-areas .pl-chip {
+  position: relative;
+}
+.ro-area-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--pl-ai);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pl-ai) 22%, transparent);
+  vertical-align: 1px;
+}
+.ro-ai-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.25fr);
+  gap: 16px;
+  align-items: start;
+}
+.ro-ai-facts {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.ro-ai-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.ro-ai-head b {
+  font: 600 17px / 1.2 var(--display);
+}
+.ro-ai-line {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+.ro-ai-dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.ro-ai-dl > div {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.ro-ai-dl dt {
+  color: var(--ink-3);
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.ro-ai-dl dd {
+  margin: 0;
+  font: 650 17px / 1.15 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.ro-ai-dl small {
+  color: var(--ink-3);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+.ro-ai-facts .pl-source {
+  margin: 0;
+}
+@container ro (max-width: 1400px) {
+  .ro-cases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container ro (max-width: 1000px) {
+  .ro-main,
+  .ro-ai-grid { grid-template-columns: minmax(0, 1fr); }
+  .ro-table th:nth-child(4),
+  .ro-table td:nth-child(4) { display: none; }
+}
+@container ro (max-width: 640px) {
+  .ro-cases,
+  .ro-ai-dl { grid-template-columns: minmax(0, 1fr); }
+}

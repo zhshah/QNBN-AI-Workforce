@@ -1,0 +1,117 @@
+/* The face gallery: a calm modal of round portraits. */
+.fg-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(15 23 42 / 0.42);
+  backdrop-filter: blur(3px);
+}
+
+.fg-panel {
+  text-align: left;
+  width: min(640px, 100%);
+  max-height: min(80vh, 720px);
+  overflow: auto;
+  padding: 18px 20px 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel, #fff);
+  box-shadow: 0 24px 60px -24px rgb(15 23 42 / 0.45);
+}
+
+.fg-panel header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.fg-panel header b {
+  display: block;
+  font: 650 15px / 1.3 var(--display, inherit);
+}
+
+.fg-panel header small {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.fg-close {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.fg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 14px;
+}
+
+.fg-face {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.fg-face .avatar {
+  width: 76px;
+  height: 76px;
+  box-shadow: 0 0 0 1px var(--line);
+  transition: box-shadow 0.15s, transform 0.15s;
+}
+
+.fg-face:hover .avatar {
+  box-shadow: 0 0 0 2px var(--accent);
+  transform: translateY(-1px);
+}
+
+.fg-face.is-current .avatar {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+
+.fg-face.is-taken .avatar {
+  opacity: 0.55;
+}
+
+.fg-face small {
+  max-width: 84px;
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 10.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fg-check {
+  position: absolute;
+  top: 2px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+}
+
+.fg-note {
+  color: var(--ink-3);
+  font-size: 13px;
+}

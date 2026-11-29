@@ -1,0 +1,289 @@
+/* Knowledge sources: Admin's full view and Agent Knowledge's compact card. */
+.ks {
+  display: grid;
+  gap: 14px;
+}
+.ks-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.ks-kpis > div {
+  display: grid;
+  gap: 3px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.ks-kpis strong {
+  color: var(--ink);
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+.ks-kpis small {
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+.ks-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+  gap: 14px;
+  align-items: start;
+}
+.ks-side {
+  align-content: start;
+}
+.ks-source {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.ks-source.is-failed {
+  border-color: var(--bad-line);
+}
+.ks-kind {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+.ks-main {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.ks-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+.ks-title strong {
+  color: var(--ink);
+  font-size: 14px;
+}
+.ks-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 0;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+.ks-meta > span:not(:last-child)::after {
+  content: "·";
+  margin: 0 6px;
+  color: var(--line-strong);
+}
+.ks-where {
+  max-width: 340px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ks-error,
+.ks-warn {
+  margin: 0;
+  font-size: 12px;
+}
+.ks-error {
+  color: var(--bad);
+}
+.ks-warn {
+  color: var(--ink-2);
+}
+.ks-warn::before {
+  content: "Note: ";
+  color: var(--ink-3);
+  font-weight: 650;
+}
+.ks-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+.ks-danger:not(:disabled):hover {
+  color: var(--bad);
+}
+.ks-detail {
+  display: grid;
+  gap: 10px;
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+}
+.ks-pages ul {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ks-pages li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12.5px;
+}
+.ks-pages a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent-ink, var(--accent));
+}
+.ks-pages small,
+.ks-small {
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+.ks-preview {
+  max-height: 220px;
+  margin: 6px 0 0;
+  padding: 10px 12px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font: 12px/1.55 var(--mono, ui-monospace, "Cascadia Code", monospace);
+  white-space: pre-wrap;
+}
+.ks-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  align-self: end;
+  min-height: 36px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.ks-file {
+  padding: 6px 8px;
+}
+.ks-note {
+  min-height: 130px;
+}
+.ks-audience {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ks-audience legend {
+  margin-bottom: 5px;
+}
+.ks-audience label {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 8px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.ks-audience label.is-on {
+  border-color: var(--info-line);
+  background: var(--info-soft);
+}
+.ks-audience strong {
+  display: block;
+  color: var(--ink);
+  font-size: 13px;
+}
+.ks-audience small {
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+.ks-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.ks-hits {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ks-hits li {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.ks-hits strong {
+  color: var(--ink);
+  font-size: 13px;
+}
+.ks-hits p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.ks-hit-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ks-hit-head a {
+  color: var(--ink-3);
+}
+.ks-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+.ks-figures strong {
+  margin-right: 3px;
+  color: var(--ink);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.ks-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ks-list li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+.ks-list-name {
+  overflow: hidden;
+  color: var(--ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 1280px) {
+  .ks-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ks-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

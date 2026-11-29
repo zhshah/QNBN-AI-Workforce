@@ -1,0 +1,647 @@
+/* ---------- Integration Hub › Events: the live stream of the platform's events, and the catalog of their types ---------- */
+.evp {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.aur-card.evp-head {
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+}
+
+.evp-head-mark {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-lg);
+  background: var(--accent);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+}
+
+.evp-head h2 {
+  margin: 0;
+  font: 650 17px / 1.25 var(--display);
+}
+
+.evp-head p {
+  max-width: 720px;
+  margin: 3px 0 0;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.evp-kpis {
+  display: flex;
+  flex-shrink: 0;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.evp-kpis span {
+  display: grid;
+  min-width: 110px;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+
+.evp-kpis strong {
+  color: var(--ink);
+  font: 650 18px / 1.2 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+
+/* the two pages */
+.evp-tabs {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+
+.evp-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink-2);
+  font: 600 13px var(--text);
+  cursor: pointer;
+}
+
+.evp-tabs button:hover {
+  color: var(--ink);
+}
+
+.evp-tabs button[aria-selected="true"] {
+  background: var(--card);
+  color: var(--accent-ink, var(--accent));
+  box-shadow: var(--elev-1);
+}
+
+.evp-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 14px;
+  color: var(--ink-3);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.evp-note.is-bad {
+  border-radius: var(--radius-sm);
+  background: var(--bad-soft);
+  color: var(--bad);
+  font-weight: 600;
+}
+
+.evp-note.is-warn {
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--warn-soft);
+  color: var(--warn-ink, var(--warn));
+}
+
+.evp-icon {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.evp-icon:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.evp-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* filters */
+.evp-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px 8px;
+}
+
+.evp-search {
+  display: flex;
+  flex: 1 1 260px;
+  align-items: center;
+  gap: 8px;
+  min-width: 200px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  color: var(--ink-3);
+}
+
+.evp-search:focus-within {
+  border-color: var(--accent);
+}
+
+.evp-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  font: 13px var(--text);
+}
+
+.evp-filters select {
+  max-width: 260px;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  color: var(--ink);
+  font: 13px var(--text);
+}
+
+.evp-catalog > .evp-filters {
+  padding: 0;
+}
+
+/* the stream */
+.evp-stream {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+}
+
+.evp-stream.has-detail {
+  grid-template-columns: minmax(0, 1.25fr) minmax(340px, 1fr);
+}
+
+.aur-card.evp-list-card {
+  min-height: 420px;
+}
+
+.evp-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0 14px 8px;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.evp-live {
+  color: var(--ok);
+  animation: evp-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes evp-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.evp-rows {
+  display: grid;
+  gap: 2px;
+  max-height: calc(var(--view-height, 80vh) - 210px);
+  min-height: 300px;
+  margin: 0;
+  padding: 0 8px 10px;
+  overflow: auto;
+  list-style: none;
+}
+
+.evp-row {
+  display: grid;
+  grid-template-columns: 66px 230px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink);
+  font: 13px var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.evp-row:hover {
+  background: var(--surface-hover);
+}
+
+.evp-row.is-open {
+  border-color: var(--info-line, var(--line-strong));
+  background: var(--surface-selected);
+}
+
+.evp-row time {
+  color: var(--ink-3);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.evp-type,
+.evp-card code,
+.evp-fields code,
+.evp-detail-head code,
+.evp-story code,
+.evp-facts code {
+  font-family: var(--mono, ui-monospace, "Cascadia Code", Consolas, monospace);
+  font-size: 11.5px;
+}
+
+.evp-type {
+  justify-self: start;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: var(--info-soft);
+  color: var(--accent-ink, var(--accent));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.evp-summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.evp-meta {
+  color: var(--ink-3);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.evp-empty {
+  padding: 28px 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-md);
+  color: var(--ink-3);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* an event, opened */
+.aur-card.evp-detail {
+  position: sticky;
+  top: 8px;
+  gap: 10px;
+  max-height: calc(var(--view-height, 80vh) - 60px);
+  padding: 12px 14px 14px;
+  overflow: auto;
+  outline: none;
+}
+
+.aur-card.evp-detail > * {
+  flex-shrink: 0;
+}
+
+.evp-detail:focus-visible {
+  box-shadow: 0 0 0 2px var(--focus);
+}
+
+.evp-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.evp-detail-head > svg {
+  color: var(--accent);
+}
+
+.evp-detail-head code {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+.evp-detail-head .evp-icon {
+  margin-left: auto;
+}
+
+.evp-detail-summary {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.evp-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 12.5px;
+}
+
+.evp-facts dt {
+  color: var(--ink-3);
+}
+
+.evp-facts dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+
+.evp-json {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.evp-json-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px 4px 10px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink-3);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.evp-json pre {
+  max-height: 340px;
+  margin: 0;
+  padding: 10px 12px;
+  overflow: auto;
+  background: #0f1b2d;
+  color: #d4e1f4;
+  font: 11.5px / 1.5 var(--mono, ui-monospace, "Cascadia Code", Consolas, monospace);
+  white-space: pre;
+}
+
+.evp-json pre:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.evp-story {
+  display: grid;
+  gap: 6px;
+}
+
+.evp-story header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+}
+
+.evp-story header > svg {
+  color: var(--accent);
+}
+
+.evp-story header .aur-btn {
+  margin-left: auto;
+}
+
+.evp-story ol {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0 0 0 10px;
+  border-left: 2px solid var(--line);
+  list-style: none;
+}
+
+.evp-story li button {
+  display: grid;
+  grid-template-columns: 62px minmax(0, max-content) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink-2);
+  font: 12px var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.evp-story li button:hover {
+  background: var(--surface-hover);
+}
+
+.evp-story li.is-here button {
+  background: var(--surface-selected);
+  color: var(--ink);
+}
+
+.evp-story li time {
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.evp-story li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* the catalog */
+.evp-catalog {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.evp-module h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  color: var(--ink);
+  font: 650 14px var(--display);
+}
+
+.evp-module h3 > svg {
+  color: var(--accent);
+}
+
+.evp-module h3 small {
+  color: var(--ink-3);
+  font: 500 12px var(--text);
+}
+
+.evp-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 12px;
+}
+
+.evp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--elev-1);
+}
+
+.evp-card > header {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.evp-card > header > div {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.evp-card > header b {
+  color: var(--ink);
+  font: 650 13.5px / 1.3 var(--display);
+}
+
+.evp-card > header code {
+  color: var(--accent-ink, var(--accent));
+}
+
+.evp-card > p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.evp-fields {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.evp-fields th {
+  padding: 3px 6px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-3);
+  font-weight: 600;
+  text-align: left;
+}
+
+.evp-fields td {
+  padding: 3px 6px;
+  border-bottom: 1px solid var(--line-2);
+  color: var(--ink-2);
+  vertical-align: top;
+}
+
+.evp-fields td:first-child {
+  white-space: nowrap;
+}
+
+.evp-fields td:last-child {
+  color: var(--ink-3);
+}
+
+.evp-sample summary {
+  color: var(--accent-ink, var(--accent));
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.evp-sample[open] summary {
+  margin-bottom: 6px;
+}
+
+.evp-card > footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 2px;
+}
+
+@media (max-width: 1250px) {
+  .aur-card.evp-head {
+    flex-wrap: wrap;
+  }
+  .evp-kpis {
+    margin-left: 0;
+  }
+  .evp-stream.has-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .aur-card.evp-detail {
+    position: static;
+    max-height: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .evp-row {
+    grid-template-columns: 58px minmax(0, 1fr);
+  }
+  .evp-row .evp-summary {
+    grid-column: 1 / -1;
+    white-space: normal;
+  }
+  .evp-row .evp-meta {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .evp-live {
+    animation: none;
+  }
+}

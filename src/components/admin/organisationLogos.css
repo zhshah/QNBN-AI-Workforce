@@ -1,0 +1,411 @@
+/* Admin › Organisation logos: adding an organisation, the suggestions, and each organisation's other names and removal
+   (the list itself is in admin.css). */
+.adm-orgs-bar {
+  flex-wrap: wrap;
+}
+
+.adm-orgs-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.adm-org-btn.btn-primary,
+.adm-org-btn.btn-secondary,
+.adm-org-btn.btn-danger {
+  padding: 6px 12px;
+  font-size: 12.5px;
+}
+
+.adm-orgs-notice {
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--ok) 35%, var(--line));
+  border-radius: var(--radius-sm);
+  background: var(--ok-soft);
+  color: var(--ink);
+  font-size: 13px;
+}
+
+/* Kept for screen readers (it says what was added or removed), out of the layout while empty. */
+.adm-orgs-notice.is-empty {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  clip-path: inset(50%);
+}
+
+/* Add an organisation: which one, its logo, its other names. */
+.adm-org-add {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+  border-radius: var(--radius-md);
+  background: var(--card);
+  box-shadow: var(--elev-1);
+}
+
+.adm-org-add > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.adm-org-add h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.adm-org-close {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+
+.adm-org-close:hover:not(:disabled) {
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.adm-org-steps {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adm-org-steps > li {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+}
+
+.adm-org-step-n {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 10%, var(--card));
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.adm-org-steps > li > div {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.adm-org-steps label,
+.adm-org-label {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.adm-org-steps label em {
+  color: var(--ink-3);
+  font-style: normal;
+  font-weight: 400;
+}
+
+.adm-org-steps small {
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.adm-org-how {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+
+.adm-org-how label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.adm-org-file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.adm-org-preview {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.adm-org-preview img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #fff;
+}
+
+.adm-org-add > footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.adm-org-add > footer small {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.adm-org-add .banner-error {
+  margin: 0;
+}
+
+/* The organisation's name: typed, or one of the client records chosen. */
+.adm-org-pick {
+  position: relative;
+}
+
+.adm-org-pick .adm-input {
+  width: 100%;
+}
+
+.adm-org-options {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 300px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  box-shadow: 0 14px 30px -16px rgb(0 0 0 / 0.35);
+  list-style: none;
+}
+
+.adm-org-options li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.adm-org-options li.is-active {
+  background: var(--surface-hover);
+}
+
+.adm-org-options li > span {
+  display: grid;
+  min-width: 0;
+}
+
+.adm-org-options strong {
+  color: var(--ink);
+  font-size: 12.5px;
+}
+
+.adm-org-options small {
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The organisations the app shows with initials. */
+.adm-org-suggest {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+
+.adm-org-suggest header {
+  display: grid;
+  gap: 2px;
+}
+
+.adm-org-suggest h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 13.5px;
+}
+
+.adm-org-suggest header small {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.adm-org-suggest ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adm-org-suggest li button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px 4px 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.adm-org-suggest li button:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+}
+
+.adm-org-suggest li button small {
+  margin-left: 5px;
+  color: var(--ink-3);
+  font-size: 11px;
+}
+
+.adm-org-suggest li button > svg {
+  color: var(--accent);
+}
+
+.adm-org-suggest > .link-button {
+  justify-self: start;
+  font-size: 12.5px;
+}
+
+/* Each organisation: "Added here", its other names, and Remove for the ones administrators added. */
+.adm-org.is-fresh {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.adm-org-tag {
+  display: inline-flex;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--card));
+  color: var(--ink-2);
+  font-size: 10.5px;
+  font-weight: 650;
+  vertical-align: 1px;
+}
+
+.adm-org-names {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  margin-top: 4px;
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+
+.adm-org-names .link-button {
+  font-size: 11.5px;
+}
+
+.adm-org-names-edit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.adm-org-names-edit .adm-input {
+  flex: 1 1 180px;
+}
+
+.adm-org-actions {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+}
+
+.adm-org-actions .adm-org-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.adm-org-remove {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+  max-width: 190px;
+  text-align: right;
+}
+
+.adm-org-remove p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.adm-org-remove span {
+  display: flex;
+  gap: 6px;
+}
+
+@media (max-width: 720px) {
+  .adm-org-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .adm-org {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+
+  .adm-org-actions {
+    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
+    justify-items: start;
+  }
+
+  .adm-org-remove {
+    justify-items: start;
+    max-width: none;
+    text-align: left;
+  }
+}

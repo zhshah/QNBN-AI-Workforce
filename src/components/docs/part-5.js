@@ -1,0 +1,243 @@
+// Documentation, V2: from signals to intent. The AI Orchestrator, permissions on every step, QNBN Live Operations,
+// the edition's specialist agents and two tutorials.
+import { cards, dl, flow, go, h, meta, note, p, steps, table, ul } from "./blocks.js";
+
+export const V2 = {
+  id: "v2",
+  title: "What's new in V2",
+  intro: "From signals to intent: besides reacting to calls, messages and sensors, the workforce now takes work from people in plain language, with a chief-of-staff agent above the team and permissions checked on every step.",
+  sections: [
+    {
+      id: "v2-overview",
+      title: "V2 at a glance",
+      summary: "Version 1 reacted to signals: a call, an email, a sensor, an alarm. Version 2 adds intent: a business user asks the AI Orchestrator, the AI chief of staff, and the whole workforce delivers, within that person's permissions.",
+      blocks: [
+        p(
+          "Signals stay: every channel, sensor and alarm still starts its mission by itself. On top of them, V2 gives people a **central commanding agent** to talk to. The **AI Orchestrator** answers from every connected system, turns a request into a plan that combines AI agents, colleagues, partners and customers, shows what the signed-in person may do at every step, and runs it only when they confirm.",
+        ),
+        cards([
+          ["The AI Orchestrator", "Ask anything, then get it done: @mention agents, people, customers, partners, entities and processes; a live brief, a checked plan, Confirm, live missions, a report.", "New page"],
+          ["Permissions on every step", "Each step is checked against the person's roles ∩ the agent's own permissions ∩ its job rules. Blocked steps say why and who can.", "RBAC"],
+          ["Just-in-time agents", "When no agent fits, the AI Orchestrator designs one for the job: least privilege, expires after 24 hours unless a saved process keeps it.", "Agent Studio"],
+          ["Work on anything", "Any request is in scope. Every outside supplier is reachable in every edition. A plan can add or change a contact (a number you typed, you or a colleague from Entra ID) and send its approval to the person you name.", "AI Orchestrator"],
+          ["New process steps", "SMS, and Approval: the agent's limit decides, or a designated person always signs off (or the one person the plan names), in the app or Microsoft Teams.", "Designer"],
+          ["QNBN Live Operations", "The national fibre and 5G network across all of Qatar, live in 3D on Azure Maps (keyless): faults simulated, impact and reroute shown, the AI's analysis, and the runbook starts.", "Telecommunications"],
+          ["Twelve QNBN agents", "Five edition specialists join the seven: Aya (twin & AIOps), Basel (permits), Lina (wholesale & events), Ziad (partners), Rania (incident comms).", "Telecommunications"],
+          ["Sign-in enforced", "Microsoft Entra ID sign-in in front of the console; every change is authorised with the signed-in person's own roles; administrators can preview a colleague.", "Security"],
+        ]),
+        flow([
+          ["Ask", "a question or a job, with @mentions"],
+          ["Brief", "It asks only what matters"],
+          ["Plan", "agents, people and partners, step by step"],
+          ["Check", "your roles ∩ each agent's permissions"],
+          ["Confirm", "nothing runs before you do"],
+          ["Deliver", "missions run live, then a report"],
+        ]),
+        go([
+          ["orchestrator", null, "Open the AI Orchestrator"],
+          ["network", null, "Open Live Operations"],
+        ]),
+        note("key", "The model proposes, the server decides, people approve. The AI Orchestrator's plan is checked on the server for the person who confirms it (again at the moment they press Confirm), every step runs on the same mission engine as everything else, and every action is in the audit trail.", "Unchanged principle"),
+      ],
+    },
+    {
+      id: "orchestrator",
+      title: "The AI Orchestrator, your AI chief of staff",
+      summary: "The orchestrator above the agents: grounded answers with sources, a requirements loop, a plan with a verdict per step, and the work run and reported back.",
+      blocks: [
+        p("Open **AI Orchestrator** in the Overview group. It is the central commanding agent above the AI workforce: it does not do the work itself, it gets the right team of agents, people and partners to do it."),
+        h("What it can do"),
+        dl([
+          ["Answer", "Questions about the business, from the same read-only tools as Ask: Azure AI Search, Microsoft Fabric (KQL), Dynamics 365, the live operations, the reservation ledger, the Designer in Azure SQL, the building's sensors, and in the Telecommunications edition the live network. Every fact carries a numbered source; **Show how the AI Orchestrator worked it out** lists each query."],
+          ["Gather the requirements", "For a job, it asks at most three short questions at a time, looks up what the data already says, and keeps **the brief** (objective, scope, who, constraints, what you get, what is still open) beside the chat."],
+          ["Plan", "Calls with outcomes and what to capture (a second person can join the same call), email, WhatsApp, SMS, approvals (with an amount, or the amount a call captured, sent to the approver you name), agent tasks, Dynamics 365 tasks, contacts it adds or changes, existing processes, and new just-in-time agents."],
+          ["Check", "Every step gets a verdict for the signed-in person: **Allowed**, **Needs a person** (an approval during the work) or **Blocked for you**, with the reason."],
+          ["Run", "**Confirm and run** checks the plan again and starts it as missions on the mission engine: the Operations center, the Live studio, Teams approvals and Dynamics 365 all work as for any other mission."],
+          ["Report", "The AI Orchestrator follows the missions live in the conversation and writes the closing report: who did what, the outcomes and figures recorded, approvals and who gave them, anything still open."],
+        ]),
+        h("@mentions"),
+        table(
+          ["Type", "Examples", "What the AI Orchestrator does with it"],
+          [
+            ["Agent", "@Karim, @Lina", "Gives that agent the steps that fit its skills"],
+            ["Person", "@Khalid Al-Marri, a colleague from Entra ID", "Calls, writes to or involves them; a colleague can be the approver you name, or be added to the contacts so the agents can email them"],
+            ["Customer", "@Ooredoo, a hotel guest", "The work is about them; their circuits or booking are read"],
+            ["Partner", "@Gulf FiberWorks, the florist", "Called or brought into the call"],
+            ["Entity", "@WB-MS-01, @Al Rayyan CO, a building asset", "What the work is about; its live state is read"],
+            ["Process", "@MWC Doha: 72-hour capacity surge", "Run as it is when it does the job"],
+          ],
+        ),
+        h("Work on anything"),
+        p("Any request is in scope: travel and transport, suppliers and partners, customers, colleagues, records, admin. When something is missing, the AI Orchestrator asks for that one detail or plans the step that gets it. It never refuses because someone is not on a list, and it never talks in internal terms."),
+        table(
+          ["You say", "The plan gets"],
+          [
+            ["“Use Pearl Luxury Limousines on 5557 2293”", "A **contact** step that sets their phone (+97455572293) when you confirm. The calls after it ring that number."],
+            ["“Use this new supplier, here is their email”", "A contact step that adds them. Later steps reach them, and the agents' emails really go to that address."],
+            ["“Email me the confirmation”", "A contact step for you (your name, job title and email from Microsoft Entra ID), then the email"],
+            ["“Send the approval to me in Teams”", "The approval names you. The card comes to you, and only you can decide it."],
+            ["“Approve whatever rate they quote”", "The call captures the quote, and the approval reads its amount from that answer. A person always decides. If no quote was captured, nothing is approved, and a quote whose price is unclear is shown to the approver to check."],
+          ],
+        ),
+        note("key", "Contacts are saved with your own right to edit them (Design processes). A named approver must be someone whose role may approve the amount; when Access management › Approvers names people for that kind of approval, it must be one of them. This is checked when the plan is made and again when the step runs, so a change in Access management applies at once.", "Still governed"),
+        h("Running order"),
+        ul([
+          "The plan's own steps run as one mission, in order. Every outcome of a call continues to the next step; a declined approval ends the mission with a person.",
+          "An existing process with nothing before it in the plan starts at once; one that comes after an approval (or any step) starts only when the plan's mission has done that step. If that mission stops where a person can retry it, the process waits; if it ends without the step, the process is not started and the report says so.",
+          "Just-in-time agents are created first, with least privilege (they ask before spending), and leave the team 24 hours later unless a saved process uses them.",
+          "Contacts the plan adds or changes are saved next, in the Designer's contacts, so the steps after them reach them. A phone number you gave rings for real, and an email you gave really receives.",
+          "**Cancel the work** stops every mission of the plan and drops the processes still waiting for their turn (needs Retry and cancel missions). While a call is in progress it waits: cancel again when the call has ended.",
+          "**Save as a reusable process** turns the plan into a designed process in the Designer (needs Design processes); its agents then stay.",
+        ]),
+        note("tip", "From Live Operations, **Ask the AI Orchestrator to act on this** opens a new request about the cable, site or closure you were looking at, already @mentioned."),
+        go([["orchestrator", null, "Open the AI Orchestrator"]]),
+      ],
+    },
+    {
+      id: "rbac-steps",
+      title: "Permissions on every step",
+      summary: "What a person may ask the workforce to do follows Access management: their roles, each agent's own permissions and limits, and the agents' job rules.",
+      blocks: [
+        p("A step is allowed only when all three agree. The verdict is computed on the server for the person who sees the plan, and again for the person who presses **Confirm**."),
+        table(
+          ["Check", "Comes from", "Example"],
+          [
+            ["The person's roles", "Access management › Roles (Microsoft Entra ID users and groups)", "A call needs Place and end calls; email, WhatsApp and SMS need Send messages; starting work needs Start missions and scenarios; a new agent needs Create and edit AI agents"],
+            ["The agent's permissions", "Access management › AI agents (allow, ask a person, deny, with QAR limits)", "Ziad may approve spend up to QAR 25,000; above it a designated person decides"],
+            ["The agent's job rules", "AI workforce › Agent 360 › Job rules", "Only some roles may give an agent work, from some sources, in some hours"],
+          ],
+        ),
+        h("What different people see"),
+        table(
+          ["Person", "Typical verdicts"],
+          [
+            ["Global Administrator, General Manager", "Everything allowed; approvals above an agent's limit go to the designated approver"],
+            ["Front Office Manager", "Calls, messages and missions allowed; approves up to QAR 2,000"],
+            ["Operations Supervisor", "Calls, messages and missions allowed; approves up to QAR 5,000"],
+            ["Auditor / Viewer", "Can ask questions; every step of a plan is blocked, and Confirm is refused"],
+          ],
+        ),
+        note("info", "With sign-in enforced (`ACCESS_REQUIRE_SIGN_IN=on`), the app acts as the signed-in person. People who manage access can **View as** a colleague to show what that colleague would see; each switch is in the audit log, and changes are authorised with the colleague's roles, never more."),
+        go([
+          ["access", "users", "Access management › Users"],
+          ["access", "agents", "AI agent permissions"],
+        ]),
+      ],
+    },
+    {
+      id: "network-twin",
+      title: "QNBN Live Operations",
+      summary: "Qatar's national fibre and 5G network across the whole country, live in 3D on Azure Maps: real satellite imagery, the real skyline of Doha, every cable, site, circuit and client, sensors that tick, and faults the agents act on.",
+      blocks: [
+        p("Open **Live Operations** in the Operate group (Telecommunications edition). It opens on all of Qatar, tilted, over Azure Maps satellite imagery: the national rings follow the roads, every place stands as a pillar of light, traffic pulses along every lit cable, 5G sites sparkle over every town, and fibre-to-the-home coverage rises as 3D columns where people live. **Fly to** Doha, the **West Bay 3D** and **Lusail 3D** skylines (the real buildings with their real heights), or the north."),
+        table(
+          ["On the map", "What it shows"],
+          [
+            ["Cables", "56 cables and about 800 route km: the Doha core ring, the north coast ring, the west coast and Salwa Road routes, metro spurs to every district and feeders to the stadiums. Colour by tier, red when cut, orange at risk, amber degrading"],
+            ["Places", "50 central offices, POPs, regeneration sites, the GBI landing station, two data centres, the DECC (MWC Doha), Hamad General Hospital and the World Cup stadiums, as pillars of light in their kind's colour (red when cut off, orange on batteries)"],
+            ["5G sites", "433 Ooredoo and Vodafone sites around every town and along the highways, each backhauled by its hub or a named circuit: mint on air, amber on a diverse route, red off air"],
+            ["Fibre coverage 3D", "A hexagonal grid over all of Qatar's land: each column as tall as the homes it passes (about 296,000 in all), coloured by take-up; red where a fault cuts homes off"],
+            ["3D city", "West Bay, Lusail, Msheireb and the Corniche, The Pearl, Aspire Zone and Education City: about 6,000 buildings from OpenStreetMap, extruded to their real heights (Aspire Tower, 318 m)"],
+            ["Splice closures and permits", "233 closures with humidity; active dig permits near the routes"],
+            ["Reroute", "After a cut, the diverse path the protected circuits moved to, animated in green"],
+          ],
+        ),
+        p("**Layers** switches the coverage, 5G sites, 3D city and closures on and off; the map style is **Satellite** (the default), **Hybrid** (with roads and labels), **Night**, **Dark** or **Road**, and **Schematic** draws the same twin without Azure Maps."),
+        h("Faults you can simulate"),
+        table(
+          ["Fault", "The alarm", "The runbook it starts"],
+          [
+            ["Cut a fibre", "LOS with the OTDR distance", "Lusail fibre cut (on LUS-WB-02), else the trunk-cut runbook"],
+            ["Excavator nearby", "DAS: mechanical excavation 3 m from the trunk", "DAS: excavation stopped before it cuts"],
+            ["Fibre degrading", "OTDR loss rising at a point", "Fibre degrading before it breaks"],
+            ["Water in a closure", "Closure humidity rising after rain", "Splice closure taking in water"],
+            ["Mains and generator fail", "Central office on batteries", "Central office on batteries"],
+          ],
+        ),
+        p("Each fault updates the twin (circuits down, circuits on their diverse route, the 5G sites off air or on batteries, the homes cut off, the clients affected, service credits at risk and availability) and raises the alarm exactly as the NMS would: the runbook's mission starts, its calls are placed and its approvals go to people. **Restore** marks the repair done. The national rings show their worth: cut the **Al Shamal Road** trunk and Al Khor, Al Bayt Stadium and their 5G sites stay on air through the north and west rings."),
+        h("The AI's analysis"),
+        p("Select anything (a cable, a place, a closure or a 5G site) and press **Analyse**: Aya, the twin and AIOps agent, reads only the twin's facts (sensors, circuits, permits, incidents, impact) and returns the likely cause, the impact, the risk, the next actions and who should take them, with her confidence."),
+        h("Keyless by design"),
+        flow([
+          ["Browser", "Azure Maps Web SDK v3"],
+          ["The app", "GET /api/maps/token (signed-in only)"],
+          ["Managed identity", "Azure Maps Data Reader on one account"],
+          ["Azure Maps", "Keys disabled"],
+        ]),
+        note("info", "Places are real; the network, circuits, 5G sites, coverage and figures are demonstration data, placed on Qatar's real coastline (OpenStreetMap) so nothing sits in the sea. The 3D city is © OpenStreetMap contributors. If Azure Maps cannot be reached (a venue network that blocks it), the twin falls back to its schematic with the same data, faults and analysis."),
+        go([["network", null, "Open Live Operations"]]),
+      ],
+    },
+    {
+      id: "qnbn-team",
+      title: "The QNBN workforce: twelve agents",
+      summary: "The Telecommunications edition recasts the seven agents and adds five specialists that exist only in this edition.",
+      blocks: [
+        table(
+          ["Agent", "Role", "Notes"],
+          [
+            ["Layla", "Service desk", "Clients by phone, WhatsApp, SMS and email; trouble tickets"],
+            ["Reem", "Service delivery", "Orders from feasibility to activation"],
+            ["Karim", "Field dispatch", "Engineers, splicing crews and contractors by phone"],
+            ["Yousef", "NOC incidents", "Alarms into incidents, restoration runbooks"],
+            ["Amira", "SLA & regulatory", "Service credits, tariffs, CRA reports"],
+            ["Hana", "Workforce & on-call", "Rosters and standby engineers"],
+            ["Sam", "Cyber & OSS", "NMS, fibre test system, SOC"],
+            ["Aya", "Network twin & AIOps", "New: reads the twin, predicts failures, works out impact and reroutes"],
+            ["Basel", "Permits & third-party damage", "New: stops unsafe digging with the contractor and Ashghal on one call"],
+            ["Lina", "Wholesale & events sales", "New: event capacity such as MWC Doha, quotes from the tariffs"],
+            ["Ziad", "Supply chain & partners", "New: crews and spares, purchase orders up to QAR 25,000"],
+            ["Rania", "Major incident comms", "New: the same facts to every client at the same time"],
+          ],
+        ),
+        p("Switching to the edition installs its processes (now 49, among them the DAS, MWC Doha, water-ingress and trunk-cut runbooks) and its specialists in the Designer; switching back keeps them out of the hotel's team."),
+        go([
+          ["workforce", null, "AI workforce"],
+          ["scenarios", null, "Scenarios"],
+        ]),
+      ],
+    },
+    {
+      id: "tut-orchestrator",
+      title: "Tutorial: give the AI Orchestrator a job",
+      summary: "MWC Doha needs capacity at the DECC in 72 hours: from the request to the report, with a person's approval in the middle.",
+      blocks: [
+        meta([
+          ["Time", "10 minutes"],
+          ["You need", "Global Administrator (or General Manager); the Telecommunications edition"],
+          ["Pages", "AI Orchestrator, Access management, Operations center"],
+        ]),
+        steps([
+          ["Ask", "Open **AI Orchestrator** and press the **MWC capacity** suggestion, or type: GSMA needs 40G and 12 dark-fibre pairs at the DECC for MWC Doha within 72 hours. Type **@** to bring in **@Lina** to lead and **@Ziad** to book the crew."],
+          ["Answer the questions", "The AI Orchestrator asks only what it cannot look up (budget, who approves, who to tell). The brief fills in on the right."],
+          ["Read the plan", "Each step shows who does it, who it involves and its verdict: Ziad's spend above his QAR 25,000 limit is **Needs a person**."],
+          ["See it as someone else", "From your account menu choose **View as** and pick the Auditor. Ask again: every step is **Blocked for you** and the AI Orchestrator says who can. Switch back."],
+          ["Confirm", "Press **Confirm and run**. The plan becomes a mission; a process placed after the approval waits for it."],
+          ["Approve", "Approve the spend in **Access management › AI agents › Requests**, or on the Microsoft Teams card if Teams is connected."],
+          ["Follow and close", "Watch the steps and calls live under the plan (or in the Operations center). The AI Orchestrator posts the report when everything has finished; **Save as a reusable process** keeps it in the Designer."],
+        ]),
+      ],
+    },
+    {
+      id: "tut-twin",
+      title: "Tutorial: cut a fibre and watch the agents restore it",
+      summary: "The Lusail trunk is cut: see the impact and the reroute on the map, the runbook start, the AI's analysis, and hand the follow-up to the AI Orchestrator.",
+      blocks: [
+        meta([
+          ["Time", "5 minutes"],
+          ["You need", "Start missions and scenarios; the Telecommunications edition"],
+          ["Pages", "Live Operations, Operations center, AI Orchestrator"],
+        ]),
+        steps([
+          ["Open Live Operations", "Open **Live Operations**. It opens on all of Qatar: the KPIs show route km, circuits, 5G sites on air, homes passed, availability and live sensors; traffic pulses along every cable. Press **West Bay 3D** to fly into the skyline, then **Qatar** to come back."],
+          ["Cut the fibre", "Press **Lusail trunk cut**. The camera flies to the break at 2.37 km; the cable turns red and ripples, Vodafone's Lusail 5G sites go red and Ooredoo's amber, the reroute via Umm Salal lights up in green, and the impact shows circuits down and on their diverse route, 5G sites off air, homes without fibre, the clients and the service credits at risk."],
+          ["The runbook", "The notice names the mission Yousef started; Karim calls the duty engineer and brings the splicing crew into the same call. Press **Watch** to follow it."],
+          ["Ask the AI", "Press **Analyse**: Aya gives the likely cause (the dig permit nearby), the impact, the risk and the next actions."],
+          ["Hand it to the AI Orchestrator", "Press **Ask the AI Orchestrator to act on this**: a new request about the cable opens, ready to send."],
+          ["Restore", "When the splice is done, press **Restore**: the circuits go back to their primary path, the 5G sites come back on air and availability returns to 100%."],
+        ]),
+        note("tip", "**Excavator on the Corniche** shows the best outcome of all: the DAS hears the digging, Basel gets the works stopped with Ashghal on the same call, and the cut never happens."),
+      ],
+    },
+  ],
+};

@@ -1,0 +1,1799 @@
+/* The app shell: the navigation rail (left, full height), the glass top bar, the page and its footer, and the command
+   palette. Everything is derived from the theme tokens (styles.css :root), so an Admin preset re-themes the shell too.
+   Admin → Theme → Header picks a dark rail (the brand colour, default) or a light one. */
+
+/* ---------- layout ---------- */
+.app {
+  --rail-w: var(--rail-w-collapsed);
+  display: grid;
+  grid-template-columns: var(--rail-w) minmax(0, 1fr);
+  grid-template-rows: var(--topbar-h) auto minmax(0, 1fr) var(--footer-h);
+  grid-template-areas:
+    "rail top"
+    "rail banner"
+    "rail main"
+    "rail foot";
+  min-height: 100vh;
+  transition: grid-template-columns var(--dur-gentle) var(--ease-standard);
+}
+
+.app[data-rail="expanded"] {
+  --rail-w: var(--rail-w-expanded);
+}
+
+.app > .banner-error {
+  grid-area: banner;
+  margin: 12px var(--page-pad-x) 0;
+}
+
+.main {
+  grid-area: main;
+  min-width: 0;
+  padding: var(--page-pad-y) var(--page-pad-x);
+}
+
+.skip-link {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: var(--z-palette);
+  padding: 8px 14px;
+  border-radius: var(--radius-md);
+  background: var(--card);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: var(--elev-3);
+  transform: translateY(-160%);
+  transition: transform var(--dur-fast) var(--ease-decelerate);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* ---------- navigation rail ---------- */
+.app-rail {
+  /* dark rail (default): the brand colour, light text, the highlight colour marks the page */
+  --rail-bg:
+    radial-gradient(120% 60% at 0% 0%, oklch(from var(--accent) 0.42 calc(c * 0.9) h / 0.35), transparent 70%),
+    linear-gradient(180deg, oklch(from var(--brand) calc(l + 0.035) calc(c * 1.12) h) 0%, var(--brand) 48%, oklch(from var(--brand) calc(l - 0.015) c h) 100%);
+  --rail-solid: var(--brand);
+  --rail-edge: oklch(from var(--brand) calc(l - 0.03) c h);
+  --rail-ink: oklch(from var(--accent) 0.84 0.022 h);
+  --rail-ink-strong: #fff;
+  --rail-muted: oklch(from var(--accent) 0.64 0.03 h);
+  --rail-hover: rgb(255 255 255 / 0.07);
+  --rail-active: linear-gradient(90deg, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.06));
+  --rail-active-ring: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  --rail-line: rgb(255 255 255 / 0.09);
+  --rail-mark: oklch(from var(--gold) 0.8 calc(c * 1.15) h);
+  --rail-mark-glow: oklch(from var(--gold) 0.8 calc(c * 1.15) h / 0.55);
+  --rail-icon-active: oklch(from var(--gold) 0.84 calc(c * 1.05) h);
+  --rail-count-bg: rgb(255 255 255 / 0.1);
+  --rail-count-ink: oklch(from var(--accent) 0.9 0.015 h);
+  --rail-focus: oklch(from var(--gold) 0.84 calc(c * 1.05) h);
+  grid-area: rail;
+  position: sticky;
+  top: 0;
+  z-index: var(--z-rail);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--rail-bg);
+  color: var(--rail-ink);
+  box-shadow: inset -1px 0 0 var(--rail-edge);
+}
+
+/* light rail: white, the brand in its text, the accent marks the page */
+:root[data-chrome="light"] .app-rail {
+  --rail-bg: var(--card);
+  --rail-solid: var(--card);
+  --rail-edge: var(--line);
+  --rail-ink: var(--ink-2);
+  --rail-ink-strong: var(--ink);
+  --rail-muted: var(--ink-3);
+  --rail-hover: var(--surface-hover);
+  --rail-active: var(--surface-selected);
+  --rail-active-ring: inset 0 0 0 1px oklch(from var(--accent) 0.9 0.03 h);
+  --rail-line: var(--line-2);
+  --rail-mark: var(--accent);
+  --rail-mark-glow: transparent;
+  --rail-icon-active: var(--accent);
+  --rail-count-bg: oklch(from var(--accent) 0.94 0.015 h);
+  --rail-count-ink: var(--accent-ink);
+  --rail-focus: var(--focus);
+}
+
+.rail-brand {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 11px;
+  height: var(--topbar-h);
+  margin: 0;
+  padding: 0 0 0 12px;
+  overflow: hidden;
+  border: 0;
+  border-bottom: 1px solid var(--rail-line);
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+
+.rail-brand:focus-visible {
+  outline: 2px solid var(--rail-focus);
+  outline-offset: -3px;
+}
+
+.rail-emblem {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.35));
+  transition: transform var(--dur-gentle) var(--ease-decelerate);
+}
+
+.rail-brand:hover .rail-emblem {
+  transform: scale(1.05);
+}
+
+/* A wide emblem is the organisation's logo on its own plate (QNBN's): it spans the folded rail. */
+.rail-brand.is-wide {
+  gap: 10px;
+}
+
+.rail-brand.is-wide .rail-emblem {
+  width: 52px;
+  height: 35px;
+}
+
+.app-rail:not(.is-expanded) .rail-brand.is-wide {
+  padding-left: 6px;
+}
+
+.rail-monogram {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, oklch(from var(--gold) 0.8 calc(c * 1.1) h), oklch(from var(--gold) 0.62 calc(c * 1.05) h));
+  color: var(--ink);
+  font: 700 15px/1 var(--display);
+  letter-spacing: 0.02em;
+}
+
+.rail-lockup {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+  min-width: 0;
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-standard);
+}
+
+.app-rail.is-expanded .rail-lockup {
+  opacity: 1;
+  transition-delay: 60ms;
+}
+
+.rail-wordmark {
+  display: block;
+  width: auto;
+  max-width: 158px;
+  height: 16px;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.rail-name {
+  max-width: 158px;
+  overflow: hidden;
+  color: oklch(from var(--gold) 0.919 calc(c * 0.52) h);
+  font: 600 13px/1 var(--brand-font);
+  /* A long organisation name gets smaller rather than cut short. */
+  font-size: clamp(9.5px, calc(150px / (var(--name-len, 10) * 0.8)), 13px);
+  letter-spacing: 0.09em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.rail-sub {
+  max-width: 158px;
+  overflow: hidden;
+  color: oklch(from var(--gold) 0.78 calc(c * 1.11) h);
+  font: 700 7.5px/1 var(--text);
+  letter-spacing: 0.16em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* The light-background wordmark is the full logo (often stacked): larger, and without the line under it. */
+:root[data-chrome="light"] .rail-emblem {
+  filter: none;
+}
+
+:root[data-chrome="light"] .rail-wordmark {
+  height: 30px;
+}
+
+:root[data-chrome="light"] .has-wordmark .rail-sub {
+  display: none;
+}
+
+:root[data-chrome="light"] .rail-name {
+  color: var(--ink);
+}
+
+:root[data-chrome="light"] .rail-sub {
+  color: var(--gold-ink);
+}
+
+.rail-nav {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.rail-scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 6px 12px 10px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-color: transparent transparent;
+  scrollbar-width: thin;
+}
+
+.rail-scroll:hover {
+  scrollbar-color: var(--rail-line) transparent;
+}
+
+.rail-group {
+  display: grid;
+  /* the rail's width, never the labels' (else the folded rail scrolls sideways when an item is focused) */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+}
+
+.rail-group.is-pinned {
+  flex: none;
+  padding: 8px 12px;
+  border-top: 1px solid var(--rail-line);
+}
+
+.rail-heading {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: 26px;
+  padding: 0 0 6px 10px;
+  overflow: hidden;
+  color: var(--rail-muted);
+  font: 650 10.5px/1 var(--text);
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: height var(--dur-gentle) var(--ease-standard), padding var(--dur-gentle) var(--ease-standard);
+}
+
+.rail-heading > span {
+  transition: opacity var(--dur-fast) var(--ease-standard);
+}
+
+/* Folded: each group heading becomes a short divider. */
+.rail-heading::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  right: 10px;
+  height: 1px;
+  background: var(--rail-line);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-standard);
+}
+
+.app-rail:not(.is-expanded) .rail-heading {
+  height: 15px;
+  padding: 0;
+}
+
+.app-rail:not(.is-expanded) .rail-heading > span {
+  opacity: 0;
+}
+
+.app-rail:not(.is-expanded) .rail-heading::before {
+  opacity: 1;
+}
+
+.app-rail:not(.is-expanded) .rail-group:first-child .rail-heading {
+  height: 6px;
+}
+
+.app-rail:not(.is-expanded) .rail-group:first-child .rail-heading::before {
+  opacity: 0;
+}
+
+.rail-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 40px;
+  margin: 0;
+  padding: 0 8px 0 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--rail-ink);
+  font: 500 13.5px/1 var(--text);
+  text-align: left;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard),
+    height var(--dur-gentle) var(--ease-standard);
+}
+
+/* Unfolded rows are a little shorter, so every page fits a 740 px tall window. */
+.app-rail.is-expanded .rail-item {
+  height: 36px;
+}
+
+.rail-item:hover {
+  background: var(--rail-hover);
+  color: var(--rail-ink-strong);
+}
+
+.rail-item[aria-current="page"] {
+  background: var(--rail-active);
+  box-shadow: var(--rail-active-ring);
+  color: var(--rail-ink-strong);
+  font-weight: 600;
+}
+
+.rail-item[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  bottom: 9px;
+  left: -12px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--rail-mark);
+  box-shadow: 0 0 12px var(--rail-mark-glow);
+  animation: rail-mark var(--dur-gentle) var(--ease-decelerate);
+}
+
+@keyframes rail-mark {
+  from {
+    opacity: 0;
+    transform: scaleY(0.3);
+  }
+}
+
+.rail-item:focus-visible {
+  outline: 2px solid var(--rail-focus);
+  outline-offset: -2px;
+}
+
+.rail-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0 12px 0 10px;
+  transition:
+    color var(--dur-fast) var(--ease-standard),
+    margin var(--dur-gentle) var(--ease-standard);
+}
+
+.rail-item[aria-current="page"] .rail-icon {
+  color: var(--rail-icon-active);
+}
+
+.app-rail:not(.is-expanded) .rail-icon {
+  margin: 0 10px;
+}
+
+.rail-label {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: opacity var(--dur-fast) var(--ease-standard);
+}
+
+.app-rail:not(.is-expanded) .rail-label {
+  opacity: 0;
+}
+
+.rail-badge {
+  flex: none;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: var(--radius-pill);
+  font: 650 11px/20px var(--text);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.rail-badge.is-count {
+  background: var(--rail-count-bg);
+  color: var(--rail-count-ink);
+}
+
+.rail-badge.is-alert {
+  background: oklch(from var(--warn) 0.8 0.15 h);
+  color: var(--warn-ink);
+  animation: rail-alert 1.8s ease-in-out infinite;
+}
+
+.rail-badge.is-live {
+  background: var(--live);
+  color: #fff;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  animation: rail-live 1.4s ease-in-out infinite;
+}
+
+@keyframes rail-alert {
+  50% {
+    box-shadow: 0 0 0 4px oklch(from var(--warn) 0.8 0.15 h / 0.25);
+  }
+}
+
+@keyframes rail-live {
+  50% {
+    opacity: 0.6;
+  }
+}
+
+/* Folded: alerts become a small count on the icon's corner, a live call a red dot; plain counts are in the tooltip. */
+.app-rail:not(.is-expanded) .rail-badge {
+  position: absolute;
+  top: 4px;
+  left: 25px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  font-size: 10px;
+  line-height: 17px;
+  box-shadow: 0 0 0 2px var(--rail-solid);
+}
+
+.app-rail:not(.is-expanded) .rail-badge.is-count {
+  display: none;
+}
+
+.app-rail:not(.is-expanded) .rail-badge.is-live {
+  top: 8px;
+  left: 27px;
+  width: 10px;
+  min-width: 0;
+  height: 10px;
+  padding: 0;
+  font-size: 0;
+}
+
+.rail-foot {
+  flex: none;
+  padding: 0 12px 10px;
+}
+
+.rail-group.is-pinned + .rail-foot {
+  margin-top: -6px;
+}
+
+.rail-toggle {
+  color: var(--rail-muted);
+}
+
+/* Scan to connect: the one item for the audience (the QR code booth visitors scan to ask for a demo). */
+.rail-qr .rail-icon {
+  color: var(--rail-icon-active);
+}
+.rail-group.is-pinned + .rail-group.is-pinned {
+  border-top: 0;
+  padding-top: 0;
+}
+
+/* The folded rail's tooltip, beside the icon. */
+.rail-tip {
+  position: fixed;
+  z-index: var(--z-tooltip);
+  display: grid;
+  gap: 2px;
+  padding: 7px 11px;
+  border-radius: var(--radius-sm);
+  background: oklch(from var(--brand) 0.24 calc(c * 1.1) h);
+  color: #fff;
+  font: 600 12.5px/1.2 var(--text);
+  white-space: nowrap;
+  box-shadow: var(--elev-3);
+  pointer-events: none;
+  transform: translateY(-50%);
+  animation: rail-tip var(--dur-fast) var(--ease-decelerate);
+}
+
+.rail-tip::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+  background: inherit;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.rail-tip small {
+  color: oklch(from var(--accent) 0.82 0.03 h);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+@keyframes rail-tip {
+  from {
+    opacity: 0;
+    transform: translate(-4px, -50%);
+  }
+}
+
+/* ---------- top bar ---------- */
+.topbar {
+  grid-area: top;
+  position: sticky;
+  top: 0;
+  z-index: var(--z-topbar);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: var(--topbar-h);
+  min-width: 0;
+  padding: 0 var(--page-pad-x);
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in oklab, var(--card) 76%, transparent);
+  -webkit-backdrop-filter: saturate(1.6) blur(16px);
+  backdrop-filter: saturate(1.6) blur(16px);
+  container: topbar / inline-size;
+}
+
+/* the signature line: the highlight colour into the accent, along the top edge */
+.topbar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--grad-signature);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.tb-page {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 3px;
+  /* The page's name keeps room: the bar's other parts give way first (TopBar.jsx, useFit). */
+  min-width: 168px;
+  container: tb-page / inline-size;
+}
+
+.tb-title {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  color: var(--ink);
+  font: 650 17px/1.15 var(--display);
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+}
+
+.tb-crumb {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  margin-right: 6px;
+  color: var(--ink-3);
+  font-weight: 500;
+}
+
+.tb-crumb svg {
+  color: var(--line-strong);
+}
+
+/* A long page name keeps its words; the group it belongs to gives way first. */
+@media (max-width: 1599px) {
+  .tb-title.is-long .tb-crumb {
+    display: none;
+  }
+}
+
+/* Where the title has little room, its group gives way too (the rail shows it). */
+@container tb-page (max-width: 280px) {
+  .tb-crumb {
+    display: none;
+  }
+}
+
+.tb-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tb-sub {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* status: the ticker and the pills */
+.tb-status {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.tb-ticker {
+  display: flex;
+  align-items: stretch;
+  height: 34px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  box-shadow: var(--elev-1);
+  transition:
+    border-color 0.4s,
+    box-shadow 0.4s;
+}
+
+.tb-ticker.is-moved {
+  border-color: oklch(from var(--ok) 0.72 calc(c * 0.9) h);
+  box-shadow: 0 0 0 3px oklch(from var(--ok) 0.72 calc(c * 0.9) h / 0.25);
+}
+
+.tb-seg,
+.tb-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard);
+}
+
+.tb-seg {
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+}
+
+.tb-seg + .tb-seg {
+  position: relative;
+}
+
+.tb-seg + .tb-seg::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: -1px;
+  width: 1px;
+  background: var(--line);
+}
+
+.tb-seg:hover,
+.tb-pill:hover {
+  background: var(--surface-hover);
+  color: var(--ink);
+}
+
+.tb-seg svg,
+.tb-pill svg {
+  flex: none;
+  color: var(--ink-3);
+}
+
+.tb-seg b,
+.tb-pill b {
+  color: var(--ink);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.tb-seg small,
+.tb-pill small {
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.tb-free em {
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--ok);
+  color: #fff;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+  animation: pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.tb-pill {
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  box-shadow: var(--elev-1);
+}
+
+.tb-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+
+.tb-calls.is-live {
+  border-color: var(--bad-line);
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.tb-calls.is-live b,
+.tb-calls.is-live small {
+  color: inherit;
+}
+
+.tb-calls.is-live .tb-dot {
+  background: var(--live);
+  box-shadow: 0 0 0 0 oklch(from var(--live) l c h / 0.5);
+  animation: tb-pulse 1.6s ease-out infinite;
+}
+
+.tb-auto.is-on .tb-dot {
+  background: oklch(from var(--ok) 0.62 calc(c * 1.1) h);
+  box-shadow: 0 0 0 0 oklch(from var(--ok) 0.62 calc(c * 1.1) h / 0.5);
+  animation: tb-pulse 2.4s ease-out infinite;
+}
+
+.tb-auto.is-on b {
+  color: var(--ok);
+}
+
+.tb-auto.is-on small {
+  color: var(--ink-2);
+}
+
+.tb-auto:not(.is-on) b {
+  color: var(--ink-3);
+}
+
+@keyframes tb-pulse {
+  70% {
+    box-shadow: 0 0 0 6px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+/* tools: the assistant, search, the bell, Admin, the presenter, Microsoft */
+.tb-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Ask {brand}: the signature gradient as its border, the highlight colour on its spark */
+.tb-ask {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px 0 11px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background:
+    linear-gradient(var(--card), var(--card)) padding-box,
+    var(--grad-signature) border-box;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+  transition:
+    box-shadow var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard);
+}
+
+/* An edition's name can be long (an AI-generated one has no limit): the label stops at a sensible width. */
+.tb-ask-text {
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tb-ask svg {
+  flex: none;
+  color: var(--gold);
+}
+
+.tb-ask:hover {
+  background:
+    linear-gradient(var(--surface-hover), var(--surface-hover)) padding-box,
+    var(--grad-signature) border-box;
+  box-shadow: var(--elev-1);
+}
+
+.tb-ask.is-open {
+  background:
+    linear-gradient(135deg, var(--accent-2), var(--accent) 75%) padding-box,
+    var(--grad-signature) border-box;
+  color: #fff;
+}
+
+.tb-ask.is-open svg {
+  color: oklch(from var(--gold) 0.86 calc(c * 1.15) h);
+}
+
+.tb-ask.is-busy svg {
+  animation: tb-ask-busy 1.4s ease-in-out infinite;
+}
+
+@keyframes tb-ask-busy {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+}
+
+/* Industry: the edition running for everyone on this link; opens the picker */
+.tb-industry {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 8px 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--ink);
+  text-align: left;
+  white-space: nowrap;
+  transition:
+    border-color var(--dur-fast) var(--ease-standard),
+    background-color var(--dur-fast) var(--ease-standard),
+    box-shadow var(--dur-fast) var(--ease-standard);
+}
+
+.tb-industry > svg:first-child {
+  flex: none;
+  color: var(--accent);
+}
+
+.tb-industry:hover {
+  border-color: var(--line-strong);
+  background: var(--card);
+  box-shadow: var(--elev-1);
+}
+
+.tb-industry-text {
+  display: grid;
+  line-height: 1.1;
+}
+
+.tb-industry-text small {
+  color: var(--ink-3);
+  font-size: 9.5px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tb-industry-text b {
+  max-width: 150px;
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+}
+
+.tb-industry-caret {
+  flex: none;
+  color: var(--ink-3);
+}
+.tb-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  width: 196px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--ink-3);
+  font-size: 13px;
+  text-align: left;
+  transition:
+    border-color var(--dur-fast) var(--ease-standard),
+    background-color var(--dur-fast) var(--ease-standard),
+    box-shadow var(--dur-fast) var(--ease-standard);
+}
+
+.tb-search:hover {
+  border-color: var(--line-strong);
+  background: var(--card);
+  box-shadow: var(--elev-1);
+}
+
+.tb-search svg {
+  flex: none;
+}
+
+.tb-search-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tb-icon {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--ink-2);
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard);
+}
+
+.tb-icon:hover:not(:disabled),
+.tb-icon.is-open {
+  background: var(--surface-hover);
+  color: var(--ink);
+}
+
+.tb-icon.is-active {
+  border-color: var(--line);
+  background: var(--surface-selected);
+  color: var(--accent);
+}
+
+.tb-badge {
+  position: absolute;
+  top: 2px;
+  right: 1px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: var(--radius-pill);
+  background: oklch(from var(--warn) 0.78 0.16 h);
+  box-shadow: 0 0 0 2px var(--card);
+  color: var(--warn-ink);
+  font: 700 10px/17px var(--text);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  animation: pop 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.tb-sep {
+  flex: none;
+  width: 1px;
+  height: 24px;
+  margin: 0 4px;
+  background: var(--line);
+}
+
+.tb-tools .ms-logo {
+  flex: none;
+  margin-left: 6px;
+}
+
+/* the bell's list */
+.tb-menu {
+  position: relative;
+  flex: none;
+}
+
+.tb-pop {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: -6px;
+  z-index: var(--z-popover);
+  width: 380px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--elev-4);
+  animation: tb-pop var(--dur-normal) var(--ease-decelerate);
+  transform-origin: top right;
+}
+
+@keyframes tb-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+.tb-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line-2);
+}
+
+.tb-pop-head strong {
+  font: 650 14px/1.2 var(--display);
+}
+
+.tb-pop-list {
+  display: grid;
+  gap: 2px;
+  max-height: 340px;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.tb-pop-list button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  text-align: left;
+}
+
+.tb-pop-list button:hover,
+.tb-pop-list button:focus-visible {
+  background: var(--surface-hover);
+}
+
+.tb-pop-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: var(--warn-soft);
+  color: var(--warn-ink);
+}
+
+.tb-pop-text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tb-pop-text strong,
+.tb-pop-text small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tb-pop-text strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tb-pop-text small {
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+
+.tb-pop-state {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--warn-soft);
+  color: var(--warn-ink);
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.tb-pop-state.tone-bad {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.tb-pop-empty {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 18px 16px;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.tb-pop-empty svg {
+  flex: none;
+  color: var(--ok);
+}
+
+.tb-pop-foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 11px;
+  border: 0;
+  border-top: 1px solid var(--line-2);
+  background: var(--surface-2);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tb-pop-foot:hover,
+.tb-pop-foot:focus-visible {
+  background: var(--surface-hover);
+}
+
+/* ---------- the presenter's account (Microsoft 365 style: photo, name and title, the console's menu) ---------- */
+.presenter {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.presenter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 6px 0 10px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--ink);
+  text-align: right;
+  transition: background-color var(--dur-fast) var(--ease-standard);
+}
+
+.presenter-chip:hover,
+.presenter-chip.is-open {
+  background: var(--surface-hover);
+}
+
+.presenter-text {
+  display: grid;
+  gap: 2px;
+}
+
+.presenter-text strong {
+  font: 600 13px/1.15 var(--display);
+  white-space: nowrap;
+}
+
+.presenter-text small {
+  color: var(--ink-3);
+  font-size: 11px;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.presenter-photo {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--brand));
+  box-shadow:
+    0 0 0 2px var(--card),
+    0 0 0 3px oklch(from var(--gold) 0.774 calc(c * 1.11) h / 0.55);
+  color: #fff;
+  font: 650 13px/1 var(--display);
+  letter-spacing: 0.02em;
+}
+
+/* The face crop at its display size: no scaling layers or filters that would soften it. */
+.presenter-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 42%;
+}
+
+.presenter-photo-lg {
+  width: 72px;
+  height: 72px;
+  font-size: 24px;
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 4px var(--line);
+}
+
+.presenter-caret {
+  flex: none;
+  color: var(--ink-3);
+  transition: transform var(--dur-fast) var(--ease-standard);
+}
+
+.presenter-chip.is-open .presenter-caret {
+  transform: rotate(180deg);
+}
+
+.presenter-card {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: var(--z-popover);
+  width: 344px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--elev-4);
+  text-align: left;
+  animation: tb-pop var(--dur-normal) var(--ease-decelerate);
+  transform-origin: top right;
+}
+
+.presenter-card-org {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line-2);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.presenter-card-org span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.presenter-card-org em {
+  flex-shrink: 0;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--gold-soft);
+  color: var(--gold-ink);
+  font-size: 11px;
+  font-style: normal;
+}
+
+.presenter-card-me {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 18px 16px;
+}
+
+.presenter-card-me strong {
+  display: block;
+  font: 600 17px/1.25 var(--display);
+}
+
+.presenter-card-me small {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.presenter-card-me .presenter-card-product {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.presenter-card-actions {
+  display: grid;
+  gap: 2px;
+  padding: 6px;
+  border-top: 1px solid var(--line-2);
+}
+
+.presenter-card-actions button,
+.presenter-card-actions a {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.presenter-card-actions button:hover:not(:disabled),
+.presenter-card-actions button:focus-visible,
+.presenter-card-actions a:hover,
+.presenter-card-actions a:focus-visible {
+  background: var(--surface-hover);
+}
+
+.presenter-card-actions svg {
+  color: var(--accent);
+}
+
+/* Sign out (or in): a link to Container Apps authentication, set apart from the console's own actions. */
+.presenter-card-actions a {
+  text-decoration: none;
+}
+
+.presenter-card-actions .presenter-card-signout {
+  margin-top: 4px;
+  border-top: 1px solid var(--line-2);
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  padding-top: 11px;
+}
+
+.presenter-card-note {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 14px 12px;
+  border-top: 1px solid var(--line-2);
+  background: var(--surface-2);
+  color: var(--ink-3);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.presenter-card-note svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* ---------- footer (the product line from Admin, with bold runs; the credit is fixed) ---------- */
+.app-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: var(--footer-h);
+  padding: 0 var(--page-pad-x);
+  border-top: 1px solid var(--line-2);
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.app > .app-footer {
+  grid-area: foot;
+}
+
+.footer-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.footer-text strong {
+  color: var(--gold-ink);
+  font-weight: 700;
+}
+
+.footer-right {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+/* ---------- command palette (Ctrl/Cmd+K) ---------- */
+.cp-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-palette);
+  display: grid;
+  align-items: start;
+  justify-items: center;
+  padding: max(56px, 11vh) 24px 24px;
+  background: oklch(from var(--brand) 0.18 0.03 h / 0.42);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  animation: cp-fade var(--dur-fast) var(--ease-standard);
+}
+
+@keyframes cp-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.cp {
+  display: flex;
+  flex-direction: column;
+  width: min(680px, 100%);
+  max-height: min(76vh, 660px);
+  overflow: hidden;
+  border: 1px solid oklch(from var(--brand) 0.3 0.03 h / 0.18);
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  box-shadow: var(--elev-4);
+  animation: cp-in var(--dur-normal) var(--ease-decelerate);
+}
+
+@keyframes cp-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.985);
+  }
+}
+
+.cp-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  height: 58px;
+  padding: 0 14px 0 18px;
+  border-bottom: 1px solid var(--line-2);
+  color: var(--accent);
+}
+
+.cp-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.cp-input::placeholder {
+  color: var(--ink-3);
+}
+
+/* the dialog's own frame shows where typing goes: no focus ring inside it */
+.cp-head .cp-input:focus-visible {
+  outline: none;
+}
+
+.cp-key {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xs);
+  background: var(--card);
+  box-shadow: 0 1px 0 var(--line);
+  color: var(--ink-3);
+  font: 600 10.5px/1 var(--text);
+}
+
+.cp-list {
+  flex: 1;
+  min-height: 0;
+  padding: 4px 8px 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.cp-group-head {
+  padding: 12px 10px 6px;
+  color: var(--ink-3);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.cp-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 6px 10px;
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.cp-option.is-active {
+  background: var(--surface-selected);
+}
+
+.cp-option[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.cp-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--accent);
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard);
+}
+
+.cp-option.is-active .cp-icon {
+  border-color: transparent;
+  background: var(--accent);
+  color: #fff;
+}
+
+/* An agent (Agent 360 entries): its portrait fills the icon box. */
+.cp-icon.is-face {
+  overflow: hidden;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.cp-icon.is-face .avatar {
+  width: 32px;
+  height: 32px;
+}
+
+.cp-option.is-active .cp-icon.is-face {
+  background: var(--surface-2);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.cp-text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cp-text strong,
+.cp-text small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cp-text strong {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.cp-text small {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.cp-text mark {
+  border-radius: 2px;
+  background: var(--gold-soft);
+  color: inherit;
+  box-shadow: 0 0 0 1px var(--gold-soft);
+}
+
+.cp-hint {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--ink-3);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cp-hint.tone-ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.cp-hint.tone-warn {
+  background: var(--warn-soft);
+  color: var(--warn-ink);
+}
+
+.cp-hint.tone-bad {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.cp-hint.tone-info,
+.cp-hint.tone-live {
+  background: var(--info-soft);
+  color: var(--accent-ink);
+}
+
+.cp-enter {
+  flex: none;
+  color: var(--ink-3);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-standard);
+}
+
+.cp-option.is-active .cp-enter {
+  opacity: 0.8;
+}
+
+.cp-empty {
+  margin: 0;
+  padding: 28px 16px;
+  color: var(--ink-3);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.cp-foot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 16px;
+  padding: 9px 16px;
+  border-top: 1px solid var(--line-2);
+  background: var(--surface-2);
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+
+.cp-foot span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cp-count {
+  margin-left: auto;
+}
+
+/* ---------- the top bar gives way as it narrows (TopBar.jsx, useFit) ----------
+   The bar measures itself: when its content does not fit its width (which depends on the screen, the rail, the
+   edition's labels and the presenter's name), it takes one step at a time, the least needed first: the missions in
+   flight, the search box's words, the account's name, the first figure (availability or occupancy), the industry's
+   name, the pills' words, the assistant's label and the open figure's words, then the theme switch and the autopilot.
+   The open figure, live calls, the industry, the assistant, search, the bell, Admin and the account always stay. */
+.topbar[data-fit~="1"] .tb-running {
+  display: none;
+}
+
+.topbar[data-fit~="2"] .tb-search {
+  justify-content: center;
+  width: 36px;
+  padding: 0;
+}
+
+.topbar[data-fit~="2"] .tb-search-text {
+  display: none;
+}
+
+.topbar[data-fit~="3"] .presenter-text {
+  display: none;
+}
+
+.topbar[data-fit~="3"] .presenter-chip {
+  padding-left: 4px;
+}
+
+.topbar[data-fit~="4"] .tb-occ,
+.topbar[data-fit~="4"] .tb-free::before {
+  display: none;
+}
+
+.topbar[data-fit~="5"] .tb-industry {
+  justify-content: center;
+  width: 36px;
+  padding: 0;
+}
+
+.topbar[data-fit~="5"] .tb-industry-text,
+.topbar[data-fit~="5"] .tb-industry-caret {
+  display: none;
+}
+
+.topbar[data-fit~="6"] .tb-calls:not(.is-live) small,
+.topbar[data-fit~="6"] .tb-auto b {
+  display: none;
+}
+
+.topbar[data-fit~="7"] .tb-free small,
+.topbar[data-fit~="7"] .tb-ask-text {
+  display: none;
+}
+
+.topbar[data-fit~="7"] .tb-ask {
+  justify-content: center;
+  width: 36px;
+  padding: 0;
+}
+
+.topbar[data-fit~="8"] .tb-theme,
+.topbar[data-fit~="8"] .tb-auto,
+.topbar[data-fit~="8"] .tb-sep {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app,
+  .rail-heading,
+  .rail-item,
+  .rail-icon,
+  .rail-label,
+  .rail-lockup {
+    transition: none;
+  }
+
+  .rail-badge,
+  .rail-item[aria-current="page"]::before,
+  .tb-dot,
+  .tb-ask svg,
+  .rail-tip,
+  .tb-pop,
+  .presenter-card,
+  .cp,
+  .cp-backdrop {
+    animation: none !important;
+  }
+}

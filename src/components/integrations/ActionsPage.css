@@ -1,0 +1,736 @@
+/* ---------- Integration Hub › Actions: the platform's action catalog, Try it and the recent runs ---------- */
+.acp {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.acp-head {
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+}
+
+.acp-head-mark {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-lg);
+  background: var(--accent);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+}
+
+.acp-head h2 {
+  margin: 0;
+  font: 650 17px / 1.25 var(--display);
+}
+
+.acp-head p {
+  max-width: 760px;
+  margin: 3px 0 0;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.acp-kpis {
+  display: flex;
+  flex-shrink: 0;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.acp-kpis span {
+  display: grid;
+  min-width: 120px;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+
+.acp-kpis strong {
+  color: var(--ink);
+  font: 650 18px / 1.2 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+
+/* the two pages */
+.acp-tabs {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+
+.acp-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink-2);
+  font: 600 13px var(--text);
+  cursor: pointer;
+}
+
+.acp-tabs button:hover {
+  color: var(--ink);
+}
+
+.acp-tabs button[aria-selected="true"] {
+  background: var(--card);
+  color: var(--accent-ink, var(--accent));
+  box-shadow: var(--elev-1);
+}
+
+.acp-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 2px;
+  color: var(--ink-3);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.acp-note.is-bad {
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bad-soft);
+  color: var(--bad);
+  font-weight: 600;
+}
+
+.acp-icon {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.acp-icon:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.acp code,
+.acp-table code {
+  font-family: var(--mono, ui-monospace, "Cascadia Code", Consolas, monospace);
+  font-size: 11.5px;
+}
+
+/* filters */
+.acp-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.acp-runs .acp-filters {
+  padding: 12px 14px 8px;
+}
+
+.acp-search {
+  display: flex;
+  flex: 1 1 260px;
+  align-items: center;
+  gap: 8px;
+  min-width: 200px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  color: var(--ink-3);
+}
+
+.acp-search:focus-within {
+  border-color: var(--accent);
+}
+
+.acp-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  font: 13px var(--text);
+}
+
+.acp-filters select {
+  max-width: 280px;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  color: var(--ink);
+  font: 13px var(--text);
+}
+
+.acp-mine {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* the catalog, with Try it beside it */
+.acp-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+}
+
+.acp-body.has-try {
+  grid-template-columns: minmax(0, 1.4fr) minmax(340px, 1fr);
+}
+
+.acp-catalog {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.acp-module h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  color: var(--ink);
+  font: 650 14px var(--display);
+}
+
+.acp-module h3 > svg {
+  color: var(--accent);
+}
+
+.acp-module h3 small {
+  color: var(--ink-3);
+  font: 500 12px var(--text);
+}
+
+.acp-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 12px;
+}
+
+.acp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--elev-1);
+}
+
+.acp-card.is-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), var(--elev-1);
+}
+
+.acp-card > header {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.acp-card > header > div {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.acp-card > header b {
+  color: var(--ink);
+  font: 650 13.5px / 1.3 var(--display);
+}
+
+.acp-card > header code {
+  color: var(--accent-ink, var(--accent));
+}
+
+.acp-card > p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.acp-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 3px 12px;
+  margin: 0;
+  font-size: 12px;
+}
+
+.acp-facts dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink-3);
+}
+
+.acp-facts dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.acp-spec summary {
+  color: var(--accent-ink, var(--accent));
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.acp-spec[open] summary {
+  margin-bottom: 6px;
+}
+
+.acp-spec .acp-table + .acp-table {
+  margin-top: 8px;
+}
+
+.acp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.acp-table caption {
+  padding: 2px 6px 4px;
+  color: var(--ink-3);
+  font-size: 11.5px;
+  font-weight: 650;
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.acp-table th {
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-3);
+  font-weight: 600;
+  text-align: left;
+}
+
+.acp-table td {
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--line-2, var(--line));
+  color: var(--ink-2);
+  vertical-align: top;
+}
+
+.acp-table td small {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+
+.acp-req {
+  color: var(--warn);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.acp-card > footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 2px;
+}
+
+.acp-card > footer .aur-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.acp-why {
+  display: flex;
+  flex-basis: 100%;
+  align-items: flex-start;
+  gap: 5px;
+  color: var(--ink-3);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.acp-why > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* Try it */
+.acp-try {
+  position: sticky;
+  top: 8px;
+  gap: 10px;
+  max-height: calc(var(--view-height, 80vh) - 60px);
+  padding: 12px 14px 14px;
+  overflow: auto;
+  outline: none;
+}
+
+.acp-try:focus-visible {
+  box-shadow: 0 0 0 2px var(--focus, var(--accent));
+}
+
+.acp-try-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.acp-try-head > svg {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+.acp-try-head > div {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.acp-try-head b {
+  overflow: hidden;
+  color: var(--ink);
+  font: 650 14px / 1.3 var(--display);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.acp-try-head code {
+  color: var(--ink-3);
+}
+
+.acp-form {
+  display: grid;
+  gap: 10px;
+}
+
+.acp-field {
+  display: grid;
+  gap: 4px;
+}
+
+.acp-field label {
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 650;
+}
+
+.acp-field input:not([type="checkbox"]),
+.acp-field textarea,
+.acp-field select {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--ink);
+  font: 13px var(--text);
+}
+
+.acp-field textarea {
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.acp-field textarea.is-code {
+  font: 12px / 1.5 var(--mono, ui-monospace, "Cascadia Code", Consolas, monospace);
+}
+
+.acp-field input:focus,
+.acp-field textarea:focus,
+.acp-field select:focus {
+  border-color: var(--accent);
+  outline: 2px solid var(--focus, var(--accent));
+  outline-offset: -1px;
+}
+
+.acp-field small {
+  color: var(--ink-3);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.acp-field.is-check label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.acp-practice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  cursor: pointer;
+}
+
+.acp-practice input {
+  margin-top: 3px;
+}
+
+.acp-practice span {
+  display: grid;
+  gap: 1px;
+}
+
+.acp-practice b {
+  color: var(--ink);
+  font-size: 12.5px;
+}
+
+.acp-practice small {
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+
+.acp-form > .aur-btn {
+  justify-self: start;
+}
+
+.acp-result {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-left-width: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.acp-result.is-ok {
+  border-left-color: var(--ok);
+}
+
+.acp-result.is-warn {
+  border-left-color: var(--warn);
+}
+
+.acp-result.is-bad {
+  border-left-color: var(--bad);
+}
+
+.acp-result > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.acp-result > header .aur-btn {
+  margin-left: auto;
+  text-decoration: none;
+}
+
+.acp-result > p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.acp-errors {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--warn);
+  font-size: 12px;
+}
+
+.acp-json {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.acp-json-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 6px 4px 10px;
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink-3);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.acp-json pre {
+  max-height: 340px;
+  margin: 0;
+  padding: 10px 12px;
+  overflow: auto;
+  background: #0f1b2d;
+  color: #d4e1f4;
+  font: 11.5px / 1.5 var(--mono, ui-monospace, "Cascadia Code", Consolas, monospace);
+  white-space: pre;
+}
+
+.acp-json pre:focus-visible {
+  outline: 2px solid var(--focus, var(--accent));
+  outline-offset: -2px;
+}
+
+/* the recent runs */
+.acp-runs {
+  min-height: 360px;
+}
+
+.acp-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0 14px 8px;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.acp-live {
+  color: var(--ok);
+  animation: acp-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes acp-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.acp-table-wrap {
+  max-height: calc(var(--view-height, 80vh) - 230px);
+  min-height: 260px;
+  padding: 0 10px 12px;
+  overflow: auto;
+}
+
+.acp-runs-table td {
+  font-size: 12.5px;
+}
+
+.acp-runs-table td:first-child {
+  white-space: nowrap;
+}
+
+.acp-runs-table td:first-child time {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.acp-runs-table td code {
+  display: block;
+  color: var(--ink-3);
+}
+
+.acp-runs-table td:nth-child(5) {
+  white-space: nowrap;
+}
+
+.acp-runs-table td:nth-child(3) {
+  min-width: 170px;
+}
+
+.acp-runs-table td:nth-child(4) {
+  min-width: 140px;
+}
+
+.acp-runs-table td:nth-child(5) .aur-badge + .aur-badge {
+  margin-left: 4px;
+}
+
+.acp-runs-table td:last-child {
+  min-width: 260px;
+  color: var(--ink);
+}
+
+.acp-runs-table td:last-child code {
+  display: inline;
+}
+
+.acp-who {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.acp-who > svg {
+  flex-shrink: 0;
+  color: var(--ink-3);
+}
+
+.acp-empty {
+  padding: 28px 12px !important;
+  color: var(--ink-3) !important;
+  text-align: center;
+}
+
+@media (max-width: 1250px) {
+  .acp-head {
+    flex-wrap: wrap;
+  }
+  .acp-kpis {
+    margin-left: 0;
+  }
+  .acp-body.has-try {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .acp-try {
+    position: static;
+    max-height: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acp-live {
+    animation: none;
+  }
+}

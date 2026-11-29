@@ -1,0 +1,895 @@
+/* Collaboration: who is waiting on whom while an orchestrated run works (the AI Orchestrator's mission view). */
+
+.clb {
+  --person: var(--accent);
+  --partner: oklch(0.6 0.13 300);
+  --customer: var(--gold);
+  --stream: oklch(0.62 0.12 200);
+  --workforce: var(--brand);
+  --system: oklch(0.55 0.03 255);
+  --face: 30px;
+  container-type: inline-size;
+  margin-top: 14px;
+  padding: 16px 16px 12px;
+  border: 1px solid oklch(from var(--accent) l c h / 0.22);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(120% 90% at 0% 0%, oklch(from var(--accent) l c h / 0.07), transparent 60%),
+    radial-gradient(90% 80% at 100% 0%, oklch(from var(--gold) l c h / 0.08), transparent 55%),
+    var(--card);
+  box-shadow: 0 16px 34px -28px oklch(from var(--brand) l c h / 0.85);
+}
+.clb.is-finished {
+  border-color: oklch(from var(--ok) l c h / 0.3);
+}
+
+/* ---------- the headline and the tally ---------- */
+.clb-head {
+  display: grid;
+  gap: 6px;
+}
+.clb-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: oklch(from var(--accent) min(l, 0.45) c h);
+  font-size: 10.5px;
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.clb-headline {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 18px;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.clb-tally {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.clb-tally-item {
+  --c: var(--person);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 11px 3px 3px;
+  border: 1px solid oklch(from var(--c) l c h / 0.3);
+  border-radius: var(--radius-pill);
+  background: oklch(from var(--c) l c h / 0.07);
+  color: oklch(from var(--ink) l c h / 0.72);
+  font-size: var(--fs-xs);
+}
+.clb-tally-item b {
+  color: oklch(from var(--c) min(l, 0.42) c h);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+.clb-tally-icon {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--c);
+  color: #fff;
+}
+.clb-tally-item.is-partner {
+  --c: var(--partner);
+}
+.clb-tally-item.is-customer {
+  --c: var(--customer);
+}
+.clb-tally-item.is-stream {
+  --c: var(--stream);
+}
+.clb-tally-item.is-workforce {
+  --c: var(--workforce);
+}
+.clb-tally-item.is-zero {
+  border-color: var(--line);
+  background: transparent;
+}
+.clb-tally-item.is-zero .clb-tally-icon {
+  background: oklch(from var(--ink) l c h / 0.16);
+}
+.clb-tally-item.is-zero b {
+  color: oklch(from var(--ink) l c h / 0.5);
+}
+.clb-tally-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  background: oklch(from var(--ok) l c h / 0.1);
+  color: oklch(from var(--ok) min(l, 0.4) c h);
+  font-size: var(--fs-xs);
+}
+.clb-tally-label {
+  margin-right: 2px;
+  color: oklch(from var(--ink) l c h / 0.55);
+  font-size: 10.5px;
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+/* A value filled in during the work ({Opportunity}). */
+.clb-slot {
+  padding: 0 5px;
+  border-radius: 4px;
+  background: oklch(from var(--gold) l c h / 0.18);
+  color: var(--gold-ink, var(--ink));
+  font-weight: var(--fw-semibold);
+}
+
+/* ---------- a hand-off: the agent, the wire, who or what it works with ---------- */
+.clb-pair {
+  --wire: oklch(from var(--ink) l c h / 0.18);
+  --k: var(--accent);
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+.clb-face {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--face);
+  height: var(--face);
+  border-radius: 50%;
+  background: var(--surface-selected);
+  color: oklch(from var(--ink) l c h / 0.6);
+  box-shadow: 0 0 0 2px var(--card);
+}
+.clb-face > .avatar {
+  width: 100%;
+  height: 100%;
+  font-size: calc(var(--face) * 0.36);
+}
+.clb-face.is-logo,
+.clb-face.is-system {
+  border: 1px solid var(--line);
+  background: #fff;
+}
+.clb-face.is-logo > img,
+.clb-face.is-system > img {
+  width: 68%;
+  height: 68%;
+  object-fit: contain;
+}
+.clb-face.is-workforce {
+  background: linear-gradient(145deg, var(--workforce), oklch(from var(--workforce) calc(l - 0.12) c h));
+  color: #fff;
+}
+.clb-face.is-partner {
+  background: oklch(from var(--partner) l c h / 0.16);
+  color: oklch(from var(--partner) min(l, 0.45) c h);
+}
+.clb-face.is-stream {
+  background: oklch(from var(--stream) l c h / 0.16);
+  color: oklch(from var(--stream) min(l, 0.42) c h);
+}
+.clb-face.is-self {
+  border: 1px dashed oklch(from var(--ink) l c h / 0.25);
+  background: transparent;
+  color: oklch(from var(--ink) l c h / 0.4);
+}
+.clb-wire {
+  position: relative;
+  width: 30px;
+  height: 2px;
+  margin: 0 3px;
+  border-radius: 2px;
+  background: var(--wire);
+}
+.clb-ball {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: var(--k);
+  opacity: 0;
+  transition:
+    left 420ms var(--ease-decelerate, ease-out),
+    opacity 240ms;
+}
+/* The agent works: the ball is with the agent. */
+.clb-pair.is-agent {
+  --k: var(--accent);
+  --wire: oklch(from var(--accent) l c h / 0.35);
+}
+.clb-pair.is-agent .clb-ball {
+  left: 4px;
+  opacity: 1;
+}
+.clb-pair.is-agent > .clb-face.is-agent {
+  animation: clb-pulse 1.8s ease-out infinite;
+}
+/* It waits on them: the ball is in their court. */
+.clb-pair.is-them {
+  --k: var(--warn);
+  --wire: oklch(from var(--warn) l c h / 0.5);
+}
+.clb-pair.is-them .clb-wire {
+  background: repeating-linear-gradient(90deg, oklch(from var(--warn) l c h / 0.85) 0 5px, transparent 5px 9px);
+  background-size: 9px 100%;
+  animation: clb-flow 900ms linear infinite;
+}
+.clb-pair.is-them .clb-ball {
+  left: calc(100% - 4px);
+  opacity: 1;
+  box-shadow: 0 0 0 3px oklch(from var(--warn) l c h / 0.22);
+}
+.clb-pair.is-them > .clb-face:last-child {
+  animation: clb-pulse 1.8s ease-out infinite;
+}
+/* Together, live (an agent on the call with them). */
+.clb-pair.is-both {
+  --k: var(--live);
+  --wire: linear-gradient(90deg, var(--live), oklch(from var(--live) l c h / 0.4), var(--live));
+}
+.clb-pair.is-both .clb-wire {
+  background: var(--wire);
+}
+.clb-pair.is-both .clb-ball {
+  opacity: 1;
+  animation: clb-volley 1.6s ease-in-out infinite;
+}
+.clb-pair.is-both > .clb-face {
+  animation: clb-pulse 1.8s ease-out infinite;
+}
+.clb-x.is-done .clb-pair {
+  --wire: oklch(from var(--ok) l c h / 0.65);
+}
+.clb-x.is-failed .clb-pair {
+  --wire: oklch(from var(--bad) l c h / 0.7);
+}
+.clb-x.is-failed .clb-pair > .clb-face:last-child {
+  box-shadow:
+    0 0 0 2px var(--card),
+    0 0 0 3.5px oklch(from var(--bad) l c h / 0.8);
+}
+.clb-x.is-pending .clb-wire,
+.clb-x.is-queued .clb-wire,
+.clb-x.is-skipped .clb-wire {
+  background: repeating-linear-gradient(90deg, oklch(from var(--ink) l c h / 0.22) 0 3px, transparent 3px 6px);
+}
+.clb-x.is-pending .clb-face,
+.clb-x.is-queued .clb-face,
+.clb-x.is-skipped .clb-face {
+  filter: grayscale(0.55);
+  opacity: 0.6;
+}
+
+/* ---------- waiting now ---------- */
+.clb-now {
+  margin-top: 14px;
+}
+.clb-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+}
+.clb-sub > svg {
+  color: var(--warn);
+}
+.clb-sub > span {
+  padding: 0 7px;
+  border-radius: var(--radius-pill);
+  background: oklch(from var(--warn) l c h / 0.16);
+  color: oklch(from var(--warn) min(l, 0.42) c h);
+  font-size: 10.5px;
+}
+.clb-waits {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 236px), 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.clb-wait {
+  --c: var(--person);
+  --face: 36px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px 12px 11px 15px;
+  overflow: hidden;
+  border: 1px solid oklch(from var(--c) l c h / 0.3);
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, oklch(from var(--c) l c h / 0.09), transparent 68%), var(--card);
+  box-shadow: 0 10px 22px -20px oklch(from var(--c) l c h / 0.95);
+}
+.clb-wait::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--c);
+  content: "";
+}
+.clb-wait.is-partner {
+  --c: var(--partner);
+}
+.clb-wait.is-customer {
+  --c: var(--customer);
+}
+.clb-wait.is-stream {
+  --c: var(--stream);
+}
+.clb-wait.is-workforce {
+  --c: var(--workforce);
+}
+.clb-wait.is-live {
+  --c: var(--live);
+}
+.clb-wait .clb-wire {
+  width: 44px;
+}
+.clb-wait-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.clb-wait-kind {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+  color: oklch(from var(--c) min(l, 0.45) c h);
+  font-size: 10px;
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.clb-wait-line {
+  margin: 0;
+  color: oklch(from var(--ink) l c h / 0.78);
+  font-size: var(--fs-sm);
+  line-height: 1.32;
+}
+.clb-wait-line b {
+  color: var(--ink);
+  font-weight: var(--fw-bold);
+}
+.clb-wait-what {
+  display: -webkit-box;
+  overflow: hidden;
+  color: oklch(from var(--ink) l c h / 0.64);
+  font-size: var(--fs-xs);
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.clb-wait-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  color: oklch(from var(--ink) l c h / 0.58);
+  font-size: 10.5px;
+}
+.clb-timer {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  background: oklch(from var(--ink) l c h / 0.06);
+  color: oklch(from var(--ink) l c h / 0.75);
+  font-size: 10.5px;
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.clb-timer.is-warm {
+  background: oklch(from var(--warn) l c h / 0.16);
+  color: oklch(from var(--warn) min(l, 0.42) c h);
+}
+.clb-timer.is-hot {
+  background: oklch(from var(--bad) l c h / 0.14);
+  color: oklch(from var(--bad) min(l, 0.46) c h);
+}
+.clb-timer.is-live {
+  background: oklch(from var(--live) l c h / 0.14);
+  color: oklch(from var(--live) min(l, 0.42) c h);
+}
+.clb-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  cursor: pointer;
+}
+.clb-calm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  background: oklch(from var(--ok) l c h / 0.08);
+  color: oklch(from var(--ok) min(l, 0.4) c h);
+  font-size: var(--fs-sm);
+}
+
+/* ---------- each workstream as a swimlane of hand-offs ---------- */
+.clb-tag {
+  --c: var(--accent);
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: var(--c);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: var(--fw-bold);
+}
+.clb-lanes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.clb-lane {
+  --c: var(--accent);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 12px 8px 6px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--card);
+}
+.clb-lane::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, var(--c), oklch(from var(--c) l c h / 0.15));
+  content: "";
+}
+.clb-lane.is-l1,
+.clb-tag.is-l1,
+.clb-handsto.is-l1 {
+  --c: oklch(0.6 0.13 300);
+}
+.clb-lane.is-l2,
+.clb-tag.is-l2,
+.clb-handsto.is-l2 {
+  --c: oklch(0.62 0.12 200);
+}
+.clb-lane.is-l3,
+.clb-tag.is-l3,
+.clb-handsto.is-l3 {
+  --c: var(--gold);
+}
+.clb-lane.is-queued {
+  border-style: dashed;
+  background: oklch(from var(--canvas) l c h / 0.55);
+}
+.clb-lane-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px 6px;
+}
+.clb-lane-name {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+  line-height: 1.2;
+}
+.clb-lane-name b {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: var(--fs-md);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.clb-lane-name small {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+  color: oklch(from var(--ink) l c h / 0.6);
+  font-size: 10.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.clb-face.is-lead {
+  --face: 16px;
+  box-shadow: none;
+}
+.clb-state {
+  --s: var(--accent);
+  flex: none;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  background: oklch(from var(--s) l c h / 0.12);
+  color: oklch(from var(--s) min(l, 0.42) c h);
+  font-size: 10px;
+  font-weight: var(--fw-bold);
+  white-space: nowrap;
+}
+.clb-state.is-done {
+  --s: var(--ok);
+}
+.clb-state.is-failed {
+  --s: var(--bad);
+}
+.clb-state.is-waiting {
+  --s: var(--warn);
+}
+.clb-state.is-queued,
+.clb-state.is-skipped,
+.clb-state.is-pending {
+  --s: oklch(0.55 0.01 260);
+}
+.clb-relay {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0 4px 4px;
+  padding: 6px 9px;
+  border: 1px dashed oklch(from var(--c) l c h / 0.45);
+  border-radius: var(--radius-sm);
+  background: oklch(from var(--c) l c h / 0.06);
+  color: oklch(from var(--ink) l c h / 0.75);
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+.clb-relay > svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--c);
+}
+.clb-relay.is-done {
+  border-style: solid;
+}
+.clb-relay.is-waiting > svg {
+  color: var(--warn);
+}
+.clb-track {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+/* The lane's spine: its agents' hand-offs, one after another. */
+.clb-track::before {
+  position: absolute;
+  top: 22px;
+  bottom: 22px;
+  left: calc(8px + var(--face) / 2 - 1px);
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(oklch(from var(--c) l c h / 0.35), oklch(from var(--c) l c h / 0.08));
+  content: "";
+}
+.clb-x {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 16px;
+  align-items: start;
+  gap: 10px;
+  padding: 7px 8px;
+  border-radius: var(--radius-md);
+  transition: background var(--dur-fast, 120ms);
+}
+.clb-x:hover {
+  background: oklch(from var(--ink) l c h / 0.035);
+}
+.clb-x.holder-them {
+  background: oklch(from var(--warn) l c h / 0.07);
+  box-shadow: inset 0 0 0 1px oklch(from var(--warn) l c h / 0.28);
+}
+.clb-x.holder-both {
+  background: oklch(from var(--live) l c h / 0.07);
+  box-shadow: inset 0 0 0 1px oklch(from var(--live) l c h / 0.26);
+}
+.clb-x.holder-agent {
+  background: oklch(from var(--accent) l c h / 0.05);
+}
+.clb-x-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.clb-x-text > b {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  line-height: 1.25;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.clb-x-text > small {
+  overflow: hidden;
+  color: oklch(from var(--ink) l c h / 0.6);
+  font-size: 10.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.clb-x.holder-them .clb-x-text > small {
+  color: oklch(from var(--warn) min(l, 0.42) c h);
+  font-weight: var(--fw-semibold);
+}
+.clb-x-state {
+  padding-top: 2px;
+  color: oklch(from var(--ink) l c h / 0.35);
+}
+.clb-x.is-done .clb-x-state {
+  color: var(--ok);
+}
+.clb-x.is-waiting .clb-x-state {
+  color: var(--warn);
+}
+.clb-x.is-running .clb-x-state {
+  color: var(--accent);
+}
+.clb-x.is-failed .clb-x-state {
+  color: var(--bad);
+}
+.clb-x.is-pending .clb-x-text > b,
+.clb-x.is-queued .clb-x-text > b,
+.clb-x.is-skipped .clb-x-text > b {
+  color: oklch(from var(--ink) l c h / 0.6);
+}
+/* What came back: a customer's reply, a partner agent's answer, a person's note. */
+.clb-reply {
+  --r: var(--person);
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin-top: 3px;
+  padding: 4px 8px;
+  border-radius: 3px 10px 10px 10px;
+  background: oklch(from var(--r) l c h / 0.1);
+  color: oklch(from var(--ink) l c h / 0.78);
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+.clb-reply > svg {
+  flex: none;
+  margin-top: 2px;
+  color: oklch(from var(--r) min(l, 0.5) c h);
+}
+.clb-reply > span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.clb-reply b {
+  color: var(--ink);
+}
+.clb-reply.is-customer {
+  --r: var(--customer);
+}
+.clb-reply.is-a2a,
+.clb-reply.is-partner {
+  --r: var(--partner);
+}
+.clb-reply.is-no {
+  --r: var(--bad);
+}
+.clb-handsto {
+  --c: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 4px;
+  margin-top: 3px;
+  padding: 1px 8px;
+  border: 1px dashed oklch(from var(--c) l c h / 0.6);
+  border-radius: var(--radius-pill);
+  color: oklch(from var(--c) min(l, 0.42) c h);
+  font-size: 10px;
+  font-weight: var(--fw-bold);
+}
+.clb-handsto.is-done {
+  border-style: solid;
+  background: oklch(from var(--c) l c h / 0.1);
+}
+
+/* ---------- the legend ---------- */
+.clb-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 12px;
+  color: oklch(from var(--ink) l c h / 0.55);
+  font-size: 10.5px;
+}
+.clb-legend span::before {
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  margin-right: 6px;
+  border-radius: 2px;
+  background: var(--k);
+  vertical-align: middle;
+  content: "";
+}
+.clb-legend .is-agent {
+  --k: var(--accent);
+}
+.clb-legend .is-them {
+  --k: var(--warn);
+}
+.clb-legend .is-both {
+  --k: var(--live);
+}
+.clb-legend .is-done {
+  --k: var(--ok);
+}
+
+@keyframes clb-flow {
+  to {
+    background-position: 9px 0;
+  }
+}
+@keyframes clb-pulse {
+  0% {
+    box-shadow:
+      0 0 0 2px var(--card),
+      0 0 0 3px oklch(from var(--k) l c h / 0.85);
+  }
+  70% {
+    box-shadow:
+      0 0 0 2px var(--card),
+      0 0 0 9px oklch(from var(--k) l c h / 0);
+  }
+  100% {
+    box-shadow:
+      0 0 0 2px var(--card),
+      0 0 0 9px oklch(from var(--k) l c h / 0);
+  }
+}
+@keyframes clb-volley {
+  0%,
+  100% {
+    left: 4px;
+  }
+  50% {
+    left: calc(100% - 4px);
+  }
+}
+
+/* A narrow conversation column: smaller faces, the headline a size down. */
+@container (max-width: 520px) {
+  .clb-headline {
+    font-size: 16px;
+  }
+  .clb-tally-done {
+    margin-left: 0;
+  }
+  .clb-x {
+    --face: 26px;
+  }
+  .clb-wire {
+    width: 22px;
+  }
+  .clb-track::before {
+    left: calc(8px + 13px - 1px);
+  }
+}
+@container (max-width: 400px) {
+  .clb {
+    padding: 14px 12px 10px;
+  }
+  .clb-wait {
+    --face: 32px;
+  }
+  .clb-tally-label {
+    flex-basis: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clb-pair .clb-face,
+  .clb-pair .clb-wire,
+  .clb-pair .clb-ball {
+    animation: none !important;
+  }
+  .clb-pair.is-both .clb-ball {
+    left: 50%;
+  }
+}
+
+/* ---------- the dark theme: light ink on tints of each colour ---------- */
+:root[data-theme="dark"] .clb {
+  border-color: oklch(from var(--accent) max(l, 0.6) c h / 0.3);
+  background:
+    radial-gradient(120% 90% at 0% 0%, oklch(from var(--accent) max(l, 0.55) c h / 0.1), transparent 60%),
+    radial-gradient(90% 80% at 100% 0%, oklch(from var(--gold) l c h / 0.08), transparent 55%),
+    var(--card);
+}
+:root[data-theme="dark"] .clb-kicker {
+  color: oklch(from var(--accent) max(l, 0.8) min(c, 0.12) h);
+}
+:root[data-theme="dark"] .clb-tally-item b,
+:root[data-theme="dark"] .clb-wait-kind,
+:root[data-theme="dark"] .clb-handsto {
+  color: oklch(from var(--c) max(l, 0.82) min(c, 0.13) h);
+}
+:root[data-theme="dark"] .clb-tally-item.is-zero b {
+  color: oklch(from var(--ink) l c h / 0.55);
+}
+:root[data-theme="dark"] .clb-tally-done,
+:root[data-theme="dark"] .clb-calm {
+  color: oklch(from var(--ok) max(l, 0.82) min(c, 0.14) h);
+}
+:root[data-theme="dark"] .clb-sub > span,
+:root[data-theme="dark"] .clb-timer.is-warm,
+:root[data-theme="dark"] .clb-x.holder-them .clb-x-text > small {
+  color: oklch(from var(--warn) max(l, 0.84) min(c, 0.14) h);
+}
+:root[data-theme="dark"] .clb-timer.is-hot {
+  color: oklch(from var(--bad) max(l, 0.82) min(c, 0.14) h);
+}
+:root[data-theme="dark"] .clb-timer.is-live {
+  color: oklch(from var(--live) max(l, 0.84) min(c, 0.14) h);
+}
+:root[data-theme="dark"] .clb-state {
+  color: oklch(from var(--s) max(l, 0.84) min(c, 0.13) h);
+}
+:root[data-theme="dark"] .clb-face.is-partner,
+:root[data-theme="dark"] .clb-face.is-stream {
+  color: oklch(from var(--ink) l c h / 0.85);
+}
+:root[data-theme="dark"] .clb-face.is-logo,
+:root[data-theme="dark"] .clb-face.is-system {
+  border-color: transparent;
+  background: oklch(0.97 0 0);
+}
+:root[data-theme="dark"] .clb-reply > svg {
+  color: oklch(from var(--r) max(l, 0.78) min(c, 0.13) h);
+}
+:root[data-theme="dark"] .clb-lane.is-queued {
+  background: oklch(from var(--canvas) l c h / 0.6);
+}
+:root[data-theme="dark"] .clb-slot {
+  color: oklch(from var(--gold) max(l, 0.86) min(c, 0.12) h);
+}

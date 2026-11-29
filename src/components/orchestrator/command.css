@@ -1,0 +1,881 @@
+/* The AI Orchestrator's command hub: the Orchestrator at the centre, its agents on the inner ring, the people, partners and
+   systems they reach on the outer ring; the workstreams, the step-by-step trace and the loop-closure check. */
+
+/* ---------- the hub ---------- */
+.hub {
+  position: relative;
+  width: 100%;
+  min-height: 320px;
+  margin: 12px 0 6px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(38% 46% at 50% 50%, oklch(from var(--accent) l c h / 0.11), transparent 72%),
+    radial-gradient(70% 90% at 50% 50%, oklch(from var(--gold) l c h / 0.06), transparent 80%),
+    linear-gradient(180deg, oklch(from var(--canvas) l c h / 0.55), var(--card));
+  aspect-ratio: 2.4 / 1;
+  container-type: inline-size;
+}
+.hub.is-tall {
+  min-height: 360px;
+  aspect-ratio: 2.15 / 1;
+}
+.hub.is-crowded {
+  min-height: 420px;
+  aspect-ratio: 1.95 / 1;
+}
+.hub.is-crowded .hub-node.is-inner {
+  width: 108px;
+}
+.hub.is-crowded .hub-node.is-inner .hub-label {
+  max-width: 108px;
+}
+.hub-edges {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hub-orbit {
+  fill: none;
+  stroke: oklch(from var(--accent) l c h / 0.16);
+  stroke-dasharray: 2 5;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.hub-orbit.is-outer {
+  stroke: oklch(from var(--gold) l c h / 0.2);
+}
+.hub-edge {
+  fill: none;
+  stroke: oklch(from var(--ink) l c h / 0.2);
+  stroke-linecap: round;
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+  transition: stroke var(--dur-gentle, 0.3s) ease;
+}
+.hub-edge.is-core {
+  stroke: oklch(from var(--accent) l c h / 0.5);
+  stroke-width: 2.2;
+}
+.hub-edge.is-direct {
+  stroke: oklch(from var(--accent) l c h / 0.22);
+  stroke-dasharray: 3 6;
+}
+.hub-edge.is-planned,
+.hub-edge.is-idle {
+  stroke: oklch(from var(--accent) l c h / 0.38);
+  stroke-dasharray: 5 6;
+}
+.hub-edge.is-core.is-planned,
+.hub-edge.is-core.is-idle {
+  stroke-dasharray: none;
+}
+.hub-edge.is-pending,
+.hub-edge.is-queued {
+  stroke: oklch(from var(--ink) l c h / 0.22);
+  stroke-dasharray: 3 6;
+}
+.hub-edge.is-active {
+  stroke: var(--live);
+  stroke-dasharray: 7 7;
+  stroke-width: 2.4;
+  animation: hub-flow 0.9s linear infinite;
+}
+.hub-edge.is-waiting {
+  stroke: var(--warn);
+  stroke-dasharray: 2 7;
+  stroke-width: 2.4;
+  animation: hub-flow 1.8s linear infinite;
+}
+.hub-edge.is-done {
+  stroke: var(--ok);
+  stroke-width: 2.2;
+}
+.hub-edge.is-failed,
+.hub-edge.is-blocked {
+  stroke: var(--bad);
+  stroke-dasharray: 4 4;
+}
+@keyframes hub-flow {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+/* The star sits exactly where the spokes meet (the hub's centre); its name is on a small plate pinned to the star's lower
+   edge, so no line runs through the words. */
+.hub-core {
+  --core: 58px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  max-width: 180px;
+  text-align: center;
+  transform: translate(-50%, calc(var(--core) / -2));
+}
+.hub-core::before {
+  position: absolute;
+  top: calc(var(--core) / 2 - 42px);
+  left: 50%;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: radial-gradient(circle, oklch(from var(--accent) l c h / 0.16), transparent 70%);
+  content: "";
+  transform: translateX(-50%);
+  z-index: -1;
+}
+.hub.is-live .hub-core::after {
+  position: absolute;
+  top: calc(var(--core) / 2 - 38px);
+  left: 50%;
+  width: 76px;
+  height: 76px;
+  margin-left: -38px;
+  border: 2px solid oklch(from var(--accent) l c h / 0.35);
+  border-radius: 50%;
+  content: "";
+  animation: hub-halo 2.6s ease-out infinite;
+  z-index: -1;
+}
+.hub-core-name {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+  margin-top: -8px;
+  padding: 3px 10px 4px;
+  border-radius: 9px;
+  background: oklch(from var(--card) l c h / 0.9);
+  box-shadow:
+    0 0 0 1px oklch(from var(--accent) l c h / 0.16),
+    0 6px 16px -10px oklch(from var(--brand) l c h / 0.5);
+  backdrop-filter: blur(4px);
+}
+.hub-core b {
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: var(--fw-bold);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.hub-core small {
+  color: oklch(from var(--ink) l c h / 0.62);
+  font-size: 10.5px;
+  line-height: 1.25;
+}
+@keyframes hub-halo {
+  from {
+    opacity: 0.9;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.55);
+  }
+}
+
+.hub-node {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 128px;
+  text-align: center;
+  transform: translate(-50%, -24px);
+}
+.hub-node.is-outer {
+  transform: translate(-50%, -19px);
+}
+.hub-dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 2px solid oklch(from var(--accent) l c h / 0.4);
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: 0 8px 18px -12px oklch(from var(--brand) l c h / 0.75);
+  color: var(--accent);
+  transition:
+    border-color var(--dur-gentle, 0.3s) ease,
+    box-shadow var(--dur-gentle, 0.3s) ease;
+}
+.hub-node.is-outer .hub-dot {
+  width: 36px;
+  height: 36px;
+  border-color: oklch(from var(--gold) l c h / 0.55);
+  color: var(--gold-ink);
+}
+.hub-node.is-customer .hub-dot,
+.hub-node.is-clients .hub-dot {
+  border-color: oklch(0.62 0.15 300 / 0.55);
+  color: oklch(0.48 0.15 300);
+}
+.hub-node.is-partner .hub-dot {
+  border-color: oklch(0.6 0.12 200 / 0.6);
+  color: oklch(0.45 0.12 210);
+}
+.hub-node.is-approver .hub-dot,
+.hub-node.is-colleague .hub-dot {
+  border-color: oklch(from var(--ok) l c h / 0.55);
+  color: oklch(from var(--ok) min(l, 0.45) c h);
+}
+.hub-node.is-process .hub-dot {
+  border-radius: 12px;
+}
+.hub-dot > .avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  font-size: 12px;
+}
+/* An organisation's logo or a Microsoft product's icon, on the dot's white face. */
+.hub-dot.has-logo {
+  background: #fff;
+}
+.hub-dot.has-logo > img {
+  width: 64%;
+  height: 64%;
+  object-fit: contain;
+}
+.hub-node.is-outer .hub-dot > .avatar {
+  font-size: 10.5px;
+}
+.hub-count {
+  position: absolute;
+  top: -7px;
+  right: -12px;
+  min-width: 20px;
+  padding: 0 5px;
+  border: 1px solid var(--card);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent, #fff);
+  font-size: 10px;
+  font-style: normal;
+  font-weight: var(--fw-bold);
+  line-height: 16px;
+}
+.hub-label {
+  display: flex;
+  flex-direction: column;
+  max-width: 128px;
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: oklch(from var(--card) l c h / 0.82);
+  line-height: 1.18;
+}
+.hub-label b {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: var(--fw-semibold);
+  line-height: 1.15;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.hub-node.is-outer {
+  width: 112px;
+}
+.hub-node.is-outer .hub-label {
+  max-width: 112px;
+}
+.hub-label small {
+  overflow: hidden;
+  color: oklch(from var(--ink) l c h / 0.56);
+  font-size: 10px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.hub-steps {
+  color: var(--gold-ink);
+  font-size: 9.5px;
+  font-style: normal;
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.02em;
+}
+.hub-node.is-active .hub-dot {
+  border-color: var(--live);
+  box-shadow: 0 0 0 4px oklch(from var(--live) l c h / 0.18);
+  animation: hub-pulse 1.7s ease-in-out infinite;
+}
+.hub-node.is-waiting .hub-dot {
+  border-color: var(--warn);
+  box-shadow: 0 0 0 4px oklch(from var(--warn) l c h / 0.22);
+  animation: hub-pulse-warn 2.2s ease-in-out infinite;
+}
+.hub-node.is-done .hub-dot {
+  border-color: var(--ok);
+}
+.hub-node.is-done .hub-dot::after,
+.hub-node.is-failed .hub-dot::after,
+.hub-node.is-blocked .hub-dot::after {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--card);
+  border-radius: 50%;
+  background: var(--ok);
+  color: #fff;
+  content: "✓";
+  font-size: 9px;
+  font-weight: 800;
+}
+.hub-node.is-failed .hub-dot,
+.hub-node.is-blocked .hub-dot {
+  border-color: var(--bad);
+}
+.hub-node.is-failed .hub-dot::after,
+.hub-node.is-blocked .hub-dot::after {
+  background: var(--bad);
+  content: "!";
+}
+.hub-node.is-new .hub-dot {
+  border-style: dashed;
+  border-color: var(--gold);
+}
+.hub-node.is-new .hub-label b {
+  color: var(--gold-ink);
+}
+@keyframes hub-pulse {
+  50% {
+    box-shadow: 0 0 0 8px oklch(from var(--live) l c h / 0.06);
+  }
+}
+@keyframes hub-pulse-warn {
+  50% {
+    box-shadow: 0 0 0 8px oklch(from var(--warn) l c h / 0.07);
+  }
+}
+.hub-legend {
+  position: absolute;
+  bottom: 8px;
+  left: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: oklch(from var(--ink) l c h / 0.6);
+  font-size: 10px;
+}
+.hub-legend span::before {
+  display: inline-block;
+  width: 12px;
+  height: 3px;
+  margin-right: 5px;
+  border-radius: 2px;
+  background: var(--c);
+  content: "";
+  vertical-align: middle;
+}
+.hub-legend .is-active {
+  --c: var(--live);
+}
+.hub-legend .is-waiting {
+  --c: var(--warn);
+}
+.hub-legend .is-done {
+  --c: var(--ok);
+}
+.hub-legend .is-failed {
+  --c: var(--bad);
+}
+@container (max-width: 760px) {
+  .hub-node {
+    width: 96px;
+  }
+  .hub-label {
+    max-width: 96px;
+  }
+  .hub-label small,
+  .hub-steps {
+    display: none;
+  }
+  .hub-dot {
+    width: 38px;
+    height: 38px;
+  }
+  .hub-node.is-outer .hub-dot {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+/* ---------- the plan's workstreams ---------- */
+.cmd-streams {
+  display: grid;
+  gap: 10px;
+}
+.cmd-stream {
+  --c: var(--accent);
+  padding: 10px;
+  border: 1px solid oklch(from var(--c) l c h / 0.25);
+  border-radius: var(--radius-md);
+  background: oklch(from var(--c) l c h / 0.035);
+}
+.cmd-stream.is-l1 {
+  --c: oklch(0.6 0.13 300);
+}
+.cmd-stream.is-l2 {
+  --c: oklch(0.62 0.12 200);
+}
+.cmd-stream.is-l3 {
+  --c: var(--gold);
+}
+.cmd-stream.is-before {
+  --c: oklch(0.55 0.02 260);
+  border-style: dashed;
+}
+.cmd-stream-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.cmd-stream-tag {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: var(--c);
+  color: #fff;
+  font-size: 11px;
+  font-weight: var(--fw-bold);
+}
+.cmd-stream-head b {
+  font-size: var(--fs-md);
+}
+.cmd-stream-head small {
+  color: oklch(from var(--ink) l c h / 0.6);
+  font-size: var(--fs-xs);
+}
+.cmd-when {
+  margin-left: auto;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  background: oklch(from var(--c) l c h / 0.12);
+  color: oklch(from var(--c) min(l, 0.42) c h);
+  font-size: 10.5px;
+  font-weight: var(--fw-bold);
+}
+
+/* ---------- the work, live ---------- */
+.cmd-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.cmd-head h3 {
+  flex: 1 1 100%;
+  margin: 2px 0 0;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: var(--fs-lg);
+}
+.cmd-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.cmd-facts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  color: oklch(from var(--ink) l c h / 0.75);
+  font-size: var(--fs-xs);
+}
+.cmd-facts li b {
+  color: var(--ink);
+}
+.cmd-facts li.is-ok {
+  border-color: oklch(from var(--ok) l c h / 0.4);
+  background: oklch(from var(--ok) l c h / 0.08);
+  color: oklch(from var(--ok) min(l, 0.4) c h);
+}
+.cmd-facts li.is-warn {
+  border-color: oklch(from var(--warn) l c h / 0.45);
+  background: oklch(from var(--warn) l c h / 0.08);
+  color: oklch(from var(--warn) min(l, 0.42) c h);
+}
+.cmd-lanes {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+@media (max-width: 1280px) {
+  .cmd-lanes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.cmd-lane {
+  --c: var(--accent);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--c);
+  border-radius: var(--radius-md);
+  background: var(--card);
+}
+.cmd-lane.is-l1 {
+  --c: oklch(0.6 0.13 300);
+}
+.cmd-lane.is-l2 {
+  --c: oklch(0.62 0.12 200);
+}
+.cmd-lane.is-l3 {
+  --c: var(--gold);
+}
+.cmd-lane.is-queued {
+  border-style: dashed;
+  border-top-style: solid;
+  background: oklch(from var(--canvas) l c h / 0.5);
+}
+.cmd-lane-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+.cmd-lane-head > b {
+  font-size: var(--fs-md);
+}
+.cmd-lane-head .orc-link {
+  margin-left: auto;
+}
+.cmd-trace {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.cmd-tr {
+  position: relative;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 8px;
+  padding: 6px 0;
+}
+.cmd-tr:not(:last-child)::before {
+  position: absolute;
+  top: 26px;
+  bottom: -6px;
+  left: 10px;
+  width: 2px;
+  border-radius: 1px;
+  background: oklch(from var(--ink) l c h / 0.1);
+  content: "";
+}
+.cmd-tr.is-done:not(:last-child)::before,
+.cmd-tr.is-preview:not(:last-child)::before {
+  background: oklch(from var(--ok) l c h / 0.45);
+}
+.cmd-tr-icon {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--card);
+  color: oklch(from var(--ink) l c h / 0.4);
+}
+.cmd-tr.is-done .cmd-tr-icon,
+.cmd-tr.is-preview .cmd-tr-icon {
+  color: var(--ok);
+}
+.cmd-tr.is-running .cmd-tr-icon {
+  color: var(--live);
+}
+.cmd-tr.is-waiting .cmd-tr-icon {
+  color: var(--warn);
+}
+.cmd-tr.is-failed .cmd-tr-icon {
+  color: var(--bad);
+}
+.cmd-tr-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.cmd-tr-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.cmd-tr-top > svg {
+  flex: none;
+  color: var(--accent);
+}
+.cmd-tr-top b {
+  overflow: hidden;
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.cmd-tr-top time {
+  margin-left: auto;
+  color: oklch(from var(--ink) l c h / 0.5);
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 10.5px;
+}
+.cmd-tr.is-pending,
+.cmd-tr.is-queued {
+  opacity: 0.62;
+}
+.cmd-tr-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  color: oklch(from var(--ink) l c h / 0.62);
+  font-size: 11px;
+}
+.cmd-tr-detail {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: oklch(from var(--ink) l c h / 0.72);
+  font-size: var(--fs-xs);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  cursor: default;
+}
+.cmd-tr-detail:hover {
+  -webkit-line-clamp: unset;
+}
+.cmd-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.cmd-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 1px 7px;
+  border: 1px solid oklch(from var(--gold) l c h / 0.45);
+  border-radius: var(--radius-pill);
+  background: oklch(from var(--gold) l c h / 0.09);
+  color: var(--gold-ink);
+  font-size: 10.5px;
+  overflow-wrap: anywhere;
+}
+.cmd-chip.is-system {
+  border-color: oklch(from var(--accent) l c h / 0.35);
+  background: oklch(from var(--accent) l c h / 0.07);
+  color: oklch(from var(--accent) min(l, 0.45) c h);
+}
+.cmd-chip.is-link {
+  border-color: oklch(from var(--accent) l c h / 0.4);
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  text-decoration: none;
+}
+.cmd-chip.is-link:hover {
+  background: oklch(from var(--accent) l c h / 0.08);
+}
+.cmd-ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 8px;
+  border: 1px solid oklch(from var(--warn) l c h / 0.45);
+  border-radius: var(--radius-md);
+  background: oklch(from var(--warn) l c h / 0.07);
+}
+.cmd-ask > span {
+  flex: 1 1 100%;
+  color: oklch(from var(--warn) min(l, 0.4) c h);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+}
+.cmd-ask input {
+  flex: 1 1 180px;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-xs);
+}
+.cmd-ask button {
+  padding: 5px 10px;
+  font-size: var(--fs-xs);
+}
+.cmd-ask-error {
+  flex: 1 1 100%;
+  color: var(--bad);
+  font-size: var(--fs-xs);
+}
+.cmd-lane-wait {
+  margin: 8px 0 0;
+  color: oklch(from var(--ink) l c h / 0.62);
+  font-size: var(--fs-xs);
+}
+
+/* ---------- closing the loop ---------- */
+.cmd-loop {
+  --c: var(--accent);
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid oklch(from var(--c) l c h / 0.35);
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, oklch(from var(--c) l c h / 0.08), var(--card) 60%);
+}
+.cmd-loop.is-closed {
+  --c: var(--ok);
+}
+.cmd-loop.is-open {
+  --c: var(--warn);
+}
+.cmd-loop > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.cmd-loop > header > svg {
+  color: var(--c);
+}
+.cmd-loop > header b {
+  color: oklch(from var(--c) min(l, 0.4) c h);
+  font-size: var(--fs-md);
+}
+.cmd-loop > header small {
+  color: oklch(from var(--ink) l c h / 0.58);
+  font-size: var(--fs-xs);
+}
+.cmd-loop ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 6px 14px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.cmd-loop li {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 6px;
+  align-items: start;
+}
+.cmd-loop li > svg {
+  margin-top: 1px;
+}
+.cmd-loop li.is-ok > svg {
+  color: var(--ok);
+}
+.cmd-loop li.is-open > svg {
+  color: var(--warn);
+}
+.cmd-loop li.is-pending > svg {
+  color: oklch(from var(--ink) l c h / 0.35);
+}
+.cmd-loop li b {
+  display: block;
+  font-size: var(--fs-sm);
+}
+.cmd-loop li small {
+  display: -webkit-box;
+  overflow: hidden;
+  color: oklch(from var(--ink) l c h / 0.6);
+  font-size: 10.5px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.cmd-loop li:hover small {
+  -webkit-line-clamp: unset;
+}
+
+/* The dark theme: states and captured values in light ink on a tint of their colour. */
+:root[data-theme="dark"] .orc-pill {
+  background: oklch(from var(--c) max(l, 0.6) c h / 0.18);
+  color: oklch(from var(--c) max(l, 0.84) min(c, 0.13) h);
+}
+:root[data-theme="dark"] .cmd-facts li.is-ok,
+:root[data-theme="dark"] .cmd-facts li.is-warn {
+  color: oklch(from var(--c, var(--ok)) max(l, 0.84) min(c, 0.13) h);
+}
+:root[data-theme="dark"] .cmd-facts li.is-ok {
+  --c: var(--ok);
+  background: oklch(from var(--ok) max(l, 0.6) c h / 0.16);
+}
+:root[data-theme="dark"] .cmd-facts li.is-warn {
+  --c: var(--warn);
+  background: oklch(from var(--warn) max(l, 0.6) c h / 0.16);
+}
+:root[data-theme="dark"] .cmd-chip {
+  background: oklch(from var(--gold) max(l, 0.6) c h / 0.14);
+  color: oklch(from var(--gold) max(l, 0.86) min(c, 0.12) h);
+}
+:root[data-theme="dark"] .cmd-chip.is-system,
+:root[data-theme="dark"] .cmd-chip.is-link {
+  background: oklch(from var(--accent) max(l, 0.6) c h / 0.14);
+  color: oklch(from var(--accent) max(l, 0.86) min(c, 0.12) h);
+}
+:root[data-theme="dark"] .cmd-loop > header b,
+:root[data-theme="dark"] .cmd-ask > span,
+:root[data-theme="dark"] .cmd-when {
+  color: oklch(from var(--c, var(--warn)) max(l, 0.84) min(c, 0.13) h);
+}
+:root[data-theme="dark"] .cmd-ask > span {
+  color: oklch(from var(--warn) max(l, 0.86) min(c, 0.12) h);
+}
+
+/* still motion: the user (Settings › motion) or the system asked for it */
+:root[data-motion="still"] .hub-edge,
+:root[data-motion="still"] .hub-node .hub-dot,
+:root[data-motion="still"] .hub.is-live .hub-core::after {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hub-edge,
+  .hub-node .hub-dot,
+  .hub.is-live .hub-core::after {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,632 @@
+/* Admin's customization areas (SettingsForm.jsx): one card per settings group. */
+.set-area {
+  display: grid;
+  gap: 16px;
+}
+
+.set-group {
+  display: grid;
+  gap: 14px;
+  padding: 16px 18px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.set-group.is-other {
+  background: var(--surface-1, var(--card));
+}
+
+.set-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.set-group-head h3 {
+  margin: 0 0 4px;
+  font: 650 15px/1.25 var(--display);
+}
+
+.set-group-head p {
+  max-width: 72ch;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.set-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.set-meta small {
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+
+.set-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.set-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px 18px;
+}
+
+.set-field.is-wide {
+  grid-column: 1 / -1;
+}
+
+.set-field.is-toggle {
+  align-content: start;
+}
+
+.set-changed {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: middle;
+}
+
+.set-number {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.set-number input {
+  max-width: 160px;
+}
+
+.set-number small {
+  color: var(--ink-3);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.set-select,
+.set-list select {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  font-size: 13px;
+}
+
+.set-checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 6px 8px;
+}
+
+/* One option a cell, on an even grid: the box and its words side by side, the chosen ones marked. */
+.adm-field .set-checks .adm-check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 36px;
+  padding: 7px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease-standard),
+    background-color var(--dur-fast) var(--ease-standard);
+}
+
+.adm-field .set-checks .adm-check:hover {
+  border-color: oklch(from var(--accent) l c h / 0.45);
+}
+
+.adm-field .set-checks .adm-check:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--surface-selected);
+}
+
+.adm-field .set-checks .adm-check:has(input:disabled) {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.adm-field .set-checks .adm-check input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+
+.set-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+}
+
+.adm-field .set-tags input {
+  flex: 1 1 140px;
+  width: auto;
+  padding: 3px 4px;
+  border: 0;
+  outline: none;
+}
+
+.set-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px 2px 9px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.set-tag button {
+  display: inline-flex;
+  padding: 2px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-3);
+}
+
+.set-tag button:hover {
+  color: var(--bad);
+}
+
+.set-template {
+  display: grid;
+  gap: 6px;
+}
+
+.adm-field .set-template textarea {
+  min-height: 80px;
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 12.5px;
+}
+
+.set-preview {
+  min-height: 80px;
+  padding: 10px 12px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.set-template-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.set-ph {
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--accent-ink, var(--accent));
+  font: 600 11.5px/1.4 var(--mono, ui-monospace, monospace);
+}
+
+.set-ph:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.set-preview-toggle {
+  margin-left: auto;
+}
+
+.set-list {
+  display: grid;
+  gap: 8px;
+}
+
+.set-list-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.set-list table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.set-list th {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-weight: 650;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.set-list th.is-narrow {
+  width: 1%;
+}
+
+.set-list .set-fill {
+  width: auto;
+}
+
+.set-list td.set-list-empty {
+  padding: 10px 8px;
+  color: var(--ink-3);
+  font-style: italic;
+}
+
+.set-list td {
+  padding: 5px 6px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.set-list tr:last-child td {
+  border-bottom: 0;
+}
+
+.adm-field .set-list input,
+.adm-field .set-list textarea {
+  min-width: 90px;
+  padding: 5px 8px;
+  font-size: 12.5px;
+}
+
+.adm-field .set-list textarea {
+  min-height: 34px;
+}
+
+.adm-field .set-list input[type="checkbox"] {
+  width: auto;
+  min-width: 0;
+}
+
+.set-list .set-number input {
+  max-width: 110px;
+}
+
+.set-row-actions {
+  white-space: nowrap;
+}
+
+.set-row-actions button {
+  display: inline-flex;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink-3);
+}
+
+.set-row-actions button:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.set-row-actions button:disabled {
+  opacity: 0.35;
+}
+
+.set-add {
+  justify-self: start;
+}
+
+.set-group-foot {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.set-other {
+  display: grid;
+  gap: 12px;
+}
+
+.set-other > summary {
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.set-other[open] > summary {
+  margin-bottom: 12px;
+}
+
+/* Pages & tabs */
+.set-pages {
+  display: grid;
+  gap: 12px;
+}
+
+/* One row a page: its switch and status, then its tabs side by side. */
+.set-pages-table {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+}
+
+.set-pages-table th {
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink-3);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.set-pages-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.set-pages-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.set-pages-table td:first-child {
+  width: 34%;
+  min-width: 240px;
+}
+
+.set-pages-table tr.is-hidden td {
+  background: var(--surface-2);
+}
+
+.set-pages-table tr.is-hidden .adm-toggle strong {
+  color: var(--ink-3);
+}
+
+.set-page-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  padding-top: 3px;
+}
+
+.set-page-tabs .adm-check {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.set-page-none {
+  display: inline-block;
+  padding-top: 4px;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+/* Admin › Agents (editors/agents.profiles.jsx) */
+.agp {
+  display: grid;
+  gap: 12px;
+}
+
+.agp-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+
+.agp-bar small {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.agp-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink-3);
+}
+
+.agp-search input {
+  width: 220px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 13px;
+  outline: none;
+}
+
+.agp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+  gap: 12px;
+}
+
+.agp-card {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+}
+
+.agp-card.is-custom {
+  border-color: oklch(from var(--accent) l c h / 0.45);
+}
+
+.agp-card header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.agp-card header > div {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.agp-card header strong {
+  font-size: 14px;
+}
+
+.agp-card header small {
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agp-photo {
+  position: relative;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.agp-photo > svg {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  padding: 3px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  box-sizing: content-box;
+}
+
+.agp-photo:disabled {
+  cursor: default;
+}
+
+.agp-photo:disabled > svg {
+  display: none;
+}
+
+.agp-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 10px;
+}
+
+.agp-fields label,
+.agp-fields fieldset {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.agp-fields .is-wide {
+  grid-column: 1 / -1;
+}
+
+.agp-fields span,
+.agp-fields legend {
+  color: var(--ink-3);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.agp-fields input,
+.agp-fields textarea,
+.agp-fields select {
+  width: 100%;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12.5px;
+}
+
+.agp-fields textarea {
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.agp-fields fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 6px;
+}
+
+.agp-fields fieldset legend {
+  width: 100%;
+  margin-bottom: 3px;
+}
+
+.agp-fields .agp-chip {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.agp-fields .agp-chip input {
+  width: auto;
+  margin: 0;
+}
+
+.agp-fields .agp-chip:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--surface-selected);
+}
+
+.agp-card footer {
+  display: flex;
+  justify-content: flex-end;
+}

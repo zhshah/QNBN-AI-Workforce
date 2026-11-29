@@ -1,0 +1,1612 @@
+/* The Designer's newer parts: the platform action, AI agent job and set-values steps, "If this step fails", the clock
+   and event triggers, a process's versions, and how a mission shows what those steps did. Colours come from the
+   theme's variables, so light and dark both work. */
+
+.dw-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- risk ---------- */
+.dw-risk {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.dw-risk.is-read {
+  border-color: var(--ok-line, var(--line));
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.dw-risk.is-write {
+  border-color: var(--info-line, var(--line));
+  background: var(--info-soft);
+  color: var(--accent-ink, var(--accent));
+}
+
+.dw-risk.is-send {
+  border-color: var(--warn-line, var(--line));
+  background: var(--warn-soft);
+  color: var(--warn-ink, var(--warn));
+}
+
+.dw-risk.is-money {
+  border-color: var(--bad-line, var(--line));
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+/* ---------- pickers (actions, events) ---------- */
+.dw-picker {
+  display: grid;
+  gap: 0;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: calc(10px * var(--radius-scale));
+  background: var(--card);
+}
+
+.dw-picker-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--line-2);
+  color: var(--ink-3);
+}
+
+.dw-picker-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font: 13px var(--text);
+}
+
+.dw-picker-search:focus-within {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.dw-picker-search small {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dw-picker-list {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  max-height: 300px;
+  padding: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.dw-picker-group {
+  display: grid;
+  gap: 2px;
+}
+
+.dw-picker-module {
+  padding: 2px 6px;
+  color: var(--ink-3);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.dw-picker-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: calc(8px * var(--radius-scale));
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.dw-picker-item:hover,
+.dw-picker-item:focus-visible {
+  border-color: var(--line);
+  outline: none;
+  background: var(--surface-2);
+}
+
+.dw-picker-item:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.dw-picker-item.is-on {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+  background: color-mix(in srgb, var(--accent) 8%, var(--card));
+}
+
+.dw-picker-item.is-all strong {
+  color: var(--accent-ink, var(--accent));
+}
+
+.dw-picker-check {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  color: var(--accent);
+}
+
+.dw-picker-item.is-on .dw-picker-check {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--card));
+}
+
+.dw-picker-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.dw-picker-text strong {
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dw-picker-text small {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 11.5px;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.dw-picker-none {
+  padding: 6px;
+}
+
+.dw-picker-foot {
+  display: flex;
+  justify-content: flex-end;
+  padding: 6px 8px;
+  border-top: 1px solid var(--line-2);
+  background: var(--surface-2);
+}
+
+.dw-denied {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--bad);
+}
+
+.dw-event-stat {
+  flex-shrink: 0;
+  color: var(--ink-3);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------- the chosen action ---------- */
+.dw-chosen {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: calc(10px * var(--radius-scale));
+  background: var(--card);
+}
+
+.dw-chosen-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.dw-chosen-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: calc(8px * var(--radius-scale));
+  background: color-mix(in srgb, var(--accent) 12%, var(--card));
+  color: var(--accent);
+}
+
+.dw-chosen-name {
+  display: grid;
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.dw-chosen-name strong {
+  font-size: 13.5px;
+}
+
+.dw-chosen-name small {
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+
+.dw-chosen-desc {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.dw-gov {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.dw-gov svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--ok);
+}
+
+.dw-gov.is-deny {
+  padding: 6px 8px;
+  border-radius: calc(8px * var(--radius-scale));
+  background: var(--bad-soft);
+  color: var(--bad);
+  font-weight: 600;
+}
+
+.dw-gov.is-ask {
+  padding: 6px 8px;
+  border-radius: calc(8px * var(--radius-scale));
+  background: var(--warn-soft);
+  color: var(--warn-ink, var(--warn));
+  font-weight: 600;
+}
+
+.dw-gov.is-deny svg,
+.dw-gov.is-ask svg {
+  color: currentColor;
+}
+
+/* ---------- inputs, kept answers, rows ---------- */
+.dw-inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px 12px;
+}
+
+.dw-input-wide {
+  grid-column: 1 / -1;
+}
+
+.dz-field textarea.dw-mono,
+.dw-mono {
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 12px;
+}
+
+.dw-req {
+  color: var(--ink-3);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.dz-hint.dw-hint-bad {
+  color: var(--bad);
+  font-weight: 600;
+}
+
+.dz-field input[aria-invalid="true"],
+.dz-field select[aria-invalid="true"],
+.dz-field textarea[aria-invalid="true"],
+.dw-set-value input[aria-invalid="true"] {
+  border-color: color-mix(in srgb, var(--bad) 55%, var(--line));
+}
+
+.dw-fixed-value {
+  justify-self: start;
+  font-size: 12px;
+}
+
+.dw-rows {
+  display: grid;
+  gap: 6px;
+}
+
+.dw-keep-row,
+.dw-out-row,
+.dw-set-line,
+.dw-cond-row {
+  display: grid;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.dw-keep-row {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 28px;
+}
+
+.dw-out-row {
+  grid-template-columns: minmax(0, 1fr) minmax(96px, 0.6fr) minmax(0, 1.6fr) 28px;
+}
+
+.dw-set-line {
+  grid-template-columns: minmax(0, 0.8fr) auto minmax(0, 1.6fr) 28px;
+}
+
+.dw-cond-row {
+  grid-template-columns: minmax(0, 1fr) minmax(120px, auto) minmax(0, 1.2fr) 28px;
+}
+
+.dw-keep-row > input,
+.dw-keep-row > select,
+.dw-out-row > input,
+.dw-out-row > select,
+.dw-set-line > input,
+.dw-set-value input,
+.dw-cond-row > input,
+.dw-cond-row > select,
+.dw-manual-row input,
+.dw-answer textarea,
+.dw-num input,
+.dw-time {
+  width: 100%;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: calc(10px * var(--radius-scale));
+  background: var(--card);
+  color: var(--ink);
+  font: 13px var(--text);
+}
+
+.dw-keep-row > input:focus,
+.dw-keep-row > select:focus,
+.dw-out-row > input:focus,
+.dw-out-row > select:focus,
+.dw-set-line > input:focus,
+.dw-set-value input:focus,
+.dw-cond-row > input:focus,
+.dw-cond-row > select:focus,
+.dw-manual-row input:focus,
+.dw-answer textarea:focus,
+.dw-num input:focus,
+.dw-time:focus {
+  border-color: var(--accent-2);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.dw-answer {
+  display: grid;
+  gap: 4px;
+}
+
+.dw-answer textarea {
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.dw-add-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  justify-self: start;
+}
+
+.dw-set-row {
+  display: grid;
+  gap: 4px;
+}
+
+.dw-set-value {
+  position: relative;
+  min-width: 0;
+}
+
+.dw-set-value.is-formula input {
+  padding-left: 34px;
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 12.5px;
+}
+
+.dw-fx {
+  position: absolute;
+  top: 50%;
+  left: 8px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 14%, var(--card));
+  color: var(--accent-ink, var(--accent));
+  font: italic 700 10.5px var(--mono, ui-monospace, monospace);
+  line-height: 16px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.dw-num {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.dz-field .dw-num input,
+.dw-num input {
+  width: 84px;
+  padding: 7px 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dw-agent-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--ink-2);
+}
+
+.dw-agent-note svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--violet, var(--accent));
+}
+
+/* ---------- tools ---------- */
+.dw-skill-tools {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+}
+
+.dw-skill-tools li {
+  display: grid;
+  grid-template-columns: minmax(110px, max-content) minmax(0, 1fr);
+  gap: 10px;
+  padding: 5px 8px;
+  border-radius: calc(8px * var(--radius-scale));
+  background: var(--card);
+}
+
+.dw-skill-tools strong {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.dw-skill-tools span {
+  color: var(--ink-2);
+}
+
+.dw-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.dw-tool-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 3px 4px 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.dw-tool-chip.is-denied {
+  border-color: var(--bad-line, var(--bad));
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.dw-tool-chip button {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+
+.dw-tool-chip button:hover,
+.dw-tool-chip button:focus-visible {
+  background: var(--surface-2);
+  color: var(--bad);
+}
+
+/* The agent's own tools (no remove button: they come with its skills). */
+.dw-own-tools {
+  display: grid;
+  gap: 6px;
+}
+
+.dw-own-tools > p {
+  margin: 0;
+}
+
+.dw-tool-chip.is-own {
+  padding-right: 6px;
+  font-weight: 550;
+}
+
+.dw-tool-chip.is-own > svg {
+  flex: none;
+  color: var(--warn);
+}
+
+/* ---------- formulas ---------- */
+.dw-fx-help {
+  display: grid;
+  gap: 8px;
+}
+
+.dw-fx-help > .link-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  justify-self: start;
+}
+
+.dw-fx-body {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: calc(8px * var(--radius-scale));
+  background: var(--card);
+}
+
+.dw-fx-body > p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.dw-fx-body code,
+.dw-fx-grid code {
+  color: var(--accent-ink, var(--accent));
+  font: 11.5px var(--mono, ui-monospace, monospace);
+}
+
+.dw-fx-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px 14px;
+}
+
+.dw-fx-grid h4 {
+  margin: 0 0 3px;
+  color: var(--ink-3);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.dw-fx-grid dl {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+
+.dw-fx-grid dl > div {
+  display: grid;
+  gap: 0;
+}
+
+.dw-fx-grid dd {
+  margin: 0 0 2px;
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+
+/* ---------- if this step fails ---------- */
+.dw-fail {
+  gap: 8px;
+  padding: 0;
+  border-style: dashed;
+  background: transparent;
+}
+
+.dw-fail.is-set {
+  border-style: solid;
+  border-color: var(--warn-line, color-mix(in srgb, var(--warn) 40%, var(--line)));
+  background: var(--warn-soft);
+}
+
+.dw-fail-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.dw-fail-toggle:focus-visible {
+  outline: 2px solid var(--focus, var(--accent));
+  outline-offset: -2px;
+}
+
+.dw-fail-toggle > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--ink-3);
+}
+
+.dw-fail-toggle > svg + svg {
+  color: var(--warn-ink, var(--warn));
+}
+
+.dw-fail-toggle span {
+  display: grid;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.dw-fail-toggle strong {
+  font-size: 13px;
+}
+
+.dw-fail-toggle small {
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+
+.dw-fail > .dz-nested {
+  padding: 0 12px 12px 36px;
+}
+
+.dv-fail-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 8px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--warn-soft);
+  color: var(--warn-ink, var(--warn));
+  font-size: 10.5px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 18px;
+  vertical-align: 1px;
+  white-space: nowrap;
+}
+
+/* ---------- triggers ---------- */
+.dw-trigger {
+  gap: 12px;
+}
+
+.dw-trigger-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.dw-time {
+  width: auto;
+}
+
+.dw-days {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+
+.dw-day-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.dw-day {
+  min-width: 44px;
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.dw-day:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+
+.dw-day[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--card));
+  color: var(--ink);
+}
+
+.dw-days-quick {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 12px;
+}
+
+.dw-armed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: calc(10px * var(--radius-scale));
+  background: var(--card);
+}
+
+.dw-armed.is-on {
+  border-color: var(--ok-line, color-mix(in srgb, var(--ok) 40%, var(--line)));
+  background: var(--ok-soft);
+}
+
+/* Where the saved trigger stands: its next start, its last starts. */
+.dw-trigger-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 0 10px;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.dw-trigger-status > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+.dw-trigger-status > div {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.dw-trigger-status span {
+  overflow-wrap: anywhere;
+}
+
+.dw-trigger-status .is-bad {
+  color: var(--bad);
+}
+
+.dw-trigger-status .is-muted,
+.dw-trigger-status-note {
+  color: var(--ink-3);
+}
+
+.dw-armed > small {
+  flex: 1 1 220px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.dw-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+  font: 700 12.5px var(--text);
+  cursor: pointer;
+}
+
+.dw-switch:focus-visible {
+  outline: 2px solid var(--focus, var(--accent));
+  outline-offset: 2px;
+}
+
+.dw-switch-track {
+  position: relative;
+  display: inline-block;
+  width: 38px;
+  height: 22px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface-2);
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.dw-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--ink-3);
+  transition: transform 0.15s, background 0.15s;
+}
+
+.dw-switch[aria-checked="true"] .dw-switch-track {
+  border-color: var(--ok);
+  background: var(--ok);
+}
+
+.dw-switch[aria-checked="true"] .dw-switch-thumb {
+  background: #fff;
+  transform: translateX(16px);
+}
+
+.dw-switch strong {
+  min-width: 22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dw-switch-track,
+  .dw-switch-thumb {
+    transition: none;
+  }
+}
+
+.dw-events {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.dw-event-chip {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: 100%;
+  padding: 6px 6px 6px 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+  border-radius: calc(10px * var(--radius-scale));
+  background: var(--card);
+}
+
+.dw-event-chip.is-unknown {
+  border-color: var(--warn-line, var(--warn));
+  background: var(--warn-soft);
+}
+
+.dw-event-chip > span {
+  display: grid;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.dw-event-chip strong {
+  color: var(--ink);
+  font-size: 12.5px;
+}
+
+.dw-event-chip small {
+  color: var(--ink-3);
+  font-size: 11px;
+}
+
+.dw-event-chip em {
+  color: var(--warn-ink, var(--warn));
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.dw-event-chip button {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+
+.dw-event-chip button:hover,
+.dw-event-chip button:focus-visible {
+  background: var(--surface-2);
+  color: var(--bad);
+}
+
+.dw-manual {
+  display: grid;
+  gap: 6px;
+}
+
+.dw-manual-row {
+  display: flex;
+  gap: 8px;
+}
+
+.dw-conds {
+  display: grid;
+  gap: 6px;
+}
+
+.dw-conds-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.dw-conds-head small {
+  color: var(--ink-3);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.dw-cond-none {
+  display: block;
+}
+
+.dw-quick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.dw-quick .dp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.dw-ph {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+
+.dw-ph > span {
+  font-weight: 600;
+}
+
+.dw-ph code {
+  padding: 1px 7px;
+  border: 1px dashed color-mix(in srgb, var(--accent) 40%, var(--line));
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--accent-ink, var(--accent));
+  font: 600 11px var(--mono, ui-monospace, monospace);
+  cursor: help;
+}
+
+/* ---------- versions ---------- */
+.dw-versions {
+  display: grid;
+  gap: 10px;
+  margin: 0 16px 4px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: calc(12px * var(--radius-scale));
+  background: var(--surface-2);
+  container-type: inline-size;
+}
+
+.dw-versions-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.dw-versions-head > svg {
+  color: var(--accent);
+}
+
+.dw-versions-head strong {
+  font-size: 13.5px;
+}
+
+.dw-versions-head small {
+  flex: 1 1 260px;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.dw-versions-body {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+  gap: 12px;
+  align-items: start;
+}
+
+@container (max-width: 640px) {
+  .dw-versions-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.dw-ver-list {
+  display: grid;
+  gap: 4px;
+  max-height: 360px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.dw-ver-item {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--line-2);
+  border-radius: calc(10px * var(--radius-scale));
+  background: var(--card);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.dw-ver-item:hover {
+  border-color: var(--line);
+}
+
+.dw-ver-item.is-open {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.dw-ver-item:focus-visible {
+  outline: 2px solid var(--focus, var(--accent));
+  outline-offset: 1px;
+}
+
+.dw-ver-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.dw-ver-top b {
+  font-size: 13px;
+}
+
+.dw-ver-top time {
+  margin-left: auto;
+  color: var(--ink-3);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dw-ver-item small {
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dw-ver-detail {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: calc(10px * var(--radius-scale));
+  background: var(--card);
+}
+
+.dw-ver-title {
+  display: grid;
+  gap: 2px;
+}
+
+.dw-ver-title strong {
+  font-size: 13.5px;
+}
+
+.dw-ver-title small {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.dw-ver-diff {
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: calc(8px * var(--radius-scale));
+  background: var(--surface-2);
+}
+
+.dw-ver-diff h4,
+.dw-ver-h {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.dw-ver-diff ul {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.dw-ver-steps {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dw-ver-steps li {
+  display: grid;
+  grid-template-columns: 18px 14px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: calc(6px * var(--radius-scale));
+  font-size: 12.5px;
+}
+
+.dw-ver-steps li:nth-child(odd) {
+  background: var(--surface-2);
+}
+
+.dw-ver-steps svg {
+  color: var(--ink-3);
+}
+
+.dw-ver-n {
+  color: var(--ink-3);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: right;
+}
+
+.dw-ver-step {
+  overflow: hidden;
+  color: var(--ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dw-ver-step b {
+  color: var(--ink-3);
+  font-weight: 650;
+}
+
+.dw-ver-steps small {
+  overflow: hidden;
+  max-width: 160px;
+  color: var(--ink-3);
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dw-ver-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.dw-ver-actions small {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+/* ---------- what a run did (mission, step details, test run) ---------- */
+.dw-run {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.dw-run-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0;
+  color: var(--ink);
+  font-size: 12.5px;
+}
+
+.dw-run-line svg {
+  color: var(--accent);
+}
+
+.dw-run-line small {
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+
+/* A long line of text beside its icon (an agent's goal): it wraps beside the icon, not under it. */
+.dw-run-line.is-text {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+
+.dw-run-line.is-text > svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.dw-run-line.is-text > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dw-run-block {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line-2);
+  border-radius: calc(8px * var(--radius-scale));
+  background: var(--surface-2);
+}
+
+.dw-run-block h5 {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.dw-run-result-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  color: var(--ink);
+  font-size: 12.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.dw-run-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--accent-ink, var(--accent));
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.dw-run-data-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  justify-self: start;
+  font-size: 12px;
+}
+
+.dw-run-data {
+  max-height: 260px;
+  margin: 0;
+  padding: 8px 10px;
+  overflow: auto;
+  border: 1px solid var(--line-2);
+  border-radius: calc(6px * var(--radius-scale));
+  background: var(--card);
+  color: var(--ink-2);
+  font: 11.5px/1.5 var(--mono, ui-monospace, monospace);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.dw-trace {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dw-trace li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-left: 3px solid var(--line-strong);
+  border-radius: calc(6px * var(--radius-scale));
+  background: var(--card);
+}
+
+.dw-trace li.is-ok {
+  border-left-color: var(--ok);
+}
+
+.dw-trace li.is-warn {
+  border-left-color: var(--warn);
+}
+
+.dw-trace li.is-bad {
+  border-left-color: var(--bad);
+}
+
+.dw-trace-n {
+  color: var(--ink-3);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: right;
+}
+
+.dw-trace-text {
+  display: grid;
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.dw-trace-text b {
+  font-weight: 650;
+}
+
+.dw-trace-text small {
+  color: var(--ink-2);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.dw-run-error {
+  margin: 0;
+  color: var(--bad);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.dw-run-asks {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dw-run-asks li {
+  display: grid;
+  gap: 1px;
+  padding: 5px 8px;
+  border-left: 3px solid var(--warn);
+  border-radius: calc(6px * var(--radius-scale));
+  background: var(--card);
+  font-size: 12.5px;
+}
+
+.dw-run-asks b {
+  font-weight: 650;
+}
+
+.dw-run-asks small {
+  color: var(--ink-2);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+/* Name/value pairs inside a run (what it got, what it kept): the same size wherever the run is shown. */
+.dw-run-block .dv-tr-fields {
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.dw-run-block .dv-tr-fields dt {
+  overflow-wrap: anywhere;
+}
+
+/* A test run's step: what it does if it fails (the test assumes it succeeds). */
+.dw-tr-fails {
+  color: var(--ink-2);
+}
+
+.dw-tr-fails > svg {
+  color: var(--warn);
+}
+
+.dw-run-brief {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin-top: 4px;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.dw-run-brief > svg {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+.dw-run-brief .chip {
+  font-size: 10.5px;
+}
+
+/* ---------- the canvas and the step list ---------- */
+/* The canvas's step drawer is narrow: its forms lay out for its own width. */
+.fc-drawer-body {
+  container-type: inline-size;
+}
+
+.fc-node.is-action {
+  --node: var(--accent);
+}
+
+.fc-node.is-agent {
+  --node: var(--violet, var(--accent));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--violet, var(--accent)) 6%, var(--card)), var(--card) 55%);
+}
+
+.fc-node.is-set {
+  --node: oklch(from var(--accent) 0.5 0.03 h);
+  border-left-style: double;
+}
+
+/* ---------- Agent Studio: the tools a skill gives ---------- */
+.dw-skill-gives {
+  display: block;
+  margin-top: 2px;
+  color: var(--accent-ink, var(--accent));
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.dw-skill-custom {
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, var(--card));
+  color: var(--accent-ink, var(--accent));
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 700;
+  vertical-align: 1px;
+}
+
+.dw-hire-tools {
+  margin: 4px 0 0;
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.dw-hire-tools b {
+  color: var(--ink-2);
+}
+
+/* ---------- narrow ---------- */
+@container (max-width: 560px) {
+  .dw-keep-row,
+  .dw-set-line {
+    grid-template-columns: minmax(0, 1fr) 28px;
+  }
+
+  .dw-keep-row > .dz-then,
+  .dw-set-line > .dz-then {
+    display: none;
+  }
+
+  .dw-keep-row > :nth-child(3),
+  .dw-set-line > :nth-child(3) {
+    grid-column: 1;
+  }
+
+  .dw-keep-row > :last-child,
+  .dw-set-line > :last-child {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .dw-out-row,
+  .dw-cond-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 28px;
+  }
+
+  .dw-out-row > :nth-child(3),
+  .dw-cond-row > :nth-child(3) {
+    grid-column: 1 / 3;
+  }
+
+  .dw-out-row > :last-child,
+  .dw-cond-row > :last-child {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .dw-skill-tools li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}

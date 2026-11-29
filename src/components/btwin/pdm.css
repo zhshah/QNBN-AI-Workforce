@@ -1,0 +1,352 @@
+/* The business twin's predictive maintenance (IoT lens and the cards of what is selected). Theme tokens only. */
+.bt-pdm {
+  margin-top: 4px;
+}
+
+.bt-pdm-sum {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.bt-pdm-sum span {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  padding: 7px 9px;
+  border: 1px solid var(--bt-line);
+  border-radius: 10px;
+}
+
+.bt-pdm-sum b {
+  overflow: hidden;
+  color: var(--bt-ink);
+  font: 700 14px/1.2 var(--display, inherit);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bt-pdm-sum small {
+  color: var(--bt-ink-3);
+  font-size: 10.5px;
+  line-height: 1.25;
+}
+
+.bt-pdm-policy {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0 0 8px;
+  padding: 7px 9px;
+  border: 1px solid var(--bt-line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bt-info) 6%, transparent);
+  color: var(--bt-ink-2);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.bt-pdm-policy svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--bt-info);
+}
+
+.bt-pdm-policy span {
+  flex: 1;
+}
+
+.bt-pdm-policy button {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--bt-info);
+  font: 650 11.5px/1.4 inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.bt-pdm-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bt-pdm-item {
+  display: grid;
+  gap: 6px;
+  padding: 9px 10px 10px;
+  border: 1px solid var(--bt-line);
+  border-left: 3px solid var(--bt-warn);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bt-warn) 4%, transparent);
+}
+
+.bt-pdm-item.tone-down {
+  border-left-color: var(--bt-down);
+  background: color-mix(in srgb, var(--bt-down) 4%, transparent);
+}
+
+.bt-pdm-item.tone-ok {
+  border-left-color: var(--bt-ok);
+  background: color-mix(in srgb, var(--bt-ok) 5%, transparent);
+}
+
+.bt-pdm-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.bt-pdm-name {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.bt-pdm-name b {
+  color: var(--bt-ink);
+  font: 700 12.5px/1.3 var(--display, inherit);
+}
+
+.bt-pdm-name small {
+  color: var(--bt-ink-3);
+  font-size: 10.5px;
+}
+
+.bt-pdm-rul {
+  display: grid;
+  flex: none;
+  justify-items: end;
+  gap: 1px;
+}
+
+.bt-pdm-rul b {
+  color: var(--bt-warn);
+  font: 750 15px/1.1 var(--display, inherit);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bt-pdm-item.tone-down .bt-pdm-rul b {
+  color: var(--bt-down);
+}
+
+.bt-pdm-item.tone-ok .bt-pdm-rul b {
+  color: var(--bt-ok);
+}
+
+.bt-pdm-rul small {
+  color: var(--bt-ink-3);
+  font-size: 10px;
+}
+
+.bt-pdm-reading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 10px;
+  color: var(--bt-ink-3);
+  font-size: 11px;
+}
+
+.bt-pdm-reading b {
+  color: var(--bt-ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.bt-pdm-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.bt-pdm-limit {
+  stroke: var(--bt-down);
+  stroke-dasharray: 4 3;
+  stroke-width: 1.2;
+  opacity: 0.75;
+  vector-effect: non-scaling-stroke;
+}
+
+.bt-pdm-band {
+  fill: var(--bt-warn);
+  opacity: 0.14;
+}
+
+.bt-pdm-past {
+  fill: none;
+  stroke: var(--bt-info);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.bt-pdm-fc {
+  fill: none;
+  stroke: var(--bt-warn);
+  stroke-dasharray: 5 3;
+  stroke-width: 1.8;
+  vector-effect: non-scaling-stroke;
+}
+
+.bt-pdm-now {
+  stroke: var(--bt-ink-3);
+  stroke-width: 1;
+  opacity: 0.45;
+  vector-effect: non-scaling-stroke;
+}
+
+.bt-pdm-dot {
+  fill: var(--bt-info);
+}
+
+.bt-pdm-fail {
+  fill: var(--bt-down);
+  stroke: var(--bt-glass-2, #fff);
+  stroke-width: 1.5;
+}
+
+.bt-pdm-t {
+  fill: var(--bt-ink-3);
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bt-pdm-t.is-limit {
+  fill: var(--bt-down);
+  font-weight: 650;
+}
+
+.bt-pdm-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+}
+
+.bt-pdm-facts div {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.bt-pdm-facts dt {
+  overflow: hidden;
+  color: var(--bt-ink-3);
+  font-size: 10px;
+  line-height: 1.25;
+}
+
+.bt-pdm-facts dd {
+  margin: 0;
+  color: var(--bt-ink);
+  font: 700 12px/1.25 var(--display, inherit);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bt-pdm-plan {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  color: var(--bt-ink-2);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.bt-pdm-plan svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--bt-ink-3);
+}
+
+.bt-pdm-status {
+  margin: 0;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--bt-ink-3) 9%, transparent);
+  color: var(--bt-ink-2);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.bt-pdm-status.tone-ok {
+  background: color-mix(in srgb, var(--bt-ok) 11%, transparent);
+  color: var(--bt-ok);
+  font-weight: 650;
+}
+
+.bt-pdm-status.tone-info {
+  background: color-mix(in srgb, var(--bt-info) 10%, transparent);
+  color: var(--bt-info);
+  font-weight: 650;
+}
+
+.bt-pdm-status.tone-warn {
+  background: color-mix(in srgb, var(--bt-warn) 12%, transparent);
+  color: var(--bt-ink);
+}
+
+.bt-pdm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bt-pdm-actions:empty {
+  display: none;
+}
+
+.bt-pdm-ok {
+  margin-top: 9px;
+}
+
+.bt-pdm-ok small {
+  color: var(--bt-ink-3);
+  font-size: 10.5px;
+  font-weight: 650;
+}
+
+.bt-pdm-ok ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 5px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bt-pdm-ok li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border: 1px solid var(--bt-line);
+  border-radius: 999px;
+  color: var(--bt-ink-2);
+  font-size: 10.5px;
+}
+
+.bt-pdm-ok li i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--bt-ok);
+}
+
+.bt-pdm-ok li b {
+  color: var(--bt-ink-3);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}

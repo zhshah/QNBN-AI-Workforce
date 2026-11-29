@@ -1,0 +1,745 @@
+/* The industries' 3D digital twins (offshore platform, hospital, ATM): hotspots in 3D and the twin lab. */
+
+.tw-spot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #eaf3ff;
+  font: 600 11.5px/1.2 "Segoe UI", system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  transform: translateY(-2px);
+}
+.tw-spot i {
+  position: relative;
+  display: block;
+  width: 11px;
+  height: 11px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: #2ee6a8;
+  box-shadow: 0 0 0 3px rgb(46 230 168 / 0.22), 0 2px 6px rgb(0 0 0 / 0.5);
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+/* A healthy asset is a quiet dot, so the ones in alarm stand out (and a crowded campus stays readable). */
+.tw-spot:not(.is-loud) i {
+  width: 8px;
+  height: 8px;
+  border-width: 1.5px;
+  opacity: 0.78;
+  box-shadow: 0 0 0 2px rgb(46 230 168 / 0.18), 0 1px 4px rgb(0 0 0 / 0.45);
+}
+.tw-spot:not(.is-loud):hover i {
+  opacity: 1;
+}
+.tw-spot.is-warn i {
+  background: #ffb020;
+  box-shadow: 0 0 0 3px rgb(255 176 32 / 0.25), 0 2px 6px rgb(0 0 0 / 0.5);
+}
+.tw-spot.is-alarm i {
+  background: #ff3b5c;
+  box-shadow: 0 0 0 3px rgb(255 59 92 / 0.3), 0 2px 6px rgb(0 0 0 / 0.5);
+}
+.tw-spot.is-alarm i::after,
+.tw-spot.is-warn i::after {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  color: #ff3b5c;
+  animation: tw-ping 1.6s ease-out infinite;
+}
+.tw-spot.is-warn i::after {
+  color: #ffb020;
+}
+.tw-spot span {
+  padding: 4px 9px;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 999px;
+  background: rgb(8 16 32 / 0.82);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 6px 18px -8px rgb(0 0 0 / 0.7);
+}
+.tw-spot.is-alarm span {
+  border-color: rgb(255 59 92 / 0.6);
+  background: rgb(60 8 20 / 0.85);
+}
+.tw-spot.is-warn span {
+  border-color: rgb(255 176 32 / 0.55);
+  background: rgb(52 34 4 / 0.85);
+}
+.tw-spot.is-selected i {
+  width: 15px;
+  height: 15px;
+}
+.tw-spot:hover i {
+  transform: scale(1.25);
+}
+@keyframes tw-ping {
+  from {
+    opacity: 0.9;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tw-spot i::after {
+    animation: none;
+  }
+}
+
+/* ---------- the twin lab (twin-lab.html, development only) ---------- */
+.tw-lab {
+  position: fixed;
+  inset: 0;
+  background: #0b1220;
+  color: #eaf3ff;
+  font: 13px/1.4 "Segoe UI", system-ui, sans-serif;
+}
+.tw-lab canvas {
+  display: block;
+}
+.tw-lab-bar {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+.tw-lab-bar > * {
+  pointer-events: auto;
+}
+.tw-lab-bar b {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgb(8 16 32 / 0.8);
+}
+.tw-lab-bar button,
+.tw-lab-bar select {
+  padding: 5px 9px;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 7px;
+  background: rgb(8 16 32 / 0.75);
+  color: #eaf3ff;
+  font: inherit;
+  cursor: pointer;
+}
+.tw-lab-bar button[aria-pressed="true"] {
+  border-color: #38e1ff;
+  background: rgb(56 225 255 / 0.2);
+}
+.tw-lab-error {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #ff8a96;
+}
+.tw-lab-info {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 40;
+  max-width: 420px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgb(8 16 32 / 0.82);
+  font-size: 12px;
+}
+
+/* ---------- the twin page (EditionTwin3D.jsx), on the network twin's glass panels (../network/network.css) ---------- */
+/* The scene's code could not be loaded: the reason and a retry. */
+.etw-failed {
+  grid-auto-flow: row;
+  align-content: center;
+  gap: 12px;
+  text-align: center;
+}
+.etw-failed p {
+  max-width: 520px;
+  margin: 0;
+}
+/* The canvas is a stacking context of its own, so the hotspots' labels never come over the glass panels. */
+.etw-canvas {
+  isolation: isolate;
+}
+.etw .ntw-left {
+  bottom: 112px;
+  width: 286px;
+}
+.etw .ntw-right {
+  bottom: 112px;
+  width: 360px;
+}
+.etw .ntw-dock {
+  bottom: 14px;
+}
+.etw-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  grid-auto-flow: column;
+  gap: 10px;
+  background: radial-gradient(ellipse at 50% 45%, #10264a, #050b16 75%);
+  color: #cfe3ff;
+  font-size: 14px;
+}
+.etw-kpis {
+  flex-wrap: wrap;
+}
+.etw-kpi {
+  gap: 10px;
+}
+.etw-kpi b em {
+  color: var(--muted);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 600;
+}
+.etw-spark polyline {
+  stroke: #38e1ff;
+}
+.etw-spark.is-warn polyline {
+  stroke: #ffb020;
+}
+.etw-spark.is-alarm polyline {
+  stroke: #ff3b5c;
+}
+
+/* the assets, by zone */
+.etw-assets {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.etw-zones {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.etw-zone > small {
+  display: block;
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.etw-zone ul {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.etw-asset {
+  display: grid;
+  grid-template-columns: 10px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  padding: 5px 7px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.etw-asset:hover,
+.etw-asset.is-selected {
+  background: rgb(255 255 255 / 0.07);
+}
+.etw-asset > i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2ee6a8;
+}
+.etw-asset.is-warn > i {
+  background: #ffb020;
+  box-shadow: 0 0 8px #ffb020;
+}
+.etw-asset.is-alarm > i {
+  background: #ff3b5c;
+  box-shadow: 0 0 9px #ff3b5c;
+  animation: etw-blink 1.2s ease-in-out infinite;
+}
+.etw-asset > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.etw-asset > em {
+  color: var(--muted);
+  font-size: 11px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.etw-asset > em.is-warn {
+  color: #ffc35a;
+}
+.etw-asset > em.is-alarm {
+  color: #ff8a9b;
+}
+@keyframes etw-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* the selected asset */
+.etw-detail > * + * {
+  margin-top: 10px;
+}
+.etw-kind {
+  color: #38e1ff;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.etw-ok {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: #8ff7c3;
+  font-size: 12px;
+}
+.etw-alarm {
+  padding: 8px 10px;
+  border-left: 3px solid #ffb020;
+  border-radius: var(--radius-sm);
+  background: rgb(255 176 32 / 0.07);
+  font-size: 11.5px;
+}
+.etw-alarm.is-critical {
+  border-left-color: #ff3b5c;
+  background: rgb(255 59 92 / 0.1);
+}
+.etw-alarm.is-major {
+  border-left-color: #ff7a1a;
+  background: rgb(255 122 26 / 0.09);
+}
+.etw-alarm p {
+  margin: 0 0 5px;
+  line-height: 1.4;
+}
+.etw-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  color: #cfe0f7;
+  font-size: 10.5px;
+}
+.etw-steps time {
+  margin-right: 4px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.etw-sensors {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.etw-sensors li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 8px;
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-sm);
+  background: rgb(255 255 255 / 0.03);
+}
+.etw-sensors li.is-warn {
+  border-color: rgb(255 176 32 / 0.5);
+}
+.etw-sensors li.is-alarm {
+  border-color: rgb(255 59 92 / 0.6);
+  background: rgb(255 59 92 / 0.08);
+}
+.etw-sensors small {
+  display: block;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.etw-sensors b {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.etw-sensors b em {
+  color: var(--muted);
+  font-size: 10.5px;
+  font-style: normal;
+  font-weight: 600;
+}
+.etw-sensors li.is-warn b {
+  color: #ffc35a;
+}
+.etw-sensors li.is-alarm b {
+  color: #ff8a9b;
+}
+.etw-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.etw .ntw-btn.etw-primary {
+  border-color: rgb(56 225 255 / 0.55);
+  background: rgb(56 225 255 / 0.12);
+  color: #bff4ff;
+}
+
+/* the live alarms and the agents at work */
+.etw-alarms {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.etw-alarms li {
+  border-left: 3px solid #ffb020;
+  border-radius: var(--radius-sm);
+  background: rgb(255 176 32 / 0.07);
+}
+.etw-alarms li.is-critical {
+  border-left-color: #ff3b5c;
+  background: rgb(255 59 92 / 0.1);
+}
+.etw-alarms li.is-major {
+  border-left-color: #ff7a1a;
+  background: rgb(255 122 26 / 0.09);
+}
+.etw-alarms button {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 9px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.etw-alarms .aur-badge {
+  flex: none;
+}
+.etw-alarm-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.etw-alarm-text b {
+  font-size: 12px;
+}
+.etw-alarm-text small {
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+.etw-alarm-text .etw-now {
+  color: #cfe0f7;
+}
+.etw-alarms time {
+  flex: none;
+  color: var(--muted);
+  font-size: 10.5px;
+}
+.etw-sub {
+  margin-top: 12px !important;
+}
+.etw-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.etw-feed li {
+  display: grid;
+  grid-template-columns: 38px 14px 1fr;
+  gap: 6px;
+  align-items: start;
+  color: #d7e5f8;
+  font-size: 11px;
+  line-height: 1.38;
+}
+.etw-feed time {
+  color: var(--muted);
+}
+.etw-feed svg {
+  margin-top: 1px;
+  color: #6fc8ff;
+}
+.etw-feed li.is-raised svg {
+  color: #ff5a6a;
+}
+.etw-feed li.is-cleared svg,
+.etw-feed li.is-approved svg {
+  color: #3dff9a;
+}
+
+/* the ATM picker */
+.etw-subject select {
+  max-width: 280px;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.etw-subject select option {
+  background: #0b1626;
+  color: #e6eefb;
+}
+
+/* a real alarm (raised here, by a monitoring system or the Showcase): its mission, and "Raise it for real" */
+.etw-alarm.is-real {
+  box-shadow: inset 0 0 0 1px rgb(255 59 92 / 0.45), 0 0 18px -6px rgb(255 59 92 / 0.7);
+}
+.etw-real {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: #ff8a9b;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.etw-real svg {
+  animation: etw-blink 1.2s ease-in-out infinite;
+}
+.etw-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #bff4ff;
+  font: inherit;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+}
+.etw-link:hover {
+  text-decoration: underline;
+}
+.etw-ok.is-restored {
+  padding: 7px 9px;
+  border-left: 3px solid #3dff9a;
+  border-radius: var(--radius-sm);
+  background: rgb(61 255 154 / 0.08);
+  line-height: 1.4;
+}
+.etw .ntw-btn.etw-danger {
+  border-color: rgb(255 59 92 / 0.6);
+  background: rgb(255 59 92 / 0.14);
+  color: #ffd2d9;
+}
+.etw .ntw-btn.etw-danger:hover:not(:disabled) {
+  background: rgb(255 59 92 / 0.26);
+}
+.etw-raise {
+  font-size: 11.5px;
+}
+.etw-raise.is-confirm {
+  padding: 9px 10px;
+  border: 1px solid rgb(255 59 92 / 0.45);
+  border-radius: var(--radius-sm);
+  background: rgb(255 59 92 / 0.08);
+}
+.etw-raise.is-confirm p {
+  margin: 0 0 7px;
+  line-height: 1.4;
+}
+.etw-raise.is-sent {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: #ffc35a;
+}
+.etw-raise-error {
+  margin: 6px 0 0;
+  color: #ff8a9b;
+}
+.etw-real-dot {
+  margin-right: 5px;
+  color: #ff5a6a;
+  vertical-align: -1px;
+  animation: etw-blink 1.2s ease-in-out infinite;
+}
+.etw-alarms li.is-real {
+  box-shadow: inset 0 0 0 1px rgb(255 59 92 / 0.5);
+}
+.etw-feed li.is-real span {
+  color: #ffe0e5;
+}
+.etw .ntw-chips .etw-raise-chip {
+  color: #ff9aa9;
+}
+.etw .ntw-chips .etw-raise-chip[aria-pressed="true"] {
+  background: rgb(255 59 92 / 0.2);
+  color: #ffd2d9;
+}
+.etw-raises {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  width: 380px;
+  max-height: 360px;
+  overflow: auto;
+}
+.etw-raises > p {
+  margin: 4px 0 8px;
+  font-size: 11.5px;
+}
+.etw-raises ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.etw-raises button {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-sm);
+  background: rgb(255 255 255 / 0.03);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.etw-raises button:hover {
+  border-color: rgb(255 59 92 / 0.55);
+  background: rgb(255 59 92 / 0.08);
+}
+.etw-raises b,
+.etw-raises small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.etw-raises small {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 11px;
+}
+@keyframes etw-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .etw-real svg,
+  .etw-real-dot {
+    animation: none;
+  }
+}
+
+/* the light theme: the panels follow network.css's daylight glass */
+:root[data-theme="light"] .etw-veil {
+  background: radial-gradient(ellipse at 50% 45%, #f7fafd, #e2e9f2 75%);
+  color: #334155;
+}
+:root[data-theme="light"] :is(.etw-alarm-text .etw-now, .etw-feed li, .etw-steps) {
+  color: #334155;
+}
+:root[data-theme="light"] .etw-kind {
+  color: #0369a1;
+}
+:root[data-theme="light"] .etw-ok {
+  color: #047857;
+}
+:root[data-theme="light"] .etw .ntw-btn.etw-primary {
+  border-color: rgb(2 132 199 / 0.45);
+  background: rgb(2 132 199 / 0.08);
+  color: #0369a1;
+}
+:root[data-theme="light"] :is(.etw-asset:hover, .etw-asset.is-selected) {
+  background: rgb(15 23 42 / 0.05);
+}
+:root[data-theme="light"] .etw-sensors li {
+  background: rgb(15 23 42 / 0.02);
+}
+:root[data-theme="light"] .etw-subject select option {
+  background: #ffffff;
+  color: #0f172a;
+}
+:root[data-theme="light"] .etw-real,
+:root[data-theme="light"] .etw-raise-error {
+  color: #be123c;
+}
+:root[data-theme="light"] .etw-link {
+  color: #0369a1;
+}
+:root[data-theme="light"] .etw .ntw-btn.etw-danger {
+  border-color: rgb(225 29 72 / 0.5);
+  background: rgb(225 29 72 / 0.08);
+  color: #be123c;
+}
+:root[data-theme="light"] .etw-raise.is-sent {
+  color: #b45309;
+}
+:root[data-theme="light"] .etw-feed li.is-real span {
+  color: #881337;
+}
+:root[data-theme="light"] .etw .ntw-chips .etw-raise-chip {
+  color: #be123c;
+}
+:root[data-theme="light"] .etw-raises button {
+  background: rgb(15 23 42 / 0.02);
+}

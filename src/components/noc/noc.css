@@ -1,0 +1,81 @@
+/* The NOC and Network planning pages' frame (their tabs reuse the home page's tab bar). */
+.noc-page .ht-bar {
+  justify-content: space-between;
+}
+
+.noc-page .dz-tabs {
+  flex-wrap: wrap;
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+/* Network planning's seven tabs keep one row on a laptop screen: their sub-lines go first. */
+@container hotel-today (max-width: 1440px) {
+  .plan-page .dz-tabs small {
+    display: none;
+  }
+}
+
+/* The NOC's eleven tabs (the Alert centre first) wrap to two rows beside the actions: their sub-lines go first. */
+@container hotel-today (max-width: 1440px) {
+  .noc-page .dz-tabs small {
+    display: none;
+  }
+}
+
+.noc-page .ht-bar {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+
+.noc-page .dz-tabs {
+  flex: 1 1 auto;
+}
+
+.noc-page .noc-actions {
+  flex: none;
+  padding-top: 4px;
+}
+
+.noc-page .noc-actions > * {
+  white-space: nowrap;
+}
+
+@container hotel-today (max-width: 1440px) {
+  .noc-page .dz-tabs button {
+    padding: 7px 10px 7px 9px;
+    gap: 6px;
+  }
+  .noc-page .dz-tabs strong {
+    font-size: 13px;
+  }
+}
+
+.noc-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.noc-actions .dg-open,
+.noc-wall-btn {
+  margin-left: 0;
+}
+
+/* The overview's note and the actions share the bar's right side. */
+.ht-bar .ht-note + .noc-actions {
+  margin-left: 12px;
+}
+
+.noc-otdr-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 14px;
+}
+
+@container hotel-today (max-width: 1100px) {
+  .noc-otdr-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

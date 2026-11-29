@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Al Thuraya · AI concierge in Dynamics 365</title>
+<style>
+  :root { --navy: #0c192d; --navy-2: #13294a; --steel: #a9bad3; --gold: #d4b06a; --gold-2: #a8864a; --ivory: #f6f1e7; --ok: #3fbf7f; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; background: transparent; }
+  .hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 18px; height: 100%; min-height: 300px; padding: 16px 18px; border-radius: 10px; color: var(--ivory); background: radial-gradient(120% 140% at 15% -20%, #1d3a63 0%, var(--navy) 55%, #060d19 100%); overflow: hidden; }
+  .hero::after { content: ""; position: absolute; inset: auto -60px -80px auto; width: 300px; height: 300px; border-radius: 50%; background: radial-gradient(circle, rgba(212, 176, 106, 0.16), transparent 70%); pointer-events: none; }
+  .head { display: flex; align-items: center; gap: 12px; }
+  .head img { width: 46px; height: 46px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(212, 176, 106, 0.5); }
+  .kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); }
+  h1 { margin: 2px 0 0; font: 600 21px/1.2 Georgia, "Times New Roman", serif; color: var(--ivory); }
+  .sub { margin: 8px 0 12px; max-width: 900px; font-size: 12.5px; line-height: 1.45; color: var(--steel); }
+  .flow { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .flow span { display: inline-flex; align-items: center; padding: 3px 9px; border: 1px solid rgba(169, 186, 211, 0.28); border-radius: 999px; font-size: 11px; font-weight: 600; color: #dfe6f0; background: rgba(255, 255, 255, 0.04); }
+  .flow span.on { border-color: rgba(212, 176, 106, 0.6); color: var(--gold); }
+  .flow i { color: var(--gold-2); font-style: normal; font-size: 11px; align-self: center; }
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .tile { padding: 10px 12px; border: 1px solid rgba(169, 186, 211, 0.18); border-radius: 9px; background: rgba(255, 255, 255, 0.05); cursor: pointer; transition: border-color 0.2s, background 0.2s; }
+  .tile:hover, .tile:focus-visible { border-color: rgba(212, 176, 106, 0.55); background: rgba(255, 255, 255, 0.08); outline: none; }
+  .tile b { display: block; font: 600 23px/1.1 "Segoe UI Variable Display", "Segoe UI", sans-serif; color: #fff; font-variant-numeric: tabular-nums; }
+  .tile b.gold { color: var(--gold); }
+  .tile span { display: block; margin-top: 3px; font-size: 11.5px; font-weight: 600; color: #e7ecf3; }
+  .tile small { display: block; margin-top: 2px; font-size: 10.5px; color: var(--steel); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .feed { position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 0; padding: 12px 12px 8px; border: 1px solid rgba(169, 186, 211, 0.18); border-radius: 9px; background: rgba(6, 13, 25, 0.45); }
+  .feed h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 0 rgba(63, 191, 127, 0.6); animation: pulse 2s infinite; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 8px rgba(63, 191, 127, 0); } 100% { box-shadow: 0 0 0 0 rgba(63, 191, 127, 0); } }
+  .feed ol { flex: 1; min-height: 0; margin: 0; padding: 0; list-style: none; overflow-y: auto; }
+  .feed li { padding: 6px 4px; border-top: 1px solid rgba(169, 186, 211, 0.12); cursor: pointer; }
+  .feed li:first-child { border-top: 0; }
+  .feed li:hover { background: rgba(255, 255, 255, 0.04); }
+  .feed li strong { display: block; font-size: 12px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .feed li span { display: block; font-size: 11px; color: var(--steel); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .feed .when { color: var(--gold); }
+  .foot { margin-top: 6px; font-size: 10.5px; color: rgba(169, 186, 211, 0.75); }
+  .error { color: #f2b8b5; }
+  @media (max-width: 1100px) { .hero { grid-template-columns: 1fr; } .feed { display: none; } .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
+</style>
+</head>
+<body>
+<div class="hero">
+  <div>
+    <div class="head">
+      <img src="emblem.png" alt="" />
+      <div>
+        <div class="kicker">Al Thuraya Grand Hotel &amp; Resorts</div>
+        <h1>The AI concierge, working inside Dynamics 365 Customer Service</h1>
+      </div>
+    </div>
+    <p class="sub">Every booking, conversation and mission the hotel's AI agents handle on Azure arrives here as it happens: bookings in the GuestBooking table, missions as cases that resolve themselves, conversations on the guest's timeline, and guests the AI hands to a person in the Guest Relations queue. Notes the team writes here reach the AI agents within a minute.</p>
+    <div class="flow" aria-label="How the data flows">
+      <span>Guest: phone, WhatsApp, SMS, lobby avatar</span><i>→</i><span>AI agents on Azure</span><i>→</i><span class="on">Dynamics 365 Customer Service</span><i>→</i><span>Microsoft Fabric analytics</span>
+    </div>
+    <div class="tiles" id="tiles"></div>
+  </div>
+  <aside class="feed" aria-live="polite">
+    <h2><span class="dot" aria-hidden="true"></span>Live from the AI concierge app</h2>
+    <ol id="feed"></ol>
+    <div class="foot" id="foot">Connecting…</div>
+  </aside>
+</div>
+<script>
+  "use strict";
+  const API = "/api/data/v9.2/";
+  // Filled in from server/guestbooking.js when scripts/d365-dashboard.js uploads this page.
+  const LIVE = Number("{{SOURCE_LIVE}}");
+  const CHECKED_IN = Number("{{STATUS_CHECKED_IN}}");
+  const KIOSK = Number("{{CHECK_IN_KIOSK}}");
+  const HEADERS = { Accept: "application/json", "OData-MaxVersion": "4.0", "OData-Version": "4.0", Prefer: 'odata.include-annotations="OData.Community.Display.V1.FormattedValue"' };
+
+  async function get(path) {
+    const response = await fetch(API + path, { headers: HEADERS, credentials: "same-origin" });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return response.json();
+  }
+  const count = (set, id, filter) => get(`${set}?$select=${id}&$filter=${encodeURIComponent(filter)}&$count=true&$top=1`).then((r) => r["@odata.count"] ?? 0);
+  const whole = (n) => (n == null ? "–" : Number(n).toLocaleString("en-US"));
+  const qar = (n) => (n == null ? "–" : n >= 1e6 ? `QAR ${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `QAR ${Math.round(n / 1e3).toLocaleString("en-US")}K` : `QAR ${Math.round(n)}`);
+  const ago = (iso) => {
+    const minutes = Math.round((Date.now() - Date.parse(iso)) / 60000);
+    if (minutes < 1) return "just now";
+    if (minutes < 60) return `${minutes} min ago`;
+    const hours = Math.round(minutes / 60);
+    return hours < 24 ? `${hours} h ago` : new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  };
+  const HANDOFFS = "(startswith(thur_missionid,'T-') or startswith(thur_missionid,'HT-'))";
+  const MISSIONS = "startswith(thur_missionid,'WF-')";
+
+  function open(entity, id) {
+    const xrm = window.parent && window.parent.Xrm;
+    if (xrm && xrm.Navigation) xrm.Navigation.openForm({ entityName: entity, entityId: id });
+    else window.open(`/main.aspx?pagetype=entityrecord&etn=${entity}&id=${id}`, "_blank", "noopener");
+  }
+  function openList(entity) {
+    const xrm = window.parent && window.parent.Xrm;
+    if (xrm && xrm.Navigation) xrm.Navigation.navigateTo({ pageType: "entitylist", entityName: entity });
+  }
+
+  function tile(value, label, note, entity, gold) {
+    const el = document.createElement("div");
+    el.className = "tile";
+    el.tabIndex = 0;
+    el.setAttribute("role", "button");
+    const b = document.createElement("b");
+    b.textContent = value;
+    if (gold) b.className = "gold";
+    const span = document.createElement("span");
+    span.textContent = label;
+    const small = document.createElement("small");
+    small.textContent = note;
+    el.append(b, span, small);
+    el.title = `${label}: ${note}`;
+    const go = () => openList(entity);
+    el.addEventListener("click", go);
+    el.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), go()));
+    return el;
+  }
+
+  function feedItem(title, detail, at, entity, id) {
+    const li = document.createElement("li");
+    const strong = document.createElement("strong");
+    strong.textContent = title;
+    const span = document.createElement("span");
+    const when = document.createElement("b");
+    when.className = "when";
+    when.textContent = ago(at);
+    span.append(when, document.createTextNode(` · ${detail}`));
+    li.append(strong, span);
+    li.tabIndex = 0;
+    li.addEventListener("click", () => open(entity, id));
+    li.addEventListener("keydown", (e) => e.key === "Enter" && open(entity, id));
+    return li;
+  }
+
+  async function refresh() {
+    const foot = document.getElementById("foot");
+    try {
+      const [bookings, inHouse, arrivals, kiosk, checkedIn, value, missions, resolved, waiting, calls, chats, guests, live, qarRate] = await Promise.all([
+        count("cr9ef_guestbookings", "cr9ef_guestbookingid", "statecode eq 0"),
+        count("cr9ef_guestbookings", "cr9ef_guestbookingid", `cr9ef_bookingstatus eq ${CHECKED_IN}`),
+        count("cr9ef_guestbookings", "cr9ef_guestbookingid", "Microsoft.Dynamics.CRM.Today(PropertyName='cr9ef_arrivaldate')"),
+        count("cr9ef_guestbookings", "cr9ef_guestbookingid", `cr9ef_checkinmethod eq ${KIOSK}`),
+        count("cr9ef_guestbookings", "cr9ef_guestbookingid", "cr9ef_checkinmethod ne null"),
+        get("cr9ef_guestbookings?$apply=filter(statecode eq 0)/aggregate(cr9ef_totalvalue with sum as total,cr9ef_airevenue with sum as ai)").then((r) => r.value[0] ?? {}),
+        count("incidents", "incidentid", MISSIONS),
+        count("incidents", "incidentid", `${MISSIONS} and statecode eq 1`),
+        count("incidents", "incidentid", `${HANDOFFS} and statecode eq 0`),
+        count("phonecalls", "activityid", "thur_conversationid ne null"),
+        count("tasks", "activityid", "thur_conversationid ne null"),
+        count("contacts", "contactid", "thur_guestid ne null"),
+        get(`cr9ef_guestbookings?$select=cr9ef_name,cr9ef_bookingstatus,cr9ef_roomtype,cr9ef_roomnumber,cr9ef_syncedon,cr9ef_appupdatedby&$filter=cr9ef_recordsource eq ${LIVE} and cr9ef_syncedon ne null&$orderby=cr9ef_syncedon desc&$top=8`).then((r) => r.value),
+        // Dataverse adds up money in the environment's base currency: back to Qatari riyals.
+        get("transactioncurrencies?$select=exchangerate&$filter=isocurrencycode eq 'QAR'").then((r) => r.value[0]?.exchangerate ?? 1),
+      ]);
+      const cases = await get(`incidents?$select=title,ticketnumber,createdon,modifiedon,statecode&$filter=${encodeURIComponent(`(${MISSIONS} or ${HANDOFFS}) and modifiedon ge ${new Date(Date.now() - 2 * 86400000).toISOString()}`)}&$orderby=modifiedon desc&$top=6`).then((r) => r.value).catch(() => []);
+      const tiles = document.getElementById("tiles");
+      tiles.replaceChildren(
+        tile(whole(bookings), "Guest bookings", `${whole(inHouse)} in house · ${whole(arrivals)} arriving today`, "cr9ef_guestbooking"),
+        tile(qar(value.total * qarRate), "Stay value on the books", "Rooms, spa, dining and transfers", "cr9ef_guestbooking"),
+        tile(qar(value.ai * qarRate), "Sold by the AI concierge", "Upgrades, extensions and extras", "cr9ef_guestbooking", true),
+        tile(whole(kiosk), "Passport self check-ins", `${checkedIn ? Math.round((kiosk / checkedIn) * 100) : 0}% of check-ins, at the lobby avatar`, "cr9ef_guestbooking"),
+        tile(whole(missions), "AI mission cases", `${whole(resolved)} resolved by the AI agents`, "incident", true),
+        tile(whole(waiting), "Hand-offs waiting", "Guest Relations queue: call back", "incident"),
+        tile(whole(calls + chats), "AI conversations logged", `${whole(calls)} calls · ${whole(chats)} chats on timelines`, "phonecall"),
+        tile(whole(guests), "Guests in Customer Service", "Contacts with their hotel stay", "contact"),
+      );
+      const items = [
+        ...live.map((r) => ({ at: r.cr9ef_syncedon, title: r.cr9ef_name, detail: `${r["cr9ef_bookingstatus@OData.Community.Display.V1.FormattedValue"] ?? ""}${r.cr9ef_roomnumber ? `, room ${r.cr9ef_roomnumber}` : ""} · ${r.cr9ef_appupdatedby ?? "AI concierge app"}`, entity: "cr9ef_guestbooking", id: r.cr9ef_guestbookingid })),
+        ...cases.map((c) => ({ at: c.modifiedon, title: c.title, detail: `Case ${c.ticketnumber} · ${c.statecode === 1 ? "resolved" : c.statecode === 2 ? "cancelled" : "open"}`, entity: "incident", id: c.incidentid })),
+      ].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 10);
+      const feed = document.getElementById("feed");
+      feed.replaceChildren(...items.map((i) => feedItem(i.title, i.detail, i.at, i.entity, i.id)));
+      foot.textContent = `Synced by the AI concierge app's managed identity · updated ${new Date().toLocaleTimeString("en-GB")}`;
+      foot.classList.remove("error");
+    } catch (error) {
+      foot.textContent = `Could not read Dynamics 365 (${error.message}); retrying…`;
+      foot.classList.add("error");
+    }
+  }
+  refresh();
+  setInterval(refresh, 20000);
+</script>
+</body>
+</html>

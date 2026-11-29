@@ -1,0 +1,50 @@
+/* Signed in, but no role yet: one calm card in the middle of the page (src/components/access/NoAccess.jsx). */
+.noaccess {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--canvas, #f3f6fa);
+}
+
+.noaccess-card {
+  width: min(520px, 100%);
+  padding: 32px;
+  border: 1px solid var(--line, #d9e0ea);
+  border-radius: var(--radius-lg, 16px);
+  background: var(--surface, #fff);
+  box-shadow: var(--shadow, 0 10px 30px rgb(0 0 0 / 0.08));
+  color: var(--ink, #10233f);
+}
+
+.noaccess-mark {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 18px;
+  border-radius: 14px;
+  background: var(--brand, #0b2a55);
+  color: #fff;
+}
+
+.noaccess-card h1 {
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+
+.noaccess-card p {
+  margin: 0 0 20px;
+  color: var(--ink-3, #5b6b82);
+  line-height: 1.55;
+}
+
+.noaccess-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.noaccess-actions a {
+  text-decoration: none;
+}

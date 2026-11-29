@@ -1,0 +1,287 @@
+/* The edition kit's pages (src/components/edition): an industry edition's home page, operations board and Dynamics 365
+   records, in the same design as QNBN's (qnbn.css, networkOverview.css); only what those do not have is here. */
+
+.ed-muted {
+  color: var(--ink-3, #6b7280);
+}
+
+.ed-num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------- tables: the board's sections and the records list ---------- */
+.ed-table-wrap {
+  overflow-x: auto;
+}
+
+.ed-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+
+.ed-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line, #e5e7eb);
+  background: var(--card, #fff);
+  color: var(--ink-3, #6b7280);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ed-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line-2, #f1f2f6);
+  color: var(--ink-2, #374151);
+  vertical-align: middle;
+}
+
+.ed-table td:first-child {
+  color: var(--ink, #111827);
+  font-weight: 600;
+}
+
+.ed-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.ed-table.is-records tbody tr {
+  cursor: pointer;
+  transition: background var(--dur-fast, 120ms) ease;
+}
+
+.ed-table.is-records tbody tr:hover,
+.ed-table.is-records tbody tr:focus-visible {
+  background: var(--surface-hover, #f5f5ff);
+  outline: none;
+}
+
+.ed-table.is-records tbody tr.is-selected {
+  background: var(--surface-selected, #ecebfe);
+}
+
+/* ---------- the operations board ---------- */
+.ed-board {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ed-board-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 14px;
+}
+
+.ed-board-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+}
+
+.ed-board-flow .net-flow {
+  flex: 1;
+  min-height: 190px;
+}
+
+.ed-board-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ed-board-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  min-width: 0;
+}
+
+/* ---------- the records' drawer ---------- */
+.ed-drawer-title {
+  margin: 2px 0 12px;
+  font-size: 17px;
+  line-height: 1.3;
+}
+
+.ed-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+  margin: 0;
+}
+
+.ed-fields > div {
+  min-width: 0;
+}
+
+.ed-fields dt {
+  color: var(--ink-3, #6b7280);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ed-fields dd {
+  margin: 2px 0 0;
+  color: var(--ink, #111827);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.ed-related-head {
+  margin: 18px 0 8px;
+  font-size: 13px;
+}
+
+.ed-related {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ed-related button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--line, #e5e7eb);
+  border-radius: calc(10px * var(--radius-scale, 1));
+  background: var(--surface-2, #f8f9fc);
+  color: var(--ink-2, #374151);
+  font: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ed-related button:hover {
+  border-color: var(--accent, #4b3bef);
+  color: var(--ink, #111827);
+}
+
+.ed-related button svg {
+  margin-left: auto;
+  flex: none;
+}
+
+@media (max-width: 1100px) {
+  .ed-board-top,
+  .ed-board-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- the live operation: alarms being worked and what the agents just did ---------- */
+.ed-alarm .xo-row-main {
+  gap: 3px;
+}
+
+.ed-alarm .ed-alarm-now {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-2, #374151);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ed-alarm .ed-alarm-now .aur-badge {
+  flex: none;
+  font-size: 10.5px;
+}
+
+.ed-alarm.is-critical {
+  box-shadow: inset 3px 0 0 var(--bad, #e11d48);
+}
+
+.ed-alarm.is-major {
+  box-shadow: inset 3px 0 0 var(--warn, #f59e0b);
+}
+
+.ed-feed-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 372px;
+  margin: 0;
+  padding: 2px 0 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.ed-feed-item {
+  display: grid;
+  grid-template-columns: 42px 16px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: calc(8px * var(--radius-scale, 1));
+  color: var(--ink-2, #374151);
+  font-size: 12.5px;
+  line-height: 1.4;
+  animation: ed-feed-in 420ms ease both;
+}
+
+.ed-feed-item time {
+  color: var(--ink-3, #6b7280);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.ed-feed-item svg {
+  margin-top: 2px;
+  color: var(--accent, #4b3bef);
+}
+
+.ed-feed-item em {
+  color: var(--ink-3, #6b7280);
+  font-style: normal;
+}
+
+.ed-feed-item.is-raised.is-critical svg,
+.ed-feed-item.is-raised.is-major svg {
+  color: var(--bad, #e11d48);
+}
+
+.ed-feed-item.is-approval svg {
+  color: var(--warn, #f59e0b);
+}
+
+.ed-feed-item.is-cleared svg,
+.ed-feed-item.is-approved svg {
+  color: var(--ok, #16a34a);
+}
+
+.ed-feed-item:nth-child(odd) {
+  background: var(--surface-2, #f8f9fc);
+}
+
+@keyframes ed-feed-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ed-feed-item {
+    animation: none;
+  }
+}

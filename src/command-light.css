@@ -1,0 +1,481 @@
+/*
+ * The AI command center (AI command: the agents at work, the constellation, the autopilot and the value) in the enterprise
+ * light look. Its dark stage maps to white cards on a quiet canvas: light text to slate ink, the brand's night blues to
+ * cards, white glass to the light surface, gold to the teal value colour, mint and coral to the status colours. Scoped to
+ * :root[data-theme="light"]: the dark look keeps its starry stage.
+ */
+
+/* ---------- the stage ---------- */
+:root[data-theme="light"] .command {
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(900px 320px at 100% -10%, rgb(37 99 235 / 0.06), transparent 70%),
+    linear-gradient(180deg, #fbfcfe, #f6f8fb);
+}
+:root[data-theme="light"] .command::before {
+  display: none;
+}
+:root[data-theme="light"] .cc-sky {
+  background:
+    radial-gradient(ellipse 60% 70% at 50% 46%, rgb(37 99 235 / 0.07), transparent 70%),
+    #fff;
+}
+
+/* ---------- from styles.css (AI command center) ---------- */
+:root[data-theme="light"] .command {
+  color: var(--ink);
+  box-shadow: var(--elev-2);
+}
+:root[data-theme="light"] .cc-head h2 {
+  color: var(--ink);
+}
+:root[data-theme="light"] .cc-kicker {
+  color: var(--gold-ink);
+}
+:root[data-theme="light"] .cc-head-chip {
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+:root[data-theme="light"] .cc-head-chip > i {
+  background: #94a3b8;
+}
+:root[data-theme="light"] .cc-sky {
+  border: 1px solid var(--gold-line);
+}
+:root[data-theme="light"] .cc-star-link {
+  stroke: rgb(13 148 136 / 0.45);
+}
+:root[data-theme="light"] .cc-trace {
+  stroke: rgb(100 116 139 / 0.35);
+}
+:root[data-theme="light"] .cc-pulse path {
+  stroke: var(--gold);
+}
+:root[data-theme="light"] .cc-pulse-call path {
+  stroke: var(--bad);
+}
+:root[data-theme="light"] .cc-pulse-call circle {
+  fill: var(--bad-soft);
+}
+:root[data-theme="light"] .cc-pulse-protected path,
+:root[data-theme="light"] .cc-pulse-revenue path {
+  stroke: var(--ok);
+}
+:root[data-theme="light"] .cc-pulse-protected circle,
+:root[data-theme="light"] .cc-pulse-revenue circle {
+  fill: var(--ok-soft);
+}
+:root[data-theme="light"] .cc-pulse-failed path,
+:root[data-theme="light"] .cc-pulse-stopped path {
+  stroke: var(--bad);
+}
+:root[data-theme="light"] .cc-system {
+  border: 1px solid var(--line);
+  background: var(--card);
+  box-shadow: var(--elev-2);
+}
+:root[data-theme="light"] .cc-system-icon {
+  background: var(--card);
+  color: var(--gold-ink);
+}
+:root[data-theme="light"] .cc-system-text b {
+  color: var(--ink);
+}
+:root[data-theme="light"] .cc-system-text small {
+  color: var(--ink-3);
+}
+:root[data-theme="light"] .cc-system.is-busy {
+  box-shadow: var(--elev-2);
+}
+:root[data-theme="light"] .cc-portrait {
+  box-shadow: var(--elev-2);
+}
+:root[data-theme="light"] .cc-halo {
+  background: radial-gradient(circle, rgb(13 148 136 / 0.16), transparent 64%);
+}
+:root[data-theme="light"] .cc-agent.is-call .cc-halo {
+  background: radial-gradient(circle, rgb(220 38 38 / 0.14), transparent 64%);
+}
+:root[data-theme="light"] .cc-agent-name {
+  color: var(--ink);
+}
+:root[data-theme="light"] .cc-agent-role {
+  color: var(--gold-ink);
+}
+:root[data-theme="light"] .cc-person {
+  border: 1px solid var(--bad-line);
+  background: var(--card);
+}
+:root[data-theme="light"] .cc-person-text small {
+  color: var(--ink-3);
+}
+:root[data-theme="light"] .cc-money {
+  background: var(--ok);
+  box-shadow: var(--elev-2);
+}
+:root[data-theme="light"] .cc-money-spend {
+  background: var(--gold);
+  box-shadow: var(--elev-2);
+}
+:root[data-theme="light"] .cc-legend {
+  color: var(--ink-3);
+}
+:root[data-theme="light"] .cc-dot-busy {
+  background: var(--gold);
+}
+:root[data-theme="light"] .cc-dot-money {
+  background: var(--ok);
+}
+:root[data-theme="light"] .cc-ledger,
+:root[data-theme="light"] .cc-feed,
+:root[data-theme="light"] .cc-flight {
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+:root[data-theme="light"] .cc-hero {
+  border-bottom: 1px solid var(--gold-line);
+}
+:root[data-theme="light"] .cc-hero-value {
+  color: var(--gold-ink);
+  text-shadow: none;
+}
+:root[data-theme="light"] .cc-hero-sub {
+  color: var(--ink-2);
+}
+:root[data-theme="light"] .cc-tile {
+  background: var(--surface-2);
+  border: 1px solid var(--line-2);
+}
+:root[data-theme="light"] .cc-tile-icon {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+:root[data-theme="light"] .cc-tile.is-cost .cc-tile-icon {
+  background: var(--gold-soft);
+  color: var(--gold-ink);
+}
+:root[data-theme="light"] .cc-tile-label {
+  color: var(--ink-3);
+}
+:root[data-theme="light"] .cc-tile-value {
+  color: var(--ink);
+}
+:root[data-theme="light"] .cc-note {
+  color: var(--ink-3);
+}
+:root[data-theme="light"] .cc-year {
+  color: var(--ink-3);
+}
+:root[data-theme="light"] .cc-year b {
+  color: var(--gold-ink);
+}
+:root[data-theme="light"] .cc-h3 {
+  color: var(--gold-ink);
+}
+:root[data-theme="light"] .cc-empty {
+  color: var(--ink-3);
+}
+:root[data-theme="light"] .cc-event button:hover {
+  background: var(--surface-2);
+}
+:root[data-theme="light"] .cc-event-time {
+  color: var(--ink-3);
+}
+:root[data-theme="light"] .cc-chip {
+  background: var(--card);
+  color: var(--gold-ink);
+}
+:root[data-theme="light"] .cc-event-title {
+  color: var(--ink);
+}
+:root[data-theme="light"] .cc-event-detail {
+  color: var(--ink-3);
+}
+:root[data-theme="light"] .cc-event.is-running .cc-event-title::after {
+  color: var(--gold-ink);
+}
+:root[data-theme="light"] .cc-amount {
+  background: var(--ok);
+}
+:root[data-theme="light"] .cc-amount-spend {
+  background: var(--gold);
+}
+:root[data-theme="light"] .cc-mission {
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+:root[data-theme="light"] .cc-mission:hover {
+  border-color: var(--gold-line);
+}
+:root[data-theme="light"] .cc-mission-head {
+  color: var(--gold-ink);
+}
+:root[data-theme="light"] .cc-mission-head b {
+  color: var(--ink);
+}
+:root[data-theme="light"] .cc-mission-meta {
+  color: var(--ink-3);
+}
+:root[data-theme="light"] .cc-status {
+  background: var(--info-soft);
+  color: var(--ink);
+}
+:root[data-theme="light"] .cc-status-live {
+  background: var(--gold-soft);
+  color: var(--gold-ink);
+}
+:root[data-theme="light"] .cc-status-ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+:root[data-theme="light"] .cc-status-warn,
+:root[data-theme="light"] .cc-status-bad {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+:root[data-theme="light"] .cc-progress {
+  background: var(--surface-2);
+}
+:root[data-theme="light"] .cc-pilot {
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+:root[data-theme="light"] .cc-pilot.is-on {
+  border-color: var(--gold-line);
+  box-shadow: var(--elev-2);
+}
+:root[data-theme="light"] .cc-switch {
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+:root[data-theme="light"] .cc-switch:hover {
+  border-color: var(--gold-line);
+}
+:root[data-theme="light"] .cc-switch-track {
+  background: var(--info-soft);
+}
+:root[data-theme="light"] .cc-switch[aria-checked="true"] {
+  border-color: var(--gold-line);
+  color: var(--gold-ink);
+}
+:root[data-theme="light"] .cc-switch[aria-checked="true"] .cc-switch-track i {
+  background: var(--card);
+}
+:root[data-theme="light"] .cc-pilot-stats {
+  border: 1px solid var(--line-2);
+  background: var(--surface-2);
+}
+:root[data-theme="light"] .cc-pilot-stat + .cc-pilot-stat {
+  border-left: 1px solid var(--line-2);
+}
+:root[data-theme="light"] .cc-pilot-label {
+  color: var(--ink-3);
+}
+:root[data-theme="light"] .cc-pilot-value {
+  color: var(--ink);
+}
+:root[data-theme="light"] .cc-pilot-value small {
+  color: var(--ink-3);
+}
+:root[data-theme="light"] .cc-pilot-sub {
+  color: var(--ink-3);
+}
+:root[data-theme="light"] .cc-pilot-stat.is-live .cc-pilot-value,
+:root[data-theme="light"] .cc-pilot-stat.is-gold .cc-pilot-value {
+  color: var(--gold-ink);
+}
+:root[data-theme="light"] .cc-pilot-stat.is-ok .cc-pilot-value {
+  color: var(--ok);
+}
+:root[data-theme="light"] .cc-pilot-stat.is-gold .cc-pilot-value {
+  text-shadow: none;
+}
+:root[data-theme="light"] .cc-pilot-error {
+  color: var(--bad);
+}
+:root[data-theme="light"] .cc-signal button:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+:root[data-theme="light"] .cc-signal-title {
+  color: var(--ink);
+}
+:root[data-theme="light"] .cc-signal-detail {
+  color: var(--ink-3);
+}
+:root[data-theme="light"] .cc-signal-detail b {
+  color: var(--gold-ink);
+}
+:root[data-theme="light"] .cc-signal.is-due .cc-signal-title {
+  color: var(--ink-2);
+}
+:root[data-theme="light"] .cc-pilot-next {
+  border-top: 1px solid var(--line-2);
+  color: var(--ink-3);
+}
+:root[data-theme="light"] .cc-pilot-next b {
+  color: var(--gold-ink);
+}
+:root[data-theme="light"] .cc-pilot-test {
+  border: 1px dashed var(--gold-line);
+  color: var(--gold-ink);
+}
+
+/* ---------- from components/activity/activity.css (agents at work) ---------- */
+:root[data-theme="light"] .cc-tabs {
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+:root[data-theme="light"] .cc-tabs button {
+  color: var(--ink-2);
+}
+:root[data-theme="light"] .cc-tabs button[aria-pressed="true"] {
+  background: var(--gold);
+}
+:root[data-theme="light"] .cc-main-note {
+  color: var(--ink-3);
+}
+:root[data-theme="light"] .aw-card {
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+:root[data-theme="light"] .aw-card.is-busy {
+  border-color: var(--gold-line);
+}
+:root[data-theme="light"] button.aw-id:hover {
+  background: var(--surface-2);
+}
+:root[data-theme="light"] .aw-face .avatar {
+  box-shadow: var(--elev-2);
+}
+:root[data-theme="light"] .aw-name b {
+  color: var(--ink);
+}
+:root[data-theme="light"] .aw-name small {
+  color: var(--gold-ink);
+}
+:root[data-theme="light"] .aw-now {
+  background: var(--surface-2);
+}
+:root[data-theme="light"] .aw-now-head {
+  color: var(--ink-3);
+}
+:root[data-theme="light"] .aw-now-head i {
+  background: #94a3b8;
+}
+:root[data-theme="light"] .aw-card.is-busy .aw-now-head i,
+:root[data-theme="light"] .aw-card.is-waiting .aw-now-head i {
+  background: var(--gold);
+}
+:root[data-theme="light"] .aw-now-text {
+  color: var(--ink);
+}
+:root[data-theme="light"] .aw-now-sub {
+  color: var(--ink-3);
+}
+:root[data-theme="light"] .aw-stats {
+  color: var(--ink-3);
+}
+:root[data-theme="light"] .aw-stats b {
+  color: var(--ink);
+}
+:root[data-theme="light"] .aw-stats em {
+  color: var(--gold-ink);
+}
+:root[data-theme="light"] .aw-op button:hover,
+:root[data-theme="light"] .lo-item button:hover {
+  background: var(--surface-2);
+}
+:root[data-theme="light"] .aw-op time,
+:root[data-theme="light"] .lo-item time {
+  color: var(--ink-3);
+}
+:root[data-theme="light"] .aw-op-text b {
+  color: var(--ink);
+}
+:root[data-theme="light"] .aw-op-text small {
+  color: var(--ink-3);
+}
+:root[data-theme="light"] .aw-empty {
+  color: var(--ink-3);
+}
+
+/* Live operations: slate ink on white (the dark board's cream and pale tints would vanish here). */
+:root[data-theme="light"] .lo-head {
+  color: var(--ink-2);
+}
+:root[data-theme="light"] .lo-head b {
+  color: var(--ink);
+}
+:root[data-theme="light"] .lo-head > svg {
+  color: var(--accent);
+}
+:root[data-theme="light"] .lo-detail {
+  color: var(--ink-3);
+}
+:root[data-theme="light"] .lo-mission {
+  color: #7a8597;
+}
+:root[data-theme="light"] .lo-kind {
+  background: var(--surface-2);
+  color: var(--gold-ink);
+}
+:root[data-theme="light"] .lo-amount {
+  border: 1px solid var(--ok-line);
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+:root[data-theme="light"] .lo-amount.is-spend {
+  border-color: var(--gold-line);
+  background: var(--gold-soft);
+  color: var(--gold-ink);
+}
+:root[data-theme="light"] .lo-amount.is-stopped {
+  border-color: var(--bad-line);
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+:root[data-theme="light"] .op-tag {
+  background: var(--gold-soft);
+  color: var(--gold-ink);
+}
+:root[data-theme="light"] .op-tag.is-running {
+  background: var(--info-soft);
+  color: var(--accent-ink);
+}
+:root[data-theme="light"] .op-tag.is-failed {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+:root[data-theme="light"] .op-tag.is-crm {
+  background: #f1edff;
+  color: #5b21b6;
+}
+
+/* ---------- hand-tuned for light ---------- */
+:root[data-theme="light"] .cc-tabs button[aria-pressed="true"] {
+  background: #fff;
+  color: var(--accent-ink);
+  box-shadow: 0 1px 2px rgb(16 24 40 / 0.08), inset 0 0 0 1px rgb(37 99 235 / 0.18);
+}
+:root[data-theme="light"] :is(.cc-money, .cc-amount) {
+  border: 1px solid var(--ok-line);
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+:root[data-theme="light"] :is(.cc-money-spend, .cc-amount-spend) {
+  border-color: var(--gold-line);
+  background: var(--gold-soft);
+  color: var(--gold-ink);
+}
+:root[data-theme="light"] :is(.cc-chip, .cc-system-icon) {
+  background: var(--gold-soft);
+  color: var(--gold-ink);
+}
+:root[data-theme="light"] .aw-card.is-call {
+  border-color: var(--bad-line);
+  box-shadow: 0 0 0 3px rgb(220 38 38 / 0.06);
+}
+:root[data-theme="light"] .aw-card {
+  box-shadow: var(--elev-1);
+}

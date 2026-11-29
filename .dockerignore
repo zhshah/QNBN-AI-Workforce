@@ -1,0 +1,10 @@
+# Only the source goes into the image: never .env, data/ (recordings, CRM), .git or node_modules.
+*
+!package.json
+!package-lock.json
+!index.html
+!vite.config.js
+!public
+!src
+!server
+!scripts

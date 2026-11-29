@@ -1,0 +1,736 @@
+/* ---------- Integration Hub › Webhooks & signals: business systems' signals, and the AI agents' work on them ---------- */
+.sig {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sig.sig-loading {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 320px;
+  color: var(--ink-3);
+}
+
+/* the hero */
+.sig-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 20px;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: linear-gradient(120deg, oklch(from var(--brand) 0.239 calc(c * 1.13) h), oklch(from var(--brand) 0.306 calc(c * 1.48) h) 60%, var(--accent));
+  color: #fff;
+  box-shadow: var(--shadow);
+}
+
+.sig-hero::after {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(40% 120% at 80% -10%, rgb(20 184 166 / 0.26), transparent 70%),
+    radial-gradient(34% 110% at 98% 110%, rgb(47 128 237 / 0.24), transparent 70%);
+  content: "";
+  pointer-events: none;
+}
+
+.sig-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+.sig-hero-mark {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: linear-gradient(140deg, #14b8a6, #2f80ed 55%, #5b5fc7);
+  box-shadow:
+    0 8px 22px -8px rgb(20 184 166 / 0.75),
+    inset 0 0 0 1px rgb(255 255 255 / 0.25);
+}
+
+.sig-hero-text {
+  min-width: 0;
+}
+
+.sig-kicker {
+  color: oklch(from var(--gold) 0.844 calc(c * 0.91) h);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.sig-hero h2 {
+  margin: 3px 0;
+  color: oklch(from var(--gold) 0.919 calc(c * 0.52) h);
+  font: 650 21px var(--display);
+}
+
+.sig-hero p {
+  max-width: 680px;
+  margin: 0;
+  color: rgb(255 255 255 / 0.84);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.sig-kpis {
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: repeat(5, minmax(92px, 1fr));
+  gap: 8px;
+  margin-left: auto;
+}
+
+.sig-kpi {
+  display: grid;
+  gap: 2px;
+  padding: 8px 12px;
+  border: 1px solid oklch(from var(--gold) 0.844 calc(c * 0.91) h / 0.28);
+  border-top: 3px solid oklch(from var(--gold) 0.735 calc(c * 1.15) h);
+  border-radius: var(--radius);
+  background: rgb(255 255 255 / 0.06);
+}
+
+.sig-kpi strong {
+  font: 650 20px var(--display);
+}
+
+.sig-kpi small {
+  color: rgb(255 255 255 / 0.76);
+  font-size: 11.5px;
+  line-height: 1.25;
+}
+
+/* the latest signal, stage by stage */
+.sig-live {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 26px minmax(0, 1fr) 26px minmax(0, 0.9fr) 26px minmax(0, 1.3fr);
+  align-items: stretch;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.sig-live.is-empty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.sig-stage {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  animation: sig-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+.sig-stage:nth-of-type(2) {
+  animation-delay: 120ms;
+}
+
+.sig-stage:nth-of-type(3) {
+  animation-delay: 240ms;
+}
+
+.sig-stage:nth-of-type(4) {
+  animation-delay: 360ms;
+}
+
+.sig-stage.is-ok {
+  border-color: oklch(from var(--ok) l c h / 0.45);
+  background: var(--ok-soft);
+}
+
+.sig-stage.is-bad {
+  border-color: oklch(from var(--bad) l c h / 0.45);
+  background: var(--bad-soft);
+}
+
+.sig-stage-kicker {
+  color: var(--ink-3);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sig-stage-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.sig-stage-main > span:last-child {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.sig-stage-main b {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.sig-stage-main small {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: 11.5px;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.sig-stage .avatar {
+  width: 36px;
+  height: 36px;
+}
+
+.sig-arrow {
+  align-self: center;
+  justify-self: center;
+  color: var(--accent);
+}
+
+@keyframes sig-in {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* connector tiles, in each system's own colours */
+.sig-tile {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+}
+
+.sig-tile.is-wrench {
+  background: linear-gradient(140deg, #0b53ce, #2b88d8);
+}
+
+.sig-tile.is-ticket {
+  background: linear-gradient(140deg, #1d4a40, #2f8f6f);
+}
+
+.sig-tile.is-clipboard {
+  background: linear-gradient(140deg, #03787c, #0fa3a8);
+}
+
+.sig-tile.is-plane {
+  background: linear-gradient(140deg, #1f5fbf, #2f80ed);
+}
+
+.sig-tile.is-calendar {
+  background: linear-gradient(140deg, #464eb8, #7b83eb);
+}
+
+.sig-tile.is-bed {
+  background: linear-gradient(140deg, #a8382a, #d0533f);
+}
+
+.sig-tile.is-star {
+  background: linear-gradient(140deg, #00865a, #34c38f);
+}
+
+.sig-tile.is-sparkles {
+  background: conic-gradient(from 200deg, #2f80ed, #7c5cf6, #e2559b, #f2994a, #18b39a, #2f80ed);
+}
+
+.sig-tile.is-radar {
+  background: linear-gradient(140deg, #0e3a5c, #1f6fa8);
+}
+
+.sig-tile.is-brain {
+  background: linear-gradient(140deg, oklch(from var(--brand) 0.3 calc(c * 1.4) h), var(--accent));
+}
+
+/* the connector gallery */
+.sig-gallery {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.sig-conn {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.2s;
+}
+
+.sig-conn:hover {
+  border-color: oklch(from var(--accent) l c h / 0.4);
+  box-shadow: 0 14px 28px -20px oklch(from var(--accent) 0.35 0.08 h / 0.7);
+  transform: translateY(-1px);
+}
+
+.sig-conn > header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sig-conn-name {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.sig-conn-name b {
+  overflow: hidden;
+  font: 650 14px var(--display);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sig-conn-name small {
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sig-conn .chip {
+  flex-shrink: 0;
+}
+
+.sig-when {
+  margin: 0;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sig-when > span,
+.sig-then > span:first-child {
+  margin-right: 6px;
+  color: var(--accent);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sig-then {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+
+.sig-then .avatar {
+  width: 32px;
+  height: 32px;
+}
+
+.sig-then-text {
+  display: grid;
+  min-width: 0;
+}
+
+.sig-then-text b {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sig-then-text small {
+  color: var(--ink-2);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.sig-conn-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  animation: sig-in 360ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sig-conn-result span {
+  flex-basis: 100%;
+  color: var(--ink-2);
+  line-height: 1.4;
+}
+
+.sig-conn-result.is-ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.sig-conn-result.is-bad {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.sig-conn-result.is-info {
+  background: var(--info-soft, var(--line-2));
+  color: var(--info, var(--accent));
+}
+
+.sig-conn-result code,
+.sig-record {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11.5px;
+}
+
+.sig-record {
+  flex-shrink: 0;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--line-2);
+  color: var(--ink-2);
+}
+
+.sig-conn-result.is-muted {
+  background: var(--line-2);
+  color: var(--ink-2);
+}
+
+.sig-conn > footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.sig-conn > footer small {
+  margin-left: auto;
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+
+.sig-send {
+  padding: 7px 12px;
+  font-size: 13px;
+}
+
+.sig-icon-btn {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--card);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.sig-icon-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.sig-note {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.sig-note.is-bad {
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bad-soft);
+  color: var(--bad);
+  font-weight: 600;
+}
+
+/* how to connect, and the stream of signals */
+.sig-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: stretch;
+  gap: 12px;
+}
+
+.sig-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.sig-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sig-card-head > svg {
+  color: var(--accent);
+}
+
+.sig-card-head h3 {
+  margin: 0 auto 0 0;
+  font: 650 15px var(--display);
+}
+
+.sig-steps {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.sig-steps li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding-left: 30px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.45;
+  counter-increment: step;
+  position: relative;
+}
+
+.sig-steps li::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--brand);
+  color: oklch(from var(--gold) 0.844 calc(c * 0.91) h);
+  font: 700 11px var(--display);
+  content: counter(step);
+}
+
+.sig-steps b {
+  color: var(--ink);
+}
+
+.sig-steps .link-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sig-pick {
+  display: grid;
+  gap: 4px;
+  max-width: 320px;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sig-pick select {
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--ink);
+  font: 500 13px inherit;
+}
+
+.sig-code {
+  position: relative;
+  flex: 1;
+}
+
+.sig-code pre {
+  height: 100%;
+  min-height: 180px;
+  max-height: 320px;
+  margin: 0;
+  padding: 12px 44px 12px 14px;
+  overflow: auto;
+  border-radius: var(--radius-sm);
+  background: #0f1b2d;
+  color: #d4e1f4;
+  font: 11.5px/1.5 ui-monospace, "Cascadia Code", Consolas, monospace;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.sig-code .sig-icon-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  border-color: rgb(255 255 255 / 0.2);
+  background: rgb(255 255 255 / 0.06);
+  color: #d4e1f4;
+}
+
+.sig-list {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 6px;
+  max-height: 440px;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.sig-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.sig-list-main {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.sig-list-main b {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sig-list-main small {
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sig-list .link-button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.sig-list li.sig-empty {
+  justify-content: center;
+  border-style: dashed;
+  color: var(--ink-3);
+  font-size: 12.5px;
+}
+
+.sig-status {
+  flex-shrink: 0;
+}
+
+.sig-status.is-ok {
+  color: var(--ok);
+}
+
+.sig-status.is-bad {
+  color: var(--bad);
+}
+
+.sig-status.is-muted,
+.sig-status.is-info {
+  color: var(--ink-3);
+}
+
+@media (max-width: 1500px) {
+  .sig-kpis {
+    grid-template-columns: repeat(3, minmax(92px, 1fr));
+  }
+  .sig-gallery {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1250px) {
+  .sig-hero {
+    flex-wrap: wrap;
+  }
+  .sig-kpis {
+    margin-left: 0;
+  }
+  .sig-live {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .sig-arrow {
+    transform: rotate(90deg);
+  }
+  .sig-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sig-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sig-stage,
+  .sig-conn-result {
+    animation: none;
+  }
+}

@@ -1,0 +1,381 @@
+# AI Workforce: the deployment guide
+
+This folder deploys the AI Workforce into an organisation's own Azure subscription, **privately**: the console has a
+private IP only, every data and AI service is reached through a private endpoint, and only the addresses other services
+call back are published, through Azure Front Door Premium with a web application firewall. GitHub Copilot runs the
+deployment with you from a jump host inside your network, using the tested scripts in [scripts/](scripts/).
+
+| You need | Where |
+| --- | --- |
+| What to arrange before the deployment day | [A. Before the deployment](#a-before-the-deployment) |
+| The one file you fill in | [deployment.parameters.psd1](deployment.parameters.psd1) (filled examples: [examples/](examples/)) |
+| The prompt for GitHub Copilot | [B. Deploy with GitHub Copilot](#b-deploy-with-github-copilot) (`/deploy-ai-workforce`) |
+| What Copilot follows, phase by phase | [copilot-deployment-instructions.md](copilot-deployment-instructions.md) |
+| What to set up in the app afterwards | [C. After the deployment](#c-after-the-deployment-set-it-up-in-the-app) |
+| Upgrades, rollbacks, changes | [D. Operate and update](#d-operate-and-update) |
+
+## How it fits together
+
+```text
+ Internet                         |  Your VNet, West Europe                          |  Azure services (public access off)
+                                  |                                                  |
+ Communication Services ---+      |   Subnet A /27 (Container Apps, internal)        |   Subnet B /26: private endpoints to
+ Microsoft Teams ----------+      |   +--------------------------------------+       |   AI Services (Sweden Central), AI Search,
+ Monitoring tools, partners+--> Azure Front Door Premium + WAF                |       |   Azure SQL, Storage (files, queues),
+                                  |   only the callback paths, over Private Link ---> |   Container Registry, Key Vault
+                                  |   +--> the container app (one replica)    |       |
+ Your network                     |   +--------------------------------------+       |  Global: Communication Services, Email,
+ People (browser) ---- private DNS ----> https://<app>.<environment>.westeurope.azurecontainerapps.io   Event Grid -> the queues
+ Jump host (Bastion or VPN): VS Code + GitHub Copilot runs the kit
+```
+
+- **Two addresses, no certificate, no public DNS record.** People open the console at its own private address,
+  `https://<app>.<environment>.westeurope.azurecontainerapps.io`, which resolves only inside your network (a private DNS zone
+  for the environment's domain, linked to your DNS resolver). Services and people outside your network (Communication
+  Services, Teams, monitoring tools in the cloud, a case's customers and suppliers) reach the app at Front Door's own name,
+  `<endpoint>-<hash>.<zone>.azurefd.net`, with Microsoft's certificate. The app knows both: `PUBLIC_HOSTNAME` and
+  `CALLBACK_HOSTNAME`. A custom domain is optional ([A7](#a7-optional-custom-domain)).
+- **Only these paths are published**, and each one proves itself (signed callbacks, Bot Framework tokens, connector keys,
+  tokens): `/api/acs/callbacks`, `/ws/acs-media`, `/api/teams/messages`, `/api/teams/assets/*`, `/brand-assets/*`,
+  `/api/public/*`, plus `/api/whatsapp/infobip` and `/api/sms/infobip` (Infobip), `/mcp`, `/a2a` and `/.well-known/*`
+  (Microsoft 365 Copilot, partners' agents), `/api/signals/*` and `/tmf-api/*` only when switched on. Any other path,
+  the console included, matches no route and is refused.
+- **Regions.** Everything in West Europe; Azure AI Services in Sweden Central, where Azure AI Voice Live's realtime voice
+  models are offered, with Data Zone Standard model deployments (processed inside the EU data zone) and its private
+  endpoint in subnet B in West Europe.
+
+## A. Before the deployment
+
+Send each part to its owner. Every item is checked again by the preflight
+(`./Deployment/scripts/Test-AzurePrerequisites.ps1`), which names the owner and the fix of anything missing.
+
+### A1 Licences and subscription
+
+- **GitHub Copilot Enterprise** (or higher, for example Copilot Max): one licence for the engineer who deploys and
+  customises the solution. It needs GitHub Enterprise Cloud. Create a **private repository** in your GitHub organisation
+  and push this source code to it; the jump host clones it from there.
+- **Azure subscription**: a paid subscription (EA, MCA or CSP) in the **same Microsoft Entra tenant as your Microsoft 365**.
+  Share its ID and its **billing country**: Azure Communication Services sells phone numbers (for example US numbers)
+  only to subscriptions billed in eligible countries.
+- **Model quota in Sweden Central**, Data Zone Standard: `gpt-5.6-luna` **150K** tokens per minute and
+  `text-embedding-3-small` **120K**. The quota list is empty until `Microsoft.CognitiveServices` is registered on the
+  subscription:
+
+  ```powershell
+  az provider register --namespace Microsoft.CognitiveServices --wait
+  az cognitiveservices usage list --location swedencentral --output table
+  ```
+
+- **Quota for the production size** (`Sizing.Profile = 'Launch'`, [B1](#b1-fill-in-the-parameter-file)): **2 Azure SQL
+  vCores** and **one Azure AI Search S1** service in West Europe, and **8 Microsoft Fabric capacity units** (F8; 16 for
+  `Full`) in the Fabric capacity's region (`Sizing.FabricLocation`, West Europe by default). Fabric quota is often **0**
+  until the Azure team requests it (Azure portal: *Quotas*, *Microsoft Fabric*, or a support request); the preflight
+  checks all three.
+
+- **Region capacity in West Europe**: some subscriptions may not create **Azure SQL Database** there (the region
+  answers "Provisioning is restricted in this region"; the preflight checks it), and **Azure AI Search** can lack
+  capacity at times (`ResourcesForSkuUnavailable`, which no check can see ahead). The Azure team either asks Microsoft
+  support to allow them (a request of type *Service and subscription limits*), or you set `Azure.SqlLocation` and
+  `Azure.SearchLocation` to `swedencentral`: the service then runs there, in the EU like West Europe, and its private
+  endpoint stays in subnet B in West Europe, as for Azure AI Services. Decide before the first deployment: a later
+  change creates a new server or service in the other region (the old one keeps its data).
+
+### A2 Network and DNS
+
+- A **VNet in West Europe**, peered to your hub, with 96 free addresses for two new subnets (one free /25 covers both):
+  - **Subnet A, /27**, dedicated to Azure Container Apps. The deployment delegates it to `Microsoft.App/environments`
+    if it isn't yet. Its outbound traffic goes through your firewall ([A3](#a3-firewall-outbound)); a route table is fine.
+  - **Subnet B, /26**, shared by every private endpoint (seven of them), private endpoint network policies off.
+- The **private DNS zones** in your hub (their subscription and resource group). The deployment reuses each one, or creates
+  it there when it is missing, and adds the private endpoints' records:
+
+  `privatelink.cognitiveservices.azure.com`, `privatelink.openai.azure.com`, `privatelink.services.ai.azure.com`,
+  `privatelink.search.windows.net`, `privatelink.database.windows.net`, `privatelink.file.core.windows.net`,
+  `privatelink.queue.core.windows.net`, `privatelink.azurecr.io`, `privatelink.vaultcore.azure.net`.
+
+  Azure Maps has no private endpoint here, so `privatelink.account.maps.azure.com` isn't needed.
+- The **resource ID of the VNet your DNS resolver uses** (Azure DNS Private Resolver's VNet, or your DNS servers' VNet):
+  `/subscriptions/<id>/resourceGroups/<rg>/providers/Microsoft.Network/virtualNetworks/<name>`. The deployment links
+  every zone to it, including **the Container Apps environment's own zone** (`<environment>.westeurope.azurecontainerapps.io`,
+  created during the deployment with a wildcard record to the environment's private IP): that is how people reach the
+  console. Without it, your network team links that zone right after the deployment (the deployment prints the command).
+- If people resolve names through DNS servers that don't use Azure DNS (Active Directory DNS on premises, for example),
+  forward the privatelink zones **and the environment's domain** to your hub's resolver.
+
+### A3 Firewall (outbound)
+
+**From subnet A** (the app):
+
+| For | Hosts (HTTPS 443) |
+| --- | --- |
+| Container Apps platform | `mcr.microsoft.com`, `*.data.mcr.microsoft.com`, `packages.aks.azure.com`, `acs-mirror.azureedge.net` |
+| Microsoft Entra ID | `login.microsoftonline.com`, `*.login.microsoftonline.com`, `login.microsoft.com`, `*.login.microsoft.com`, `*.identity.azure.net` |
+| Azure Resource Manager | `management.azure.com` (Admin reads phone numbers, domains, events, service health, AI costs and the Teams bot with the app's identity) |
+| Communication Services | `*.communication.azure.com` |
+| Microsoft Graph | `graph.microsoft.com` |
+| Microsoft Teams | `*.botframework.com`, `smba.trafficmanager.net` |
+| Azure Maps, prices | `atlas.microsoft.com` (time zones, weather, drive times), `prices.azure.com` (AI prices in Admin) |
+| Dynamics 365, Fabric | `*.dynamics.com`, `*.kusto.fabric.microsoft.com` (when they are connected) |
+
+Only when you use the feature: the websites of the organisations whose logos Admin › Organisation logos reads (or upload
+the logos there instead), and your own systems' addresses for Connections, outbound webhooks, web knowledge sources,
+partners' agents and TM Forum listeners. Nothing comes in from the internet to the VNet: Front Door reaches the app over
+Private Link.
+
+**From the jump host** (the deployment):
+
+| For | Hosts (HTTPS 443) |
+| --- | --- |
+| Azure | `management.azure.com`, `login.microsoftonline.com`, `*.login.microsoftonline.com`, `graph.microsoft.com`, `aka.ms`, `azcliprod.blob.core.windows.net`, `azcliextensionsync.blob.core.windows.net`, `downloads.bicep.azure.com` |
+| GitHub and GitHub Copilot | `github.com`, `*.github.com`, `*.githubusercontent.com`, `*.githubassets.com`, `*.githubcopilot.com`, `default.exp-tas.com` ([GitHub's list](https://docs.github.com/en/copilot/reference/copilot-allowlist-reference)) |
+| VS Code and its extensions | `update.code.visualstudio.com`, `marketplace.visualstudio.com`, `*.gallerycdn.vsassets.io`, `*.vscode-cdn.net` |
+| The image build | `registry-1.docker.io`, `auth.docker.io`, `production.cloudflare.docker.com` (the Node.js base image), `registry.npmjs.org` |
+| The checks | `*.azurefd.net` (the smoke test through Front Door), `*.azurecontainerapps.dev` (`az containerapp exec`) |
+| Exchange (only if the mail grant runs there) | `outlook.office365.com`, `www.powershellgallery.com` |
+
+### A4 People and rights
+
+The engineer's Microsoft Entra account (an **active** role: activate eligible roles in Privileged Identity Management first):
+
+- **Owner** on the solution's resource group, or **Contributor** and **Role Based Access Control Administrator** (the
+  deployment gives the app's identity its roles). Before the group exists, the same on the subscription, or create the
+  group first.
+- **Network Contributor** on the VNet (subnet delegation, private endpoints) and on the DNS resolver's VNet (the zones'
+  links).
+- **Private DNS Zone Contributor** on the private DNS zones' resource group.
+- **Reader** on the subscription when `Monitoring.ServiceHealthAlert` is on.
+- The resource providers registered, or the right to register them: `Microsoft.App`, `ContainerRegistry`,
+  `CognitiveServices`, `Search`, `Sql`, `Storage`, `Communication`, `EventGrid`, `ManagedIdentity`, `OperationalInsights`,
+  `Insights`, `BotService`, `Network`, `KeyVault`, `Maps`, `RecoveryServices`, `Fabric` and `Cdn`.
+- **Azure Policy** allows: the West Europe, Sweden Central and global locations; Azure Front Door; the managed resource
+  group Container Apps creates (it holds a Microsoft-managed IP used for platform management only); and the solution's
+  storage accounts accepting Azure Event Grid and Azure Backup as trusted Microsoft services (incoming calls and messages,
+  the data share's backup).
+
+Available on the deployment day (each is asked only for their own step; the scripts print the exact command):
+
+| Who | For |
+| --- | --- |
+| Application Administrator | The sign-in app registration and the organisation's consent for signing in |
+| Privileged Role Administrator (or Global Administrator) | Read-only directory access for the app's identity (Microsoft Graph `User.Read.All`, `GroupMember.Read.All`) |
+| Exchange administrator | The agents' mailbox grant ([A5](#a5-the-agents-mailbox-and-its-administrative-unit)) |
+| Teams administrator | Uploading the Teams app |
+| Dynamics 365, Fabric administrators | The integrations included at go-live ([C](#c-after-the-deployment-set-it-up-in-the-app)) |
+
+And the **first Global Administrators** of the console: their sign-in names go in `SignIn.GlobalAdmins`.
+
+### A5 The agents' mailbox and its administrative unit
+
+Only if the agents send and read email from a Microsoft 365 mailbox (otherwise they email through Azure Communication
+Services Email, set up in [C](#c-after-the-deployment-set-it-up-in-the-app)):
+
+1. An Exchange administrator creates a **shared mailbox**, for example `ai-workforce@contoso.com`.
+2. An Entra administrator creates an **administrative unit** whose **only member** is that mailbox's user, and shares
+   its ID. The grant (Exchange RBAC for Applications) is scoped to it: the app can send from and read that mailbox and
+   no other.
+3. Put the mailbox in `Grants.AgentsMailbox` and `Integrations.M365Mailbox`, and the unit's ID in
+   `Grants.MailboxAdministrativeUnitId`.
+
+```powershell
+# Exchange Online PowerShell (Exchange administrator)
+New-Mailbox -Shared -Name "AI Workforce" -PrimarySmtpAddress ai-workforce@contoso.com
+# Azure CLI (Entra administrator): the administrative unit and its one member
+$unit = az rest --method post --url https://graph.microsoft.com/v1.0/directory/administrativeUnits --body '{"displayName":"AI Workforce mailbox"}' --query id -o tsv
+$user = az ad user show --id ai-workforce@contoso.com --query id -o tsv
+az rest --method post --url "https://graph.microsoft.com/v1.0/directory/administrativeUnits/$unit/members/`$ref" --body "{`"@odata.id`":`"https://graph.microsoft.com/v1.0/directoryObjects/$user`"}"
+$unit
+```
+
+### A6 Jump host
+
+A virtual machine in the VNet (or a peered one) that resolves the private DNS zones, reached through Bastion or VPN,
+with local administrator rights and the outbound access in [A3](#a3-firewall-outbound):
+
+- **VS Code** with the **GitHub Copilot** and **GitHub Copilot Chat** extensions, signed in with the Copilot Enterprise
+  licence.
+- **Git**, **PowerShell 7.4+**, **Azure CLI 2.60+** with the `containerapp` extension and Bicep, **Node.js 24**.
+- **Docker** (Docker Desktop or Docker Engine), running: the private registry is closed to the internet, so the image is
+  built and pushed from inside the network.
+
+```powershell
+winget install --id Microsoft.VisualStudioCode -e; winget install --id Git.Git -e; winget install --id Microsoft.PowerShell -e
+winget install --id Microsoft.AzureCLI -e; winget install --id OpenJS.NodeJS.LTS -e; winget install --id Docker.DockerDesktop -e
+az extension add --name containerapp --upgrade; az bicep install
+```
+
+### A7 Optional custom domain
+
+The default needs no domain, certificate or public DNS record. Only if you want one name for people and callbacks
+(for example `workforce.contoso.com`), set `Publishing.PublicHostName` and provide:
+
+- A **certificate from a public CA** for that name (or a wildcard that covers it): a `.pfx` with its private key and full
+  chain, valid for more than 30 days, copied to the jump host (`Publishing.CertificatePfxPath`). Its password is typed
+  only when a script asks; it is never written anywhere.
+- **DNS records**, which `Deploy-FrontDoor.ps1` lists in `Deployment/state/<rg>/dns-records.md`: public CNAME to Front
+  Door, TXT `_dnsauth.<name>` (Front Door's validation), TXT `asuid.<name>` (Container Apps' verification), and the
+  internal A record to the environment's private IP (the kit adds it when `Publishing.InternalDnsZoneId` names an Azure
+  private DNS zone of the domain).
+
+## B. Deploy with GitHub Copilot
+
+### B1 Fill in the parameter file
+
+Open [deployment.parameters.psd1](deployment.parameters.psd1) and replace every value in angle brackets: a value left in
+angle brackets stops the deployment, so nothing is guessed. Each value says who provides it. The usual ones:
+
+| Value | Example | From |
+| --- | --- | --- |
+| `Customer.Name`, `Customer.ProductName` | `Contoso Telecom`, `Contoso AI Workforce` | You |
+| `Azure.TenantId`, `Azure.SubscriptionId`, `Azure.ResourceGroupName` | GUIDs, `rg-ai-workforce` | Azure team |
+| `Azure.Tags` (every tag your Azure Policy requires: they go on the resource group and every resource) | `@{ Owner = 'platform'; CostCenter = '1234' }` | Azure team |
+| `Network.VNetResourceGroupName`, `Network.VNetName`, subnet names | `rg-network`, `vnet-weu` | Network team |
+| `Network.PrivateDnsZoneSubscriptionId`, `Network.PrivateDnsZoneResourceGroupName` | hub subscription, `rg-private-dns` | Network team |
+| `Network.DnsResolverVNetId` | the resolver's VNet resource ID | Network team |
+| `SignIn.GlobalAdmins` | `@('first.admin@contoso.com')` | You |
+| `Sizing.Profile` (`Launch` at go-live, `Full` at full adoption), `Sizing.FabricLocation` (where the Fabric quota is) | `'Launch'`, `''` | You and the Azure team |
+| `Monitoring.AlertEmails` | `@('noc@contoso.com')` | Operations |
+| `Grants.AgentsMailbox`, `Grants.MailboxAdministrativeUnitId` | [A5](#a5-the-agents-mailbox-and-its-administrative-unit) | Exchange and Entra administrators |
+
+Keep the other values unless you have a reason: they are the production defaults (private, West Europe, AI in Sweden
+Central, the Launch size, sign-in required, Front Door on its own name, a Key Vault and a private registry, demo tools
+off, the telecom edition). The Launch size: Container Apps on a dedicated D4 profile (the app 2 vCPU, 8 GiB), AI Search
+S1 with two replicas, Azure SQL General Purpose 2 vCores, the data share on a 256 GiB Premium SSD (ZRS) with daily vaulted
+Azure Backup, 90 days of logs, and a Microsoft Fabric F8 capacity administered by `SignIn.GlobalAdmins`. Check the file on
+any machine, offline:
+
+```powershell
+./Deployment/scripts/Test-DeploymentParameters.ps1
+```
+
+### B2 Start Copilot
+
+On the jump host:
+
+```powershell
+git clone https://github.com/<your-organisation>/<repository>.git
+cd <repository>
+az login --tenant <tenant-id>          # the engineer signs in, in their own terminal
+code .
+```
+
+In VS Code, open Copilot Chat in **Agent** mode and type **`/deploy-ai-workforce`**: a skill of this repository
+([.github/skills/deploy-ai-workforce/SKILL.md](../.github/skills/deploy-ai-workforce/SKILL.md)). Or paste this:
+
+> Deploy the AI Workforce with the kit in `Deployment/`. Follow `Deployment/copilot-deployment-instructions.md`
+> exactly, phase by phase, with the parameter file `Deployment/deployment.parameters.psd1`. Run only the kit's scripts,
+> read every `RESULT:` and `NEXT:` line, stop at each gate and whenever a person must act, and never invent a value.
+
+Copilot runs the phases below, explains each result, and stops whenever a person must sign in, type a password, approve
+or act in another portal. It never changes the parameter file without telling you, and never stores a secret.
+
+### B3 The phases
+
+| Phase | Script | What happens | Time | Who acts |
+| --- | --- | --- | --- | --- |
+| 4.1 | `Test-DeploymentParameters.ps1` | The parameter file, offline | 1 min | Engineer |
+| 4.2 | `Test-AzurePrerequisites.ps1` | Read-only preflight: tools, rights, providers, network, DNS, quota, names, policy | 3 min | Owners of any FAIL |
+| 4.3 | `New-SignInAppRegistration.ps1` | The sign-in app registration and its consent | 2 min | Application Administrator |
+| 4.4 | `Invoke-WorkforceDeployment.ps1 -Mode Plan`, then `-Mode WhatIf` | The plan, then Azure what-if; nothing changes | 5 min | Engineer approves |
+| 4.5 | `Invoke-WorkforceDeployment.ps1 -Mode Deploy` | Everything in Azure, the image and the rollout | 30-50 min | Engineer |
+| 4.6 | `Deploy-FrontDoor.ps1` | Front Door, the private link, the callback address, the Teams bot, the smoke test | 15-35 min | Engineer |
+| 4.7 | `Set-WorkforceCustomDomain.ps1` | Only with a custom domain | 5 min | Engineer (certificate password) |
+| 4.8 | `Grant-WorkforceAccess.ps1` | Directory read and the agents' mailbox | 5 min | Privileged Role and Exchange administrators |
+| 4.9 | `Test-WorkforceDeployment.ps1` | Read-only verification, with a report | 5 min | Engineer |
+| 4.10 | (in the app) | Part C below | 1-2 h | First Global Administrators |
+
+Each script prints one line per step, then `RESULT: PASS|WARN|FAIL - <summary>` and `NEXT: <the exact next command>`.
+Each one is safe to run again. Without Copilot, run the same scripts yourself in that order.
+
+### B4 Where the results are
+
+`Deployment/state/<resource group>/` (kept out of git):
+
+- `state.json`: what the deployment learned (the outputs, the image, the sign-in client ID, Front Door's name, each
+  step's result).
+- `preflight-<time>.md` and `verification-<time>.md`: the reports, with an owner and a fix for each problem.
+- `outputs.json`, `front-door.parameters.json` and, with a custom domain, `dns-records.md`.
+
+## C. After the deployment: set it up in the app
+
+Sign in at the console's address from inside your network, as one of `SignIn.GlobalAdmins`. Everything below is done in
+the app by Global Administrators, with no code change and no redeployment, in this order:
+
+1. **Access management**: give the Global Administrator role to named people or an Entra group (the first
+   administrators stop counting once someone holds it), then the other roles to groups with the least privilege,
+   time-limited assignments where they fit, and the designated approvers. "Just granted? Read with a new token" reads the
+   directory once the grant of phase 4.8 applies.
+2. **Admin › AI control center**: test the text model, embeddings, AI Search and Document Intelligence; set the monthly
+   budget and its alerts.
+3. **Admin › Communications**: the Communication Services resource (already connected), the **email domain** (the
+   Azure-managed domain works at once; a custom domain is verified with the DNS records shown there) and the senders,
+   **phone numbers** (Add a number buys one where Azure sells to your billing country, and sets it for calls and SMS),
+   the incoming-event queues, **WhatsApp** (connect the channel to your Meta Business account in the Azure portal first),
+   and Voice Live's endpoint and model, with a test for each channel.
+4. **Admin › Microsoft Teams**: **Check the bot** (its messaging endpoint is already on Front Door's name), download the
+   Teams app package, and have the Teams administrator upload it in the Teams admin center; choose where approval cards
+   go; send yourself a test card.
+5. **Integrations › Dynamics 365**: **Copy the request** (or **Email it**) for the Dynamics 365 administrator: a
+   **non-production environment** of its own, with the app's managed identity as an **application user** and the tables
+   it uses. Then **Connect** (the environment's address, Customer Service first) and **Test connection**; under
+   **Modules**, switch on the apps you run and say where each lives (written to: Customer Service, Sales, Contact Center;
+   read only: Field Service, Customer Insights, Project Operations, Finance, Supply Chain Management, Commerce, Human
+   Resources, Business Central); **Check readiness**, **Prepare** (it refuses a production environment), then **Apply
+   now**.
+6. **Integrations › Microsoft Fabric**: the request asks the Fabric administrator for a workspace with an **Eventhouse**
+   and the database roles for the app's identity; then **Connect** with the Eventhouse's query URI and KQL database,
+   **Check readiness**, **Prepare** and **Apply now**.
+7. **Admin › Data & storage**: check Azure SQL (the Designer and the audit log), Azure Maps, and the Key Vault
+   (**Check access**): every key of an outside system is then set where it is used, write-only.
+8. **Admin › Monitoring & alerts** and **NOC › Monitoring integrations**: who is alerted, how and when; add each
+   monitoring tool as a source (tools inside your network post to the console's private address; tools in the cloud to
+   the Front Door address the page shows).
+9. **Admin › Copilot & MCP sign-in** (only if Microsoft 365 Copilot or Copilot Studio call the platform; set
+   `Publishing.PublishCopilot = $true` and run phase 4.6 again).
+10. **Your rules**: Organisation, Processes, Messages, Agents, Skills, Cases & parties; Pages & tabs; keep the showcase
+    tools off and industry changes locked (Admin › Platform, Admin › Industry).
+11. **Admin › Audit & logging** (retention, 365 days by default) and **Reports** (schedule the security, access and AI
+    cost reports by email).
+
+## D. Operate and update
+
+All from the jump host, with the same parameter file (`Deployment/state/<rg>/state.json` keeps what the scripts learned:
+keep the folder, or let the scripts read the outputs again from Azure).
+
+- **Upgrade to a new version**: update the private repository, back up the data share, then deploy. The backup's
+  snapshot is taken within a minute and its copy to the vault goes on by itself (avoid 22:00 UTC, the daily backup's
+  time: the vault takes one copy at a time). The kit builds the new image and rolls it out with the same settings; a new
+  revision ends the calls in progress, so upgrade when no call is live.
+
+  ```powershell
+  az backup protection backup-now --resource-group <rg> --vault-name <backup-vault> --container-name <data-share-storage> --item-name app-data --backup-management-type AzureStorage --workload-type AzureFileShare
+  ./Deployment/scripts/Invoke-WorkforceDeployment.ps1 -Mode WhatIf
+  ./Deployment/scripts/Invoke-WorkforceDeployment.ps1 -Mode Deploy
+  ./Deployment/scripts/Test-WorkforceDeployment.ps1
+  ```
+
+- **Roll back**: roll out the previous image tag (the data share and Azure SQL stay as they are):
+  `./Deployment/scripts/Invoke-WorkforceDeployment.ps1 -Mode Deploy -ImageTag <previous-tag>`. The share's copies are in
+  the Recovery Services vault (*Backup items*, *Restore Share*); Azure SQL restores to a point in time.
+- **Grow to full adoption**: set `Sizing.Profile = 'Full'` (a 768 GiB share, Fabric F16; request 8 more Fabric capacity
+  units first), then `-Mode WhatIf` and `-Mode Deploy`.
+- **Change the infrastructure**: change the parameter file, check it, then `-Mode WhatIf` and `-Mode Deploy`. Every run
+  keeps the callback address on Front Door and binds a custom domain again. Changing what Front Door publishes
+  (`Publishing.Publish*`): run `Deploy-FrontDoor.ps1` again.
+- **Renew a custom domain's certificate**: copy the new `.pfx`, then run `Set-WorkforceCustomDomain.ps1` with its
+  password.
+- **Watch it**: Admin › Monitoring & alerts, Audit & logs, Reports, and Log Analytics (`ContainerAppConsoleLogs`, one
+  `AUDIT {json}` line per audit entry). Run `Test-WorkforceDeployment.ps1` at any time: it changes nothing.
+- **Remove it** (after a test, or to take it down), so nothing is left to bill: `Remove-WorkforceDeployment.ps1` lists
+  what it removes and asks for the resource group's name, stops the backup, deletes its copies and the vault, deletes
+  the resource group (Front Door, the Fabric capacity and the bot are in it), purges the AI Services account, and
+  removes the environment's private DNS zone and the sign-in app registration the kit created. The network and the
+  hub's privatelink zones stay. Azure Backup always keeps a deleted vault and its copies 14 days (soft delete), and a Key
+  Vault with purge protection stays deleted 90 days, with its name: neither is billed.
+
+  ```powershell
+  ./Deployment/scripts/Remove-WorkforceDeployment.ps1 -WhatIf
+  ./Deployment/scripts/Remove-WorkforceDeployment.ps1
+  ```
+
+When something fails, Copilot follows
+[copilot-deployment-instructions.md, section 5](copilot-deployment-instructions.md#5-when-something-fails).

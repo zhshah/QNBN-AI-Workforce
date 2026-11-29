@@ -1,0 +1,73 @@
+name: Deploy to Azure (azd)
+
+# Provisions infra/main.bicep and deploys the app with the Azure Developer CLI, signing in with OpenID Connect (no
+# secret stored for Azure). Manual only. Set it up once from a clone that has a configured azd environment:
+#   azd auth login
+#   azd pipeline config      # creates the federated credential and copies the environment's settings (the
+#                            # `pipeline` list in azure.yaml) to repository variables and secrets used below
+# then run it from the Actions tab (Run workflow). A setting changed later with `azd env set` reaches GitHub when
+# `azd pipeline config` runs again.
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    name: Provision and deploy
+    runs-on: ubuntu-24.04
+    env:
+      AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+      AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      AZURE_ENV_NAME: ${{ vars.AZURE_ENV_NAME }}
+      AZURE_LOCATION: ${{ vars.AZURE_LOCATION }}
+      # The pipeline's identity gets the developer data roles, as a service principal.
+      AZURE_PRINCIPAL_TYPE: ServicePrincipal
+      # The deployment's settings (infra/main.parameters.json); an empty one takes its default.
+      AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+      CHAT_MODEL: ${{ vars.CHAT_MODEL }}
+      CHAT_MODEL_VERSION: ${{ vars.CHAT_MODEL_VERSION }}
+      CHAT_MODEL_CAPACITY: ${{ vars.CHAT_MODEL_CAPACITY }}
+      EMBEDDING_MODEL: ${{ vars.EMBEDDING_MODEL }}
+      EMBEDDING_MODEL_VERSION: ${{ vars.EMBEDDING_MODEL_VERSION }}
+      EMBEDDING_MODEL_CAPACITY: ${{ vars.EMBEDDING_MODEL_CAPACITY }}
+      MODEL_DEPLOYMENT_TYPE: ${{ vars.MODEL_DEPLOYMENT_TYPE }}
+      VOICELIVE_MODEL: ${{ vars.VOICELIVE_MODEL }}
+      ACS_DATA_LOCATION: ${{ vars.ACS_DATA_LOCATION }}
+      ACS_CALLER_ID: ${{ vars.ACS_CALLER_ID }}
+      DEPLOY_SQL: ${{ vars.DEPLOY_SQL }}
+      ENABLE_TEAMS: ${{ vars.ENABLE_TEAMS }}
+      AUTH_CLIENT_ID: ${{ vars.AUTH_CLIENT_ID }}
+      AUTH_TENANT_ID: ${{ vars.AUTH_TENANT_ID }}
+      ACCESS_REQUIRE_SIGN_IN: ${{ vars.ACCESS_REQUIRE_SIGN_IN }}
+      COPILOT_ENTRA_CLIENT_ID: ${{ vars.COPILOT_ENTRA_CLIENT_ID }}
+      COPILOT_ENTRA_AUDIENCES: ${{ vars.COPILOT_ENTRA_AUDIENCES }}
+      D365_SALES_URL: ${{ vars.D365_SALES_URL }}
+      D365_SERVICE_URL: ${{ vars.D365_SERVICE_URL }}
+      D365_CONTACT_CENTER_URL: ${{ vars.D365_CONTACT_CENTER_URL }}
+      FABRIC_QUERY_URI: ${{ vars.FABRIC_QUERY_URI }}
+      FABRIC_DATABASE: ${{ vars.FABRIC_DATABASE }}
+      FABRIC_WORKSPACE_ID: ${{ vars.FABRIC_WORKSPACE_ID }}
+      M365_MAILBOX: ${{ vars.M365_MAILBOX }}
+      DEMO_INBOX: ${{ vars.DEMO_INBOX }}
+      DEMO_GUEST_PHONE: ${{ vars.DEMO_GUEST_PHONE }}
+      WHATSAPP_PROVIDER: ${{ vars.WHATSAPP_PROVIDER }}
+      WHATSAPP_NUMBER: ${{ vars.WHATSAPP_NUMBER }}
+      INFOBIP_BASE_URL: ${{ vars.INFOBIP_BASE_URL }}
+      INFOBIP_WHATSAPP_SENDER: ${{ vars.INFOBIP_WHATSAPP_SENDER }}
+      INFOBIP_SMS_SENDER: ${{ vars.INFOBIP_SMS_SENDER }}
+      AUTH_CLIENT_SECRET: ${{ secrets.AUTH_CLIENT_SECRET }}
+      INFOBIP_API_KEY: ${{ secrets.INFOBIP_API_KEY }}
+      INFOBIP_WEBHOOK_TOKEN: ${{ secrets.INFOBIP_WEBHOOK_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: Azure/setup-azd@v2
+      - name: Sign in to Azure (OpenID Connect)
+        run: azd auth login --client-id "$AZURE_CLIENT_ID" --federated-credential-provider "github" --tenant-id "$AZURE_TENANT_ID"
+      - name: Provision the infrastructure
+        run: azd provision --no-prompt
+      - name: Build and deploy the app
+        run: azd deploy --no-prompt

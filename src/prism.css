@@ -1,0 +1,703 @@
+/*
+ * Aurora Prism: the light look, and the enterprise default. The design system is kept in
+ * .open-design/design-systems/aurora-prism (DESIGN.md, tokens.css), with its prototype next to it.
+ * A dawn-haze canvas lit by aurora; a floating night navigation rail and a floating glass header; the home pages open
+ * on a night masthead where the aurora drifts and light runs along fibre routes, over glass KPIs; every live tile wears
+ * its own service's colour; cards are porcelain, without stripes. Loaded last and scoped to the light look only:
+ * Aurora dark and Classic are unchanged.
+ */
+
+/* ---------- tokens ---------- */
+:root[data-theme="light"] {
+  /* The header floats 10px below the window's edge; full-height views and drawers measure from this. */
+  --topbar-h: 66px;
+  /* Narrower gutters: the rail floats on its own margin, and the page lines up with the floating header. */
+  --page-pad-x: 14px;
+  --numeric: "Space Grotesk Aurora", "Inter Aurora", "Segoe UI", system-ui, sans-serif;
+  --canvas: #f2f4fb;
+  --card: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f7f8fe;
+  --surface-hover: #f3f3fe;
+  --surface-selected: #ecebfe;
+  --ink: #0e1330;
+  --ink-2: #39405e;
+  --ink-3: #636b8c;
+  --line: #e3e7f4;
+  --line-2: #eef1f9;
+  --line-strong: #cdd3e6;
+  --brand: #0d1245;
+  --accent: #4b3bef;
+  --accent-2: #8a4df2;
+  --accent-ink: #3d2fd6;
+  --focus: #4b3bef;
+  --violet: #8a4df2;
+  --bad: #e11d48;
+  --live: #e11d48;
+  --info-soft: #eff6ff;
+  --info-line: #bfdbfe;
+  --glass: rgb(255 255 255 / 0.9);
+  --elev-1: 0 1px 2px rgb(14 19 48 / 0.05);
+  --elev-2: 0 1px 2px rgb(14 19 48 / 0.05), 0 10px 28px -18px rgb(61 47 214 / 0.3);
+  --elev-3: 0 2px 6px -2px rgb(14 19 48 / 0.07), 0 24px 48px -24px rgb(61 47 214 / 0.38);
+  --elev-4: 0 8px 18px -6px rgb(14 19 48 / 0.1), 0 32px 64px -24px rgb(61 47 214 / 0.42);
+  --shadow: var(--elev-1);
+  --glow: 0 0 0 1px rgb(75 59 239 / 0.28), 0 12px 32px -12px rgb(75 59 239 / 0.45);
+  --prism: linear-gradient(100deg, #1fc8e8 0%, #2f7bff 27%, #4b3bef 52%, #8a4df2 76%, #d02f8b 100%);
+  --prism-v: linear-gradient(180deg, #1fc8e8 0%, #2f7bff 27%, #4b3bef 52%, #8a4df2 76%, #d02f8b 100%);
+  --grad-signature: var(--prism);
+  --grad-signature-v: var(--prism-v);
+  --grad-ai: linear-gradient(100deg, #2f7bff, #4b3bef 50%, #8a4df2);
+  --grad-button: linear-gradient(135deg, #4b3bef 0%, #6a40f0 58%, #8a4df2 100%);
+  --abyss: #0d1245;
+  --on-night: #f4f6ff;
+  --on-night-muted: #b7c1f0;
+  --on-night-eyebrow: #9be7ff;
+  --aurora-canvas:
+    radial-gradient(900px 560px at -6% -8%, rgb(47 123 255 / 0.13), transparent 62%),
+    radial-gradient(980px 620px at 104% -10%, rgb(138 77 242 / 0.15), transparent 62%),
+    radial-gradient(1200px 700px at 50% 112%, rgb(31 200 232 / 0.11), transparent 64%),
+    #f2f4fb;
+  --pastel:
+    radial-gradient(70% 160% at 100% 0%, rgb(138 77 242 / 0.16), transparent 60%),
+    radial-gradient(55% 140% at 0% 100%, rgb(31 200 232 / 0.14), transparent 62%),
+    linear-gradient(115deg, #f1f2ff 0%, #f5f1ff 55%, #edfafd 100%);
+}
+:root[data-theme="light"] ::selection {
+  background: rgb(75 59 239 / 0.16);
+}
+
+/* ---------- the page: aurora light on dawn haze, and a faint dot grid near the top ---------- */
+:root[data-theme="light"] body {
+  background: var(--aurora-canvas);
+  background-attachment: fixed;
+}
+:root[data-theme="light"] body::before {
+  display: block;
+  background-image: radial-gradient(rgb(138 77 242 / 0.13) 1px, transparent 1.3px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(1300px 760px at 66% 0%, #000 10%, transparent 68%);
+  mask-image: radial-gradient(1300px 760px at 66% 0%, #000 10%, transparent 68%);
+}
+
+/* ---------- the shell: a floating night rail and a floating glass header ---------- */
+:root[data-theme="light"] .app {
+  grid-template-columns: calc(var(--rail-w) + 10px) minmax(0, 1fr);
+}
+:root[data-theme="light"] .app-rail {
+  top: 10px;
+  height: calc(100vh - 20px);
+  margin: 10px 0 10px 10px;
+  border: 0;
+  border-radius: calc(22px * var(--radius-scale));
+  box-shadow:
+    0 2px 6px rgb(14 19 48 / 0.08),
+    0 24px 48px -22px rgb(36 20 90 / 0.55),
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    inset 0 0 0 1px rgb(255 255 255 / 0.05);
+}
+:root[data-theme="light"][data-chrome="light"] .app-rail {
+  box-shadow: var(--elev-3), inset 0 0 0 1px var(--line);
+}
+:root[data-theme="light"] .rail-brand {
+  height: calc(var(--topbar-h) - 10px);
+}
+:root[data-theme="light"] .rail-item {
+  border-radius: calc(12px * var(--radius-scale));
+}
+:root[data-theme="light"][data-chrome="dark"] .app-rail {
+  --rail-bg:
+    radial-gradient(150% 34% at 0% 0%, rgb(31 200 232 / 0.3), transparent 62%),
+    radial-gradient(150% 32% at 100% 100%, rgb(138 77 242 / 0.4), transparent 64%),
+    linear-gradient(180deg, #0b1033 0%, #161a4d 52%, #24145a 100%);
+  --rail-solid: #131747;
+  --rail-edge: rgb(255 255 255 / 0.05);
+  --rail-ink: #c3cbf2;
+  --rail-ink-strong: #ffffff;
+  --rail-muted: #8d96c8;
+  --rail-hover: rgb(255 255 255 / 0.08);
+  --rail-active: linear-gradient(135deg, rgb(255 255 255 / 0.17), rgb(255 255 255 / 0.05));
+  --rail-active-ring: inset 0 0 0 1px rgb(255 255 255 / 0.15), 0 10px 22px -12px #1fc8e8;
+  --rail-line: rgb(255 255 255 / 0.1);
+  --rail-mark: #1fc8e8;
+  --rail-mark-glow: rgb(31 200 232 / 0.7);
+  --rail-icon-active: #9be7ff;
+  --rail-count-bg: rgb(255 255 255 / 0.16);
+  --rail-count-ink: #f4f6ff;
+  --rail-focus: #9be7ff;
+}
+/* The page you are on: the prism, drawn as a line at the rail's edge (one of its two lines on a screen). */
+:root[data-theme="light"][data-chrome="dark"] .rail-item[aria-current="page"]::before {
+  background: var(--prism-v);
+}
+:root[data-theme="light"][data-chrome="dark"] .rail-item[aria-current="page"] .rail-label {
+  color: #fff;
+  font-weight: 650;
+}
+
+:root[data-theme="light"] .topbar {
+  top: 10px;
+  gap: 10px;
+  height: calc(var(--topbar-h) - 10px);
+  margin: 10px var(--page-pad-x) 0;
+  padding: 0 8px 0 16px;
+  border: 1px solid rgb(255 255 255 / 0.8);
+  border-radius: calc(18px * var(--radius-scale));
+  background: rgb(255 255 255 / 0.74);
+  box-shadow: 0 2px 6px rgb(14 19 48 / 0.06), 0 24px 48px -24px rgb(61 47 214 / 0.38);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  backdrop-filter: blur(18px) saturate(1.6);
+}
+:root[data-theme="light"] .topbar::before,
+:root[data-theme="light"] .topbar::after {
+  display: none;
+}
+/* The header floats inside the page's gutters: on a smaller screen the page's name keeps its words before its group. */
+@media (max-width: 1439px) {
+  :root[data-theme="light"] .tb-title .tb-crumb {
+    display: none;
+  }
+}
+/* While a page scrolls, its content fades out above the floating header instead of showing in the gap. */
+:root[data-theme="light"] .app::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: calc(var(--rail-w) + 10px);
+  z-index: calc(var(--z-topbar) - 1);
+  height: 16px;
+  background: var(--aurora-canvas);
+  background-attachment: fixed;
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent);
+  mask-image: linear-gradient(180deg, #000 55%, transparent);
+  pointer-events: none;
+}
+/* The bar's pills keep the shell's own rules (white, a hairline, a soft shadow in these tokens), so their states still show:
+   a live call in red, a figure that just changed ringed in green, hover. Their icons take the accent at a specificity
+   those states still beat; a live call's phone turns red with its pill. */
+:where(:root[data-theme="light"]) :is(.tb-seg, .tb-pill) svg {
+  color: var(--accent);
+}
+:root[data-theme="light"] .tb-calls.is-live svg {
+  color: inherit;
+}
+:root[data-theme="light"] :is(.tb-seg, .tb-pill) b {
+  font-family: var(--numeric);
+  font-variant-numeric: tabular-nums;
+}
+/* Ask: a porcelain field ringed by the prism (its second line on a screen). */
+:root[data-theme="light"] .tb-ask {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    var(--prism) border-box;
+  color: var(--ink);
+  box-shadow: 0 10px 24px -16px #8a4df2;
+}
+:root[data-theme="light"] .tb-ask svg {
+  color: var(--accent);
+}
+:root[data-theme="light"] .tb-ask:hover {
+  background:
+    linear-gradient(#f7f6ff, #f7f6ff) padding-box,
+    var(--prism) border-box;
+  box-shadow: 0 12px 26px -14px #8a4df2;
+}
+:root[data-theme="light"] .tb-ask.is-open {
+  background:
+    var(--grad-button) padding-box,
+    var(--prism) border-box;
+  color: #fff;
+}
+:root[data-theme="light"] .tb-ask.is-open svg {
+  color: #fff;
+}
+
+/* ---------- surfaces: porcelain cards on coloured depth, no stripes ---------- */
+:root[data-theme="light"] :is(.panel, .aur-card) {
+  border-color: var(--line);
+  box-shadow: var(--elev-2);
+}
+:root[data-theme="light"] .xo {
+  --xo-shadow: 0 1px 2px rgb(14 19 48 / 0.05), 0 10px 28px -18px rgb(61 47 214 / 0.3);
+}
+:root[data-theme="light"] .xo-card {
+  border-color: var(--line);
+  border-radius: calc(16px * var(--radius-scale));
+}
+:root[data-theme="light"] .xo-head-icon {
+  box-sizing: content-box;
+  padding: 5px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 10%, #fff);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 20%, transparent);
+  color: var(--accent);
+}
+:root[data-theme="light"] .xo-card-head h3 {
+  color: var(--ink);
+}
+:root[data-theme="light"] .xo-grid {
+  stroke: #eef1f8;
+}
+:root[data-theme="light"] .aur-tabs button[aria-selected="true"],
+:root[data-theme="light"] .cc-tabs button[aria-pressed="true"] {
+  box-shadow: 0 1px 2px rgb(14 19 48 / 0.08), inset 0 0 0 1px rgb(75 59 239 / 0.22);
+}
+
+/* ---------- figures: Space Grotesk numerals ---------- */
+:root[data-theme="light"] :is(.xo-kpi-value, .xo-tile-value .xo-num, .aur-kpi-value, .xo-ring-text, .xo-clock) {
+  font-family: var(--numeric);
+  font-variant-numeric: tabular-nums;
+}
+:root[data-theme="light"] :is(.xo-kpi-value, .xo-tile-value .xo-num, .aur-kpi-value) {
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+
+/* ---------- the home pages' masthead: the night, its aurora and fibre light, glass KPIs ---------- */
+:root[data-theme="light"] .xo-hero {
+  isolation: isolate;
+  border: 0;
+  border-radius: calc(22px * var(--radius-scale));
+  color: var(--on-night);
+  background: var(--abyss);
+  box-shadow: 0 26px 52px -30px var(--abyss), inset 0 1px 0 rgb(255 255 255 / 0.12), inset 0 0 0 1px rgb(255 255 255 / 0.05);
+}
+:root[data-theme="light"] .xo-hero::before {
+  display: none;
+}
+:root[data-theme="light"] .xo-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(180deg, rgb(13 18 69 / 0) 40%, rgb(13 18 69 / 0.55));
+  pointer-events: none;
+}
+:root[data-theme="light"] .xo-hero > * {
+  position: relative;
+  z-index: 1;
+}
+:root[data-theme="light"] .xo-hero > .xo-hero-mark {
+  position: absolute;
+  z-index: 0;
+  opacity: 0.12;
+  filter: brightness(0) invert(1);
+}
+:root[data-theme="light"] .xo-hero > .xo-hero-light {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+:root[data-theme="light"] .xo-hero .xo-eyebrow {
+  color: var(--on-night-eyebrow);
+}
+:root[data-theme="light"] .xo-hero .xo-live {
+  background: rgb(16 185 129 / 0.24);
+  color: #a7f3d0;
+}
+:root[data-theme="light"] .xo-hero .xo-id h2 {
+  color: var(--on-night);
+  font: 650 21px/1.15 var(--numeric);
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 18px rgb(4 8 30 / 0.5);
+}
+/* The larger title keeps the identity on one line: the tab above already names the page. */
+@container hotel-today (max-width: 1680px) {
+  :root[data-theme="light"] .net-hero .net-eyebrow-text {
+    display: none;
+  }
+}
+/* KPIs in one row only where their captions read in full; two rows of four below that. */
+@container hotel-today (max-width: 1440px) {
+  :root[data-theme="light"] .xo-kpis,
+  :root[data-theme="light"] .xo-kpis.net-kpis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+/* The hotel's masthead as QNBN's: the identity on one line, the KPIs under it, until the page is very wide. */
+@container hotel-today (max-width: 1900px) {
+  :root[data-theme="light"] .xo-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  :root[data-theme="light"] .xo-hero .xo-id {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 16px;
+  }
+  :root[data-theme="light"] .xo-hero .xo-crew {
+    margin: 0 0 0 auto;
+  }
+  :root[data-theme="light"] .xo-hero > .xo-hero-mark {
+    top: -34px;
+    right: 8px;
+    bottom: auto;
+    left: auto;
+    width: 130px;
+  }
+}
+:root[data-theme="light"] .xo-hero :is(.xo-id-meta, .xo-crew-text) {
+  color: var(--on-night-muted);
+}
+:root[data-theme="light"] .xo-hero .xo-crew-text b {
+  color: var(--on-night);
+}
+:root[data-theme="light"] .xo-hero .xo-clock {
+  background: rgb(255 255 255 / 0.12);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+  color: var(--on-night);
+}
+:root[data-theme="light"] .xo-hero .xo-clock small {
+  color: var(--on-night-eyebrow);
+}
+:root[data-theme="light"] .xo-hero .xo-crew {
+  padding: 4px 6px 4px 6px;
+  border-radius: 999px;
+  background: rgb(13 18 69 / 0.6);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+:root[data-theme="light"] .xo-hero .xo-face:not(.is-busy) {
+  border-color: var(--abyss);
+}
+:root[data-theme="light"] .xo-hero .xo-kpi {
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: calc(14px * var(--radius-scale));
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.15), rgb(255 255 255 / 0.05));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 14px 28px -20px rgb(2 4 20 / 0.9);
+  color: var(--on-night);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+/* No coloured edge: each KPI's colour lights its icon instead. */
+:root[data-theme="light"] .xo-hero .xo-kpi::before {
+  display: none;
+}
+:root[data-theme="light"] .xo-hero .xo-kpi-label {
+  color: var(--on-night-muted);
+}
+:root[data-theme="light"] .xo-hero .xo-kpi-label svg {
+  color: color-mix(in srgb, var(--c) 55%, #fff);
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--c) 80%, transparent));
+}
+:root[data-theme="light"] .xo-hero :is(.xo-kpi-value, .xo-kpi-value .xo-num, .xo-ring-text) {
+  color: var(--on-night);
+}
+:root[data-theme="light"] .xo-hero .xo-kpi-value small {
+  color: var(--on-night-muted);
+}
+:root[data-theme="light"] .xo-hero .xo-kpi-sub {
+  color: var(--on-night-muted);
+}
+:root[data-theme="light"] .xo-hero .xo-kpi-sub b {
+  color: var(--on-night);
+}
+:root[data-theme="light"] .xo-hero .xo-kpi.is-gold {
+  border-color: rgb(16 185 129 / 0.55);
+  background: linear-gradient(160deg, rgb(16 185 129 / 0.42), rgb(16 185 129 / 0.12));
+}
+:root[data-theme="light"] .xo-hero .xo-kpi.is-gold .xo-kpi-value {
+  color: #fff;
+}
+:root[data-theme="light"] .xo-hero .xo-meter {
+  background: rgb(255 255 255 / 0.18);
+}
+:root[data-theme="light"] .xo-hero .xo-meter i {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c) 55%, #fff), #fff);
+}
+/* Sparklines and rings in light tints of each KPI's colour, on translucent tracks. */
+:root[data-theme="light"] .xo-hero .xo-spark-line {
+  stroke: var(--on-night-eyebrow);
+}
+:root[data-theme="light"] .xo-hero .xo-spark stop {
+  stop-color: #9be7ff;
+}
+:root[data-theme="light"] .xo-hero .xo-spark circle {
+  fill: #fff;
+}
+:root[data-theme="light"] .xo-hero .xo-spark circle.xo-spark-ping {
+  fill: none;
+  stroke: #fff;
+}
+:root[data-theme="light"] .xo-hero .xo-ring circle:not(.xo-ring-arc) {
+  stroke: rgb(255 255 255 / 0.16);
+}
+:root[data-theme="light"] .xo-hero .xo-ring stop:first-child {
+  stop-color: #fff;
+}
+:root[data-theme="light"] .xo-hero .xo-ring stop:last-child {
+  stop-color: color-mix(in srgb, var(--c, #10b981) 45%, #fff);
+}
+:root[data-theme="light"] .xo-hero .net-prio {
+  background: rgb(255 255 255 / 0.18);
+}
+:root[data-theme="light"] .xo-hero .vb-link {
+  color: rgb(255 255 255 / 0.82);
+}
+:root[data-theme="light"] .xo-hero .vb-link:hover {
+  background: rgb(255 255 255 / 0.16);
+  color: #fff;
+}
+/* Keyboard focus on the night (the masthead, the navigation rail): a light cyan ring, legible on indigo. */
+:root[data-theme="light"] .xo-hero :focus-visible {
+  outline-color: var(--on-night-eyebrow);
+}
+:root[data-theme="light"] .app-rail :focus-visible {
+  outline-color: var(--rail-focus);
+}
+
+/* The masthead's light (HeroLight.jsx): shown in this look only. */
+.xo-hero-light,
+.xo-motion {
+  display: none;
+}
+.xo-aurora {
+  position: absolute;
+  inset: -35%;
+  background:
+    radial-gradient(34% 46% at 70% 18%, rgb(138 77 242 / 0.7), transparent 70%),
+    radial-gradient(30% 44% at 30% 70%, rgb(31 200 232 / 0.46), transparent 70%),
+    radial-gradient(28% 40% at 50% 30%, rgb(47 123 255 / 0.62), transparent 70%),
+    radial-gradient(26% 40% at 82% 74%, rgb(168 134 74 / 0.6), transparent 70%);
+  filter: saturate(1.15);
+  animation: xo-drift 40s ease-in-out infinite alternate;
+  will-change: transform;
+}
+/* QNBN's own fibre magenta in the telecom edition's sky; the hotel's gold in the hospitality one. */
+.net-hero .xo-aurora {
+  background:
+    radial-gradient(34% 46% at 70% 18%, rgb(138 77 242 / 0.7), transparent 70%),
+    radial-gradient(30% 44% at 30% 70%, rgb(31 200 232 / 0.46), transparent 70%),
+    radial-gradient(28% 40% at 50% 30%, rgb(47 123 255 / 0.62), transparent 70%),
+    radial-gradient(26% 40% at 82% 74%, rgb(171 32 107 / 0.72), transparent 70%);
+}
+@keyframes xo-drift {
+  0% {
+    transform: translate3d(-3%, -2%, 0) rotate(0deg) scale(1);
+  }
+  50% {
+    transform: translate3d(3%, 2%, 0) rotate(5deg) scale(1.06);
+  }
+  100% {
+    transform: translate3d(-1%, 3%, 0) rotate(-4deg) scale(1.02);
+  }
+}
+.xo-fibre {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  -webkit-mask-image: linear-gradient(100deg, transparent 30%, #000 70%);
+  mask-image: linear-gradient(100deg, transparent 30%, #000 70%);
+}
+.xo-route {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.12);
+  stroke-width: 1.2;
+}
+.xo-pulse {
+  fill: none;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 34 966;
+  stroke-dashoffset: 1000;
+  animation: xo-run var(--d, 7s) linear infinite;
+  animation-delay: var(--delay, 0s);
+}
+@keyframes xo-run {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.xo-node {
+  fill: #f4f6ff;
+}
+.xo-halo {
+  fill: none;
+  stroke: #9be7ff;
+  stroke-width: 1;
+  opacity: 0.5;
+}
+.xo-star {
+  fill: #f4f6ff;
+  opacity: 0.55;
+}
+:root[data-theme="light"] .xo-hero .xo-motion {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-left: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+  color: var(--on-night-muted);
+  cursor: pointer;
+}
+:root[data-theme="light"] .xo-hero .xo-motion:hover {
+  background: rgb(255 255 255 / 0.18);
+  color: #fff;
+}
+:root[data-motion="still"] :is(.xo-aurora, .xo-pulse) {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .xo-aurora {
+    animation: none;
+  }
+  .xo-pulse,
+  :root[data-theme="light"] .xo-hero .xo-motion {
+    display: none;
+  }
+}
+
+/* ---------- live tiles: each in its own service's colour ---------- */
+:root[data-theme="light"] .xo-tile {
+  border-color: color-mix(in srgb, var(--c) 20%, var(--line));
+  border-radius: calc(16px * var(--radius-scale));
+  background:
+    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--c) 16%, transparent), transparent 58%),
+    linear-gradient(180deg, color-mix(in srgb, var(--c) 7%, #fff), #fff 72%);
+  box-shadow: 0 1px 2px rgb(14 19 48 / 0.05), 0 14px 28px -20px var(--c);
+}
+:root[data-theme="light"] .xo-tile::before {
+  height: 3px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c) 45%, #fff), var(--c));
+}
+:root[data-theme="light"] .xo-tile::after {
+  display: none;
+}
+:root[data-theme="light"] .xo-tile:hover {
+  border-color: color-mix(in srgb, var(--c) 46%, var(--line));
+  box-shadow: 0 2px 4px rgb(14 19 48 / 0.06), 0 22px 36px -18px var(--c);
+}
+:root[data-theme="light"] .xo-tile .xo-glyph {
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 6px 14px -6px var(--c), inset 0 0 0 1px color-mix(in srgb, var(--c) 22%, transparent);
+}
+:root[data-theme="light"] .xo-tile-vendor {
+  color: var(--ink-2);
+}
+:root[data-theme="light"] .xo-tile-value .xo-num {
+  color: color-mix(in srgb, var(--c) 84%, var(--ink));
+}
+:root[data-theme="light"] .xo-tile-value small {
+  color: var(--ink-2);
+}
+/* Two rows of four until the page is wide enough for eight to read in full. */
+@container hotel-today (max-width: 1900px) {
+  :root[data-theme="light"] .xo-tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ---------- KPI tiles on the pages: a tint of their meaning ---------- */
+:root[data-theme="light"] .aur-kpi {
+  border-color: var(--line);
+  background:
+    radial-gradient(120% 100% at 100% 0%, rgb(75 59 239 / 0.09), transparent 60%),
+    linear-gradient(180deg, #fff, #f9f9ff);
+  box-shadow: var(--elev-2);
+}
+:root[data-theme="light"] .aur-kpi.is-ok {
+  background:
+    radial-gradient(120% 100% at 100% 0%, rgb(16 185 129 / 0.14), transparent 60%),
+    linear-gradient(180deg, #fff, #f4fdf9);
+}
+:root[data-theme="light"] .aur-kpi.is-warn {
+  background:
+    radial-gradient(120% 100% at 100% 0%, rgb(245 158 11 / 0.16), transparent 60%),
+    linear-gradient(180deg, #fff, #fffaf0);
+}
+:root[data-theme="light"] .aur-kpi.is-bad {
+  background:
+    radial-gradient(120% 100% at 100% 0%, rgb(225 29 72 / 0.14), transparent 60%),
+    linear-gradient(180deg, #fff, #fff6f8);
+}
+
+/* ---------- page heroes: a pastel aurora wash, no edge stripe ---------- */
+:root[data-theme="light"] :is(.aur-hero, .cop-hero, .dep .dep-hero, .ind-hero, .trust-hero, .bc-hero, .sig-hero, .tms .tms-hero, .about-hero, .wk-hero, .docs-hero, .mc-hero) {
+  border-color: rgb(75 59 239 / 0.14);
+  background: var(--pastel);
+  box-shadow: 0 1px 2px rgb(14 19 48 / 0.05), 0 18px 40px -26px rgb(75 59 239 / 0.45);
+}
+:root[data-theme="light"] :is(.aur-hero, .cop-hero, .dep .dep-hero, .ind-hero, .trust-hero, .bc-hero, .sig-hero, .tms .tms-hero, .about-hero, .docs-hero)::before {
+  content: none;
+}
+:root[data-theme="light"] .orc-mark {
+  background: radial-gradient(circle at 50% 38%, #7d6cf7, #4b3bef 74%);
+  box-shadow: 0 0 0 1px rgb(75 59 239 / 0.25), 0 6px 14px -8px rgb(61 47 214 / 0.6);
+}
+
+/* ---------- no coloured side edges: a tile's colour runs along its top, a callout's in its hairline ---------- */
+:root[data-theme="light"] .vz-tile {
+  border-color: color-mix(in srgb, var(--tc) 18%, var(--line));
+  border-radius: calc(14px * var(--radius-scale));
+  box-shadow: 0 1px 2px rgb(14 19 48 / 0.05), 0 12px 24px -18px var(--tc);
+}
+:root[data-theme="light"] .vz-tile::before {
+  inset: 0 0 auto;
+  width: auto;
+  height: 3px;
+  border-radius: 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 45%, #fff), var(--tc));
+  box-shadow: none;
+}
+:root[data-theme="light"] .vz-tile-value b {
+  font-family: var(--numeric);
+}
+:root[data-theme="light"] .vz-impact-totals li {
+  border: 1px solid color-mix(in srgb, var(--tc) 26%, transparent);
+}
+:root[data-theme="light"] .orc-msg.is-report .orc-msg-body > .asst-answer {
+  border: 1px solid var(--ok-line);
+}
+
+/* ---------- buttons ---------- */
+:root[data-theme="light"] :is(.btn-primary, .aur-btn:not(.is-ghost):not(.is-danger)) {
+  border-color: transparent;
+  background: var(--grad-button);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 1px 2px rgb(14 19 48 / 0.12), 0 10px 20px -10px rgb(138 77 242 / 0.7);
+}
+:root[data-theme="light"] :is(.btn-primary, .aur-btn:not(.is-ghost):not(.is-danger)):hover {
+  filter: brightness(1.06);
+}
+
+/* ---------- the business case and the Ask band ---------- */
+:root[data-theme="light"] .xo-case {
+  border-color: var(--line);
+  box-shadow: var(--elev-2);
+}
+:root[data-theme="light"] .asst-band {
+  border-color: rgb(75 59 239 / 0.18);
+  background: var(--pastel);
+  box-shadow: 0 1px 2px rgb(14 19 48 / 0.05), 0 18px 40px -28px rgb(75 59 239 / 0.5);
+}
+
+/* ---------- the home page's tabs: glass segments ---------- */
+:root[data-theme="light"] .ht-bar .dz-tabs {
+  border-color: var(--line);
+  background: rgb(255 255 255 / 0.62);
+  box-shadow: var(--elev-2);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+:root[data-theme="light"] .ht-bar .dz-tabs button[aria-selected="true"] {
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(75 59 239 / 0.34), 0 8px 18px -10px #4b3bef;
+}
+:root[data-theme="light"] .ht-bar .dz-tabs button[aria-selected="true"] svg {
+  color: var(--accent-ink);
+}

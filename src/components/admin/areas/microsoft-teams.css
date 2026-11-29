@@ -1,0 +1,319 @@
+/* Admin › Microsoft Teams (areas/microsoft-teams.jsx): the bot, the Teams app and approvals in Teams. */
+.mst {
+  display: grid;
+  gap: 14px;
+}
+
+.mst code,
+.mst-mono {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Consolas, monospace);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.mst code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--surface-2);
+}
+
+.mst-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+.mst-card > header > .chip {
+  flex: none;
+}
+
+.mst-facts {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  font-size: 12.5px;
+}
+
+.mst-facts > div {
+  display: grid;
+  grid-template-columns: minmax(100px, min(32%, 220px)) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.mst-facts dt {
+  color: var(--ink-3);
+}
+
+.mst-facts dd {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.mst-facts dd small {
+  color: var(--ink-3);
+  font-weight: 400;
+}
+
+.mst-endpoint,
+.mst-command {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: 12.5px;
+}
+
+.mst-endpoint > span {
+  display: grid;
+  gap: 2px;
+}
+
+.mst-endpoint small,
+.mst-command small {
+  color: var(--ink-3);
+}
+
+.mst-endpoint > div,
+.mst-command > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.mst-endpoint code,
+.mst-command code {
+  flex: 1 1 240px;
+  background: var(--card);
+}
+
+.mst-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.mst-buttons .set-saved-note {
+  flex: 1 1 180px;
+  text-align: right;
+}
+
+.mst-check {
+  display: grid;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.mst-check > small {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.mst-steps {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+}
+
+.mst-steps li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.mst-steps li > svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.mst-steps li > span {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.mst-steps small {
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.mst-steps .is-ok > svg {
+  color: var(--ok);
+}
+
+.mst-steps .is-bad > svg {
+  color: var(--bad);
+}
+
+.mst-steps .is-muted > svg {
+  color: var(--ink-3);
+}
+
+.mst-fix,
+.mst-found {
+  display: grid;
+  gap: 8px;
+}
+
+.mst-fix p,
+.mst-ok {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin: 0;
+  font-size: 12.5px;
+}
+
+.mst-fix p svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--warn);
+}
+
+.mst-ok svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--ok);
+}
+
+.mst-found > div,
+.mst-team {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mst-found > div > span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mst-app {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.mst-app .mst-facts {
+  flex: 1;
+  min-width: 0;
+}
+
+.mst-icons {
+  display: grid;
+  flex: none;
+  gap: 8px;
+  justify-items: center;
+}
+
+.mst-icons img {
+  display: block;
+  border-radius: 12px;
+}
+
+.mst-outline {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: #464775;
+}
+
+.mst-outline img {
+  border-radius: 0;
+}
+
+.mst-line {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.mst-h4 {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+
+.mst-teams,
+.mst-channels {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+}
+
+.mst-teams > li {
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.mst-team > span:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.mst-team-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mst-channels {
+  gap: 4px;
+  padding-left: 10px;
+  border-left: 2px solid var(--line);
+}
+
+.mst-channels li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mst .adm-int-test.is-muted {
+  border-left: 3px solid var(--line);
+}
+
+/* A note's words sit beside its icon, not under it. */
+.mst .adm-note > span {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.mst .adm-int-check em {
+  overflow-wrap: anywhere;
+}
+
+/* Admin › Microsoft Teams › AI agents in Teams (editors/teams.agents.jsx). */
+.mst-agents {
+  display: grid;
+  gap: 12px;
+}
+
+.mst-agents .set-checks label small {
+  margin-left: 4px;
+  color: var(--ink-3);
+}

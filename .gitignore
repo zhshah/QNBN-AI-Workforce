@@ -1,0 +1,25 @@
+# Dependencies and build output
+node_modules/
+dist/
+
+# The app's runtime data and local settings: never committed
+data/
+.env
+.env.*
+!.env.example
+
+# The deployment kit's state on the jump host (the customer's IDs and outputs): kept where it ran, never committed
+Deployment/state/
+.azure/
+
+# Keys and certificates
+*.pfx
+*.pem
+*.key
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log

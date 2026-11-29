@@ -1,0 +1,148 @@
+/* The presenter's demo guide: a button in the page's tab bar and a side panel with a path per person in the room. */
+.dg-open {
+  margin-left: auto;
+}
+
+.dg-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  justify-content: flex-end;
+  background: color-mix(in srgb, #0b0d26 38%, transparent);
+  backdrop-filter: blur(2px);
+}
+
+.dg-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(520px, 100vw);
+  height: 100%;
+  overflow-y: auto;
+  padding: 22px 22px 28px;
+  background: var(--card);
+  border-left: 1px solid var(--line);
+  box-shadow: -18px 0 48px rgb(13 18 69 / 0.18);
+  animation: dg-in 0.22s ease-out;
+}
+
+@keyframes dg-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dg-panel {
+    animation: none;
+  }
+}
+
+.dg-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dg-head h2 {
+  margin: 4px 0 0;
+  font-size: 20px;
+  color: var(--ink);
+}
+
+.dg-close {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.dg-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dg-roles button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.dg-roles button.is-on {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  color: var(--accent-ink, var(--accent));
+  font-weight: 600;
+}
+
+.dg-promise {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.dg-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dg-steps li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+
+.dg-steps strong {
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.dg-steps p {
+  margin: 4px 0 0;
+  color: var(--ink-3);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.dg-n {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.dg-go {
+  white-space: nowrap;
+}

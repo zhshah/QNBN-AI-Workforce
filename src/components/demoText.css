@@ -1,0 +1,65 @@
+/* The (i) under a text box that fills in the walkthrough's demo text (DemoText.jsx). Theme tokens, so it follows the
+   classic look and both Aurora variants; selectors carry the element too, so a page's own `… button` rules don't
+   reshape it. */
+.demo-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+.demo-text.is-inline {
+  margin: 0;
+  flex: 0 0 auto;
+}
+.demo-text button.demo-text-i {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid var(--line-strong, #c9cfd7);
+  border-radius: 50%;
+  background: var(--card, #fff);
+  color: var(--ink-3, #5f6876);
+  box-shadow: none;
+  cursor: pointer;
+}
+.demo-text button.demo-text-i:hover,
+.demo-text button.demo-text-i:focus-visible,
+.demo-text button.demo-text-i[aria-expanded="true"] {
+  border-color: var(--accent, #23426b);
+  color: var(--accent, #23426b);
+}
+.demo-text button.demo-text-i:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.demo-text .demo-text-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.demo-text-list button.demo-text-opt {
+  max-width: 100%;
+  min-width: 0;
+  padding: 4px 10px;
+  border: 1px solid var(--line-strong, #c9cfd7);
+  border-radius: 999px;
+  background: var(--card, #fff);
+  color: var(--ink-2, #465162);
+  box-shadow: none;
+  font: 500 12px/1.3 var(--text, system-ui, sans-serif);
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.demo-text-list button.demo-text-opt:hover,
+.demo-text-list button.demo-text-opt:focus-visible {
+  border-color: var(--accent, #23426b);
+  color: var(--accent, #23426b);
+}

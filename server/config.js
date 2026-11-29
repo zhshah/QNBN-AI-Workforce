@@ -165,7 +165,7 @@ export const config = {
     // routes through it (empty: found by its endpoint among the resources the app's identity can read).
     resourceId: env.ACS_RESOURCE_ID?.trim() || "",
     // The hotel's phone number. A new deployment has none until one is bought for the Communication Services resource
-    // (README, "After deployment"): until then the app runs and calls and texts from it are off.
+    // (TECHNICAL-REFERENCE.md, "After deployment"): until then the app runs and calls and texts from it are off.
     callerId: env.ACS_CALLER_ID?.trim() || "",
     // The resource's immutable ID (a GUID): the audience of the tokens ACS signs its callbacks and media streams with.
     immutableId: env.ACS_IMMUTABLE_ID?.trim() || "",

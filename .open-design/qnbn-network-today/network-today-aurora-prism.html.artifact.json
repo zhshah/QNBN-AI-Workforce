@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "QNBN Network today · Aurora Prism",
+  "entry": ".open-design/qnbn-network-today/network-today-aurora-prism.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "standalone",
+    "site",
+    "png",
+    "jpeg",
+    "pdf"
+  ],
+  "supportingFiles": [
+    "fonts/inter-latin-wght.woff2",
+    "fonts/space-grotesk-latin-wght.woff2",
+    "fonts/jetbrains-mono-latin-wght.woff2",
+    "fonts/OFL-Inter.txt",
+    "fonts/OFL-SpaceGrotesk.txt",
+    "fonts/OFL-JetBrainsMono.txt"
+  ],
+  "createdAt": "2026-10-29T15:54:54.450Z",
+  "updatedAt": "2026-10-29T15:54:54.450Z",
+  "sourceSkillId": "od:prototype:dashboard",
+  "designSystemId": "user:aurora-prism"
+}

@@ -16,7 +16,7 @@
 
   A local (not hosted) copy has no managed identity: give its own app registration Application Mail.Send only (it sends;
   only the hosted app reads the mailbox), and set GRAPH_CLIENT_ID for that copy (its certificate's key stays outside the
-  repository, see README).
+  repository, see TECHNICAL-REFERENCE.md).
 
   -Remove takes back both roles and the app's Exchange service principal pointer.
 

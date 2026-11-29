@@ -9,9 +9,10 @@ deliver QNBN's services end to end on the Microsoft Cloud.
 
 ![The QNBN AI Workforce in Azure: private network, services and integrations](docs/images/architecture.png)
 
-**Contents:** [What it is](#what-it-is) · [Features](#features) · [What makes it different](#what-makes-it-different) ·
-[Architecture](#architecture) · [Deploy it](#deploy-it) · [Develop and customise](#develop-and-customise) ·
-[Repository layout](#repository-layout) · [Security](#security)
+**Contents:** [What it is](#what-it-is) · [Enterprise application](#enterprise-application) · [Features](#features) ·
+[What makes it different](#what-makes-it-different) · [Architecture](#architecture) · [Deploy it](#deploy-it) ·
+[Documentation](#documentation) · [Develop and customise](#develop-and-customise) · [Repository layout](#repository-layout) ·
+[Security](#security)
 
 ## What it is
 
@@ -29,6 +30,29 @@ within the permissions and guardrails QNBN sets, and a named person decides wher
 | Languages | English and Arabic |
 | Microsoft Cloud | Azure, Microsoft 365, Dynamics 365, Microsoft Fabric, Microsoft 365 Copilot and Agent 365 |
 
+## Enterprise application
+
+The QNBN AI Workforce is engineered, tested and documented as an enterprise application. Identity, access control,
+network isolation, audit, operations and integration are part of the product and its deployment kit from the first
+deployment: none of the items below is left for a later phase, and none needs development work before go-live.
+
+| Requirement | How the platform meets it |
+| --- | --- |
+| **Identity and sign-in** | Microsoft Entra ID single sign-on in front of the console (Azure Container Apps authentication) with the organisation's own sign-in page. People act as themselves everywhere: in the console, in Microsoft Teams, and from Microsoft 365 Copilot and Agent 365. Anyone not signed in reaches only the sign-in page and the callback paths, each of which verifies its caller. |
+| **Role-based access control** | Built-in and custom roles, given to people or Entra security groups (membership read live from Microsoft Graph), permanent or time-bound with a justification. Every request is checked against the person's roles on the server, so someone without a role sees no data. Every setting is the Global Administrator's alone, people of other organisations can never hold that role, and nobody approves their own request. |
+| **AI agents under control** | Each agent has its own permissions, autonomy level and spending limit; work above a limit waits for the designated approver, in the console or in Microsoft Teams. Guardrails screen or block actions and show their impact before they apply, one switch pauses every agent, and the agents say they are AI. With Agent 365 each agent also has its own Microsoft Entra agent identity that IT can disable. |
+| **Network isolation** | The console has a private IP only (an internal Container Apps environment). Azure AI Services, AI Search, Azure SQL, Storage, the Container Registry and Key Vault are reached through private endpoints with public network access disabled. Only the paths Communication Services, Teams and outside parties call are published, through Azure Front Door Premium with a web application firewall over Private Link; any other path is refused. |
+| **Identity-based access to Azure, keys in Key Vault** | One user-assigned managed identity with Azure RBAC reaches every Azure service: local authentication is off on AI Services and AI Search, Azure SQL accepts Microsoft Entra ID only, and the registry has no admin user. The keys of outside systems are set in **Admin**, write-only, and kept in Key Vault (RBAC, purge protection). No key or password is in the code, the container image or this repository. |
+| **Verified traffic** | Communication Services callbacks and media streams are verified as tokens signed for the resource, Teams messages by Bot Framework tokens, and monitoring tools and connected systems by their own tokens or connector keys (kept only as hashes). Outbound webhooks are signed (HMAC-SHA256). Changes from other web origins are refused, and the public interfaces are rate-limited. |
+| **Audit and compliance** | Everything people, agents, partners and the platform do is recorded in Azure SQL, each entry sealed with a hash of the one before and verifiable in **Audit & logs**, kept 365 days by default (up to 10 years) and copied to Log Analytics for Microsoft Sentinel. **Reports** cover security, access and privileges, administration changes, AI usage and cost, approvals, data access and compliance, exported, emailed or scheduled. |
+| **Responsible AI and cost** | Answers are grounded in Azure AI Search and the systems' own records, with sources; Microsoft Foundry's content filters apply to every model. The **AI control center** meters every AI call (model, tokens, cost and time, never the prompt or the answer) against a monthly budget with alerts. |
+| **Data residency** | Everything in West Europe; Azure AI Services in Sweden Central with Data Zone Standard deployments, so processing stays in the EU data zone; Communication Services data at rest in Europe. |
+| **Resilience and monitoring** | The data share is backed up daily to a Recovery Services vault (copies kept 30 days, 12 weeks and 12 months) and Azure SQL restores to a point in time. Azure Monitor alerts, and in the app **Monitoring & alerts** (a tile per service, alert rules, quiet hours, a daily summary) and a system health view. Upgrades and roll-backs change only the image, never the data. |
+| **Infrastructure as code** | Every Azure resource in Bicep, built from Azure Verified Modules. The deployment kit runs preflight, plan and what-if, deployment, verification and removal; each step is safe to repeat and ends with PASS, WARN or FAIL and the next step. Production sizes (Launch, Full) and the organisation's Azure Policy tags on every resource. |
+| **Tested and validated** | More than 1,200 automated tests. Every change is validated by the CI workflow (every Bicep file, the deployment kit, a planned private deployment, the tests and the container image), and the deployment was tested end to end in Azure at the production size. |
+| **Integration without code** | Integrations are configured and tested in the app, never coded: Dynamics 365 (environments, modules, readiness check and setup), Microsoft Fabric, Microsoft Teams, Communication Services, Microsoft 365 Copilot, Copilot Studio and Agent 365 (MCP), partners' AI agents (A2A), TM Forum Open APIs, monitoring tools (Azure Monitor, Prometheus, Grafana, Zabbix, SolarWinds, Nagios, Splunk, ServiceNow, Datadog), any REST API (**Admin › Connections**, its key in Key Vault), and inbound and outbound webhooks. Everything the platform can do is a governed **platform action** and everything that happens a **platform event**, so new processes are composed in the **Designer**: no refactoring, no rebuild and no redeployment. |
+| **Configuration without code** | The brand, the agents and their instructions, processes, messages, business rules, roles, dashboards, pages, channels and monitoring are set in **Admin** by Global Administrators: applied at once, audited, and kept across upgrades. |
+
 ## Features
 
 | Area | What it does |
@@ -38,9 +62,9 @@ within the permissions and guardrails QNBN sets, and a named person decides wher
 | **Foresight and the network twin** | Predictions, goals, forecasts, anomalies and client health. The network twin and its sandbox let the agents repair a degrading fibre, or stop digging next to a cable, before a client notices. |
 | **Service delivery and planning** | Orders from Dynamics 365 run end to end through a Designer process, every order against R5 and every repair against R6. **Network planning** goes from a route on the map to an accepted connection, with capacity, shared-route risk and rollout. |
 | **Human in the loop** | Approvals in Microsoft Teams, escalation rules (who is alerted, on which channel, after how long) and designated approvers. |
-| **Integrations** | Dynamics 365 (Customer Service, Sales, Contact Center), Microsoft Fabric, Microsoft 365 Copilot, Copilot Studio and Agent 365 (MCP), partners' AI agents (A2A), TM Forum Open APIs, inbound webhooks and signals, outbound webhooks (Power Automate, Logic Apps, ServiceNow) and connections to QNBN's other systems. Everything the platform can do is a governed catalog of **platform actions**, and everything that happens is a stream of **platform events**. |
-| **Governance** | Microsoft Entra ID sign-in; roles for people or Entra security groups, permanent or time-bound; guardrails, and one switch that pauses every agent. **Audit & logs** keeps everything people, agents, partners and the platform do in Azure SQL, sealed against tampering, with search, filters and saved searches. **Reports** cover security, access, administration, the agents, AI usage and cost, approvals, communications, integrations, system health and compliance: exported, emailed or scheduled. |
-| **Administered in the app** | **Admin**: the brand, agents, processes, messages, integrations, channels, data and storage, monitoring and alerts, and the **AI control center** (every AI call metered by feature, each feature's model and limits, a monthly budget with alerts, Voice Live tuning, a playground). The **Designer** builds processes with platform actions, agent jobs, schedules, event triggers and versions. |
+| **Integrations** | Dynamics 365 (Customer Service, Sales, Contact Center), Microsoft Fabric, Microsoft 365 Copilot, Copilot Studio and Agent 365 (MCP), partners' AI agents (A2A), TM Forum Open APIs, inbound webhooks and signals, outbound webhooks (Power Automate, Logic Apps, ServiceNow) and connections to QNBN's other systems. |
+| **Governance** | Access management, guardrails, **Audit & logs** with search, filters and saved searches, and **Reports** on security, access, administration, the agents, AI usage and cost, approvals, communications, integrations, system health and compliance. |
+| **Administered in the app** | **Admin**: the brand, agents, processes, messages, integrations, channels, data and storage, monitoring and alerts, and the **AI control center** (each feature's model and limits, the monthly budget, Voice Live tuning, a playground). The **Designer** builds processes with platform actions, agent jobs, schedules, event triggers and versions. |
 | **Built-in documentation** | **About** explains every page, agent and integration; **Documentation** is the full manual with tutorials; **Deployment** is the deployment guide, in the app. |
 
 ## What makes it different
@@ -53,13 +77,8 @@ within the permissions and guardrails QNBN sets, and a named person decides wher
 - **Real channels, real records.** Calls ring real phones, messages are delivered, and every step lands in Dynamics 365
   and Microsoft Fabric once they are connected.
 - **Ahead of the fault.** Foresight, the network twin and its sandbox act before a client notices.
-- **Governed and audited.** Every action is checked against the person's roles, the agent's permissions and the
-  guardrails, and everything is in the sealed audit trail.
-- **Private by design.** It runs in QNBN's own subscription and network: the console has a private address only, every
-  data and AI service is reached through a private endpoint, and only the signed callback paths are published, through
-  Azure Front Door Premium with a web application firewall.
-- **Set up without code.** The brand, agents, processes, messages, integrations, channels and monitoring are configured
-  in **Admin**: no code change and no redeployment.
+- **An enterprise application from day one.** Security, access control, audit, operations and integration come with
+  the product and its deployment kit, set up in the app rather than coded ([Enterprise application](#enterprise-application)).
 
 ## Architecture
 
@@ -125,6 +144,16 @@ For a test environment, [scripts/deploy-enterprise.ps1](scripts/deploy-enterpris
 (`Get-Help ./scripts/deploy-enterprise.ps1 -Full`) deploys the same template with the Azure CLI, and the Azure
 Developer CLI (`azd up`, [azure.yaml](azure.yaml)) deploys a public one.
 
+## Documentation
+
+| Document | What it covers |
+| --- | --- |
+| [Deployment guide](docs/deployment-guide/QNBN-AI-Workforce-Deployment-Guide.pdf) (PDF, also [Word](docs/deployment-guide/QNBN-AI-Workforce-Deployment-Guide.docx)) | For the engineers and administrators who deploy: prerequisites, every step with its commands, acceptance checks, operations, removal and troubleshooting |
+| [Deployment/README.md](Deployment/README.md) | The deployment kit: what to arrange, the parameter file, the Copilot prompt, the phases, what to set up in the app, operating and updating |
+| [TECHNICAL-REFERENCE.md](TECHNICAL-REFERENCE.md) | Every deployment option and what it creates, the settings and keys, sign-in and the first administrators, upgrades and roll-backs, the integrations (Microsoft 365 Copilot, Agent 365, MCP, A2A, webhooks), reuse across industries, security and governance |
+| **About** and **Documentation**, in the console | Every page, agent and integration in QNBN's words; the full manual with tutorials; **Set up in the app** |
+| The scripts' own help | `Get-Help ./scripts/deploy-enterprise.ps1 -Full`, and each script's header |
+
 ## Develop and customise
 
 You need Node.js 24 and, for the scripts, PowerShell 7.4 and the Azure CLI.
@@ -146,7 +175,7 @@ request.
 
 ## Repository layout
 
-| Folder | Contents |
+| Path | Contents |
 | --- | --- |
 | `Deployment/` | The deployment kit: the parameter file, the scripts, Copilot's instructions and the kit's guide |
 | `docs/` | The deployment guide (Word and PDF) and the architecture diagram |
@@ -157,15 +186,18 @@ request.
 | `scripts/` | The enterprise deployment, the grants, Agent 365, and the Dynamics 365 and Fabric setup |
 | `test/` | The unit tests |
 | `.github/` | The validation workflow, a manual `azd` workflow and the `/deploy-ai-workforce` Copilot skill |
+| `.open-design/` | The console's design system (Aurora Prism) and its prototype |
+| `TECHNICAL-REFERENCE.md` | The technical reference (see [Documentation](#documentation)) |
 
 ## Security
 
-- No secret is kept in this repository. The app reaches Azure with its managed identity; the keys of outside systems
-  are kept in Key Vault and set in **Admin**, write-only. `.env` files are ignored by git.
-- The deployment is private: no data or AI service has public network access, and the console has a private address
-  only.
+- No secret, password or personal data is kept in this repository, and `.env` files are ignored by git.
+- How the platform protects identity, the network, data and access: [Enterprise application](#enterprise-application).
 - Please report a security concern to the solution owner below rather than in an issue.
 
 ---
 
-Solution designed and developed by **Zahir Hussain Shah**, Microsoft.
+**Solution Accelerator Developed by:**<br>
+Zahir Hussain Shah<br>
+Sr. Cloud & AI Solution Engineer<br>
+Microsoft Qatar

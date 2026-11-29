@@ -17,7 +17,7 @@
         network access is then turned off (storage keeps only trusted Microsoft services, for Event Grid).
       - Ingress (-IngressMode): External (the default) keeps the app's HTTPS address public, because Azure
         Communication Services, Infobip and Microsoft Teams call it back. Internal gives it a private IP only: publish
-        the public routes through your Application Gateway or Front Door (README, "Enterprise deployment").
+        the public routes through your Application Gateway or Front Door (TECHNICAL-REFERENCE.md, "Private enterprise deployment").
       - Your conventions: an existing resource group, explicit resource names, tags, your central Log Analytics
         workspace.
       - Key Vault (-CreateKeyVault): a vault for the keys Global Administrators set in the app, with RBAC authorization,

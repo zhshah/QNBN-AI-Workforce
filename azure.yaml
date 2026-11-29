@@ -3,7 +3,7 @@
 # QNBN AI Workforce for the Azure Developer CLI.
 #   azd auth login
 #   azd up          # provisions infra/main.bicep, builds the image in Azure Container Registry and deploys it
-# Options are azd environment values (azd env set NAME value), listed in infra/main.parameters.json and the README.
+# Options are azd environment values (azd env set NAME value), listed in infra/main.parameters.json and TECHNICAL-REFERENCE.md.
 name: qnbn-ai-workforce
 metadata:
   template: qnbn-ai-workforce@1.0.0

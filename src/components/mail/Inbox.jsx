@@ -123,7 +123,7 @@ export function MailboxStatus({ status, onChecked }) {
           <div>
             <dt>Access</dt>
             <dd>
-              Microsoft Graph, app-only with the app's managed identity: Exchange RBAC for Applications grants <b>Application Mail.ReadWrite</b> (and Mail.Send) on this mailbox only. Run <code>pwsh scripts/m365-mail-grant.ps1 -AllowOrganizationCustomization</code> as an Exchange administrator; the app checks again every 10 minutes.
+              Microsoft Graph, app-only with the app's managed identity: Exchange RBAC for Applications grants <b>Application Mail.ReadWrite</b> (and Mail.Send) on this mailbox only. An Exchange administrator runs <code>{"pwsh scripts/m365-mail-grant.ps1 -Mailbox <mailbox> -AppId <identity client ID> -ServicePrincipalObjectId <identity principal ID> -AdministrativeUnitId <unit ID>"}</code> (the deployment kit's <code>Grant-WorkforceAccess.ps1</code> prints it with this deployment's values; add <code>-AllowOrganizationCustomization</code> if Exchange asks); the app checks again every 10 minutes.
             </dd>
           </div>
           <div>

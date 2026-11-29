@@ -668,7 +668,8 @@ test("CSV: a title block, the key figures and every table; one table alone; no c
   auditLog.record({ category: "admin", action: '=HYPERLINK("https://evil.example","Open")', actor: { kind: "signed-in", name: "@attacker", upn: "x@contoso.test" }, target: "+cmd|' /C calc'!A0", detail: "-2+3", source: "settings" });
   auditLog.record({ category: "admin", action: "Changed Key Vault", actor: mariam, target: "Data & storage", source: "settings" });
   await auditLog.flush();
-  const doc = await runReport("admin-changes", { period: "7d" }, { identity: presenter });
+  // A period ends just before its `to`: a millisecond later, so entries recorded in the same millisecond are in it.
+  const doc = await runReport("admin-changes", { period: "7d" }, { identity: presenter, now: Date.now() + 1 });
   const whole = reportCsv(doc);
   assert.match(whole.filename, /^report-admin-changes-\d{4}-\d{2}-\d{2}\.csv$/);
   assert.ok(whole.text.startsWith("\uFEFFReport,Administration changes\r\nPeriod,Last 7 days\r\n"));

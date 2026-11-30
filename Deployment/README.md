@@ -54,6 +54,9 @@ Send each part to its owner. Every item is checked again by the preflight
 - **GitHub Copilot Enterprise** (or higher, for example Copilot Max): one licence for the engineer who deploys and
   customises the solution. It needs GitHub Enterprise Cloud. Create a **private repository** in your GitHub organisation
   and push this source code to it; the jump host clones it from there.
+- **Docker Desktop** for the jump host ([A6](#a6-jump-host)): free only for small businesses (fewer than 250 employees and
+  less than USD 10 million in annual revenue). Larger organisations and government entities need a paid Docker
+  subscription (Pro, Team or Business) for the engineer who deploys.
 - **Azure subscription**: a paid subscription (EA, MCA or CSP) in the **same Microsoft Entra tenant as your Microsoft 365**.
   Share its ID and its **billing country**: Azure Communication Services sells phone numbers (for example US numbers)
   only to subscriptions billed in eligible countries.
@@ -188,19 +191,42 @@ $unit
 
 ### A6 Jump host
 
-A virtual machine in the VNet (or a peered one) that resolves the private DNS zones, reached through Bastion or VPN,
-with local administrator rights and the outbound access in [A3](#a3-firewall-outbound):
+The deployment runs from one machine inside your network: a virtual machine in the VNet (or a peered one) that resolves
+the private DNS zones, reached through Bastion or VPN, with local administrator rights and the outbound access in
+[A3](#a3-firewall-outbound). Its operating system: **Windows 10 or 11, Pro or Enterprise**.
 
-- **VS Code** with the **GitHub Copilot** and **GitHub Copilot Chat** extensions, signed in with the Copilot Enterprise
-  licence.
-- **Git**, **PowerShell 7.4+**, **Azure CLI 2.60+** with the `containerapp` extension and Bicep, **Node.js 24**.
-- **Docker** (Docker Desktop or Docker Engine), running: the private registry is closed to the internet, so the image is
-  built and pushed from inside the network.
+> [!IMPORTANT]
+> **Docker Desktop must be installed and running on the jump host.** The private registry is closed to the internet, so
+> the kit builds the app's image with Docker on the jump host and pushes it through the registry's private endpoint, for
+> the first deployment and for every upgrade. The preflight stops if Docker isn't running.
+
+| Tool | Version | Required | What it is for |
+| --- | --- | --- | --- |
+| **Docker Desktop** | Current, Linux containers (WSL 2) | **Yes, installed and running** | Builds the app's image and pushes it to the private registry |
+| VS Code with **GitHub Copilot** and **GitHub Copilot Chat** | Current | Yes | Runs the deployment with `/deploy-ai-workforce`, signed in with the Copilot Enterprise licence |
+| PowerShell | 7.4 or later | Yes | Runs the kit's scripts |
+| Azure CLI | 2.60 or later, with the `containerapp` extension and Bicep | Yes | Deploys and checks the Azure resources |
+| Git | Current | Yes | Clones and updates your private copy of this repository |
+| Node.js | 24 or later | Optional | Runs the app's scripts and tests on the jump host |
+
+- **Windows Server is not supported by Docker Desktop.** On an Azure virtual machine, choose a size that supports
+  nested virtualization (Docker Desktop runs on WSL 2).
+- **Docker licence**: Docker Desktop is free only for small businesses; larger organisations and government entities
+  need a paid Docker subscription for the engineer ([A1](#a1-licences-and-subscription)).
+- A **Linux** jump host works too: Docker Engine (free) takes Docker Desktop's place, with PowerShell 7 and the Azure CLI.
+
+Install them, then start Docker Desktop (a restart may be needed the first time) and check that `docker version` shows
+its Server section. The preflight (phase 4.2) checks every tool again.
 
 ```powershell
-winget install --id Microsoft.VisualStudioCode -e; winget install --id Git.Git -e; winget install --id Microsoft.PowerShell -e
-winget install --id Microsoft.AzureCLI -e; winget install --id OpenJS.NodeJS.LTS -e; winget install --id Docker.DockerDesktop -e
+winget install -e --id Docker.DockerDesktop
+winget install -e --id Microsoft.VisualStudioCode
+winget install -e --id Git.Git
+winget install -e --id Microsoft.PowerShell
+winget install -e --id Microsoft.AzureCLI
+winget install -e --id OpenJS.NodeJS.LTS    # optional
 az extension add --name containerapp --upgrade; az bicep install
+docker version; pwsh --version; az version; git --version
 ```
 
 ### A7 Optional custom domain

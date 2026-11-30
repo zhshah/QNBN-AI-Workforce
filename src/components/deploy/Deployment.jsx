@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Activity, ArrowRight, BookOpen, Building2, CircleCheckBig, ClipboardList, Cloud, ExternalLink, FileCode2, Fingerprint, FolderGit2, Globe, History, KeyRound, Laptop, ListChecks, LockKeyhole, Network, Rocket, ScrollText, ServerCog, ShieldCheck, ShieldUser, SlidersHorizontal, Sparkles, Terminal, TriangleAlert, Undo2, UserCheck, Users, WandSparkles, Workflow, Wrench } from "lucide-react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { Activity, ArrowRight, BookOpen, Building2, CircleCheckBig, ClipboardList, Cloud, ExternalLink, FileCode2, Fingerprint, FolderGit2, Globe, History, KeyRound, Laptop, ListChecks, LockKeyhole, Network, Rocket, ScrollText, ServerCog, ShieldCheck, ShieldUser, SlidersHorizontal, Sparkles, Terminal, Trash2, TriangleAlert, Undo2, UserCheck, Users, WandSparkles, Workflow, Wrench } from "lucide-react";
 import { api } from "../../api.js";
 import { useBranding } from "../../branding.jsx";
 import { can, useAccess } from "../access/accessStore.js";
@@ -30,7 +30,7 @@ const REPO_LINKS = [
 
 const FACT_ICONS = { tenant: Building2, private: LockKeyhole, published: Globe, admin: SlidersHorizontal };
 const SECURITY_ICONS = { identity: Fingerprint, secrets: KeyRound, "sign-in": ShieldCheck, rbac: ShieldUser, network: Network, audit: ScrollText, residency: Globe };
-const OPERATE_ICONS = { upgrade: Rocket, rollback: Undo2, infrastructure: Wrench, watch: Activity };
+const OPERATE_ICONS = { upgrade: Rocket, rollback: Undo2, infrastructure: Wrench, watch: Activity, remove: Trash2 };
 const PATH_ICONS = { azd: Cloud, cicd: Workflow, local: Laptop };
 
 // The built-in editions, until the server's own list (the Industry studio's) has loaded.
@@ -61,11 +61,17 @@ function repositoryOf(url) {
   }
 }
 
-/** Text with `code` runs (names, commands and switches); a long one (an address, a path) may wrap. */
+/** Text with `code` runs (names, commands and switches) and **bold** words; a long code run (an address, a path) may wrap. */
 function Rich({ text }) {
   return String(text)
     .split(/`([^`]+)`/)
-    .map((part, i) => (i % 2 ? <code key={i} className={part.length > 30 ? "is-long" : undefined}>{part}</code> : part));
+    .map((part, i) =>
+      i % 2 ? (
+        <code key={i} className={part.length > 30 ? "is-long" : undefined}>{part}</code>
+      ) : (
+        <Fragment key={i}>{part.split(/\*\*([^*]+)\*\*/).map((run, j) => (j % 2 ? <strong key={j}>{run}</strong> : run))}</Fragment>
+      ),
+    );
 }
 
 function External({ href, className, children, label }) {
@@ -287,7 +293,7 @@ export default function Deployment({ config, onNavigate, canOpen = () => true })
         </div>
         <dl className="dep-facts">
           {FACTS.map(({ id, label, value, text }) => {
-            const Icon = FACT_ICONS[id];
+            const Icon = FACT_ICONS[id] ?? CircleCheckBig;
             return (
               <div key={id} className="dep-fact">
                 <dt>
@@ -608,7 +614,7 @@ export default function Deployment({ config, onNavigate, canOpen = () => true })
       <Section id="security" icon={ShieldCheck} title="Security and compliance" intro="How the deployment is secured, as built.">
         <ul className="dep-trust">
           {SECURITY.map((s) => {
-            const Icon = SECURITY_ICONS[s.id];
+            const Icon = SECURITY_ICONS[s.id] ?? ShieldCheck;
             return (
               <li key={s.id} className="dep-card">
                 <span className="dep-trust-icon">
@@ -632,7 +638,7 @@ export default function Deployment({ config, onNavigate, canOpen = () => true })
       <Section id="operate" icon={History} title="Operate, upgrade and roll back" intro="The app's state lives on the Azure Files share at `/app/data` and in Azure SQL, never in the image: a new version is a new revision of the same container app.">
         <div className="dep-ops">
           {OPERATE.map((op) => {
-            const Icon = OPERATE_ICONS[op.id];
+            const Icon = OPERATE_ICONS[op.id] ?? Wrench;
             return (
               <article key={op.id} className="dep-card dep-op" aria-labelledby={`dep-op-${op.id}`}>
                 <h3 id={`dep-op-${op.id}`} className="dep-card-title">
@@ -653,7 +659,7 @@ export default function Deployment({ config, onNavigate, canOpen = () => true })
       <Section id="paths" icon={Rocket} title="Other ways to run it" intro="For evaluation, delivery and development. The private deployment above is the way to production.">
         <div className="dep-options">
           {PATHS.map((p) => {
-            const Icon = PATH_ICONS[p.id];
+            const Icon = PATH_ICONS[p.id] ?? Terminal;
             return (
               <article key={p.id} className="dep-card dep-option" aria-labelledby={`dep-path-${p.id}`}>
                 <header>

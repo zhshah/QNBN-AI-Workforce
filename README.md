@@ -11,8 +11,8 @@ deliver QNBN's services end to end on the Microsoft Cloud.
 
 **Contents:** [What it is](#what-it-is) · [Enterprise application](#enterprise-application) · [Features](#features) ·
 [What makes it different](#what-makes-it-different) · [Architecture](#architecture) · [Deploy it](#deploy-it) ·
-[Documentation](#documentation) · [Develop and customise](#develop-and-customise) · [Repository layout](#repository-layout) ·
-[Security](#security)
+[Deployment machine prerequisites](#deployment-machine-prerequisites) · [Documentation](#documentation) ·
+[Develop and customise](#develop-and-customise) · [Repository layout](#repository-layout) · [Security](#security)
 
 ## What it is
 
@@ -116,7 +116,8 @@ In short:
 1. **Before the deployment day**, the owners arrange what [part A](Deployment/README.md#a-before-the-deployment) of the
    kit's guide lists: GitHub Copilot Enterprise (or higher) for the engineer, the Azure subscription and its quota, two
    subnets in a West Europe VNet (a /27 for Container Apps and a /26 for the private endpoints), the private DNS zones,
-   the outbound firewall rules, the people and their rights, the agents' mailbox, and a jump host inside the network.
+   the outbound firewall rules, the people and their rights, the agents' mailbox, and a jump host inside the network
+   with the tools in [Deployment machine prerequisites](#deployment-machine-prerequisites), **Docker Desktop** included.
 2. **Bring the code into QNBN's GitHub organisation** as a private repository, then clone it on the jump host:
 
    ```powershell
@@ -143,6 +144,50 @@ removal are in [part D](Deployment/README.md#d-operate-and-update).
 For a test environment, [scripts/deploy-enterprise.ps1](scripts/deploy-enterprise.ps1)
 (`Get-Help ./scripts/deploy-enterprise.ps1 -Full`) deploys the same template with the Azure CLI, and the Azure
 Developer CLI (`azd up`, [azure.yaml](azure.yaml)) deploys a public one.
+
+## Deployment machine prerequisites
+
+The deployment runs from one machine inside QNBN's network, the **jump host**: a virtual machine in the VNet (or a
+peered one) that resolves the private DNS zones, reached through Azure Bastion or VPN, with local administrator rights
+and the outbound access in [A3](Deployment/README.md#a3-firewall-outbound). Its operating system: **Windows 10 or 11,
+Pro or Enterprise**.
+
+> [!IMPORTANT]
+> **Docker Desktop must be installed and running on the jump host.** The container registry is private and closed to
+> the internet, so the deployment kit builds the app's image with Docker on the jump host and pushes it through the
+> registry's private endpoint, for the first deployment and for every upgrade. The preflight stops if Docker isn't
+> running.
+
+| Tool | Version | Required | What it is for |
+| --- | --- | --- | --- |
+| **Docker Desktop** | Current, Linux containers (WSL 2) | **Yes, installed and running** | Builds the app's image and pushes it to the private registry |
+| Visual Studio Code with GitHub Copilot and GitHub Copilot Chat | Current | Yes | Runs the deployment with `/deploy-ai-workforce`, signed in with the GitHub Copilot Enterprise licence |
+| PowerShell | 7.4 or later | Yes | Runs the deployment kit's scripts |
+| Azure CLI | 2.60 or later, with the `containerapp` extension and Bicep | Yes | Deploys and checks the Azure resources |
+| Git | Current | Yes | Clones and updates QNBN's private copy of this repository |
+| Node.js | 24 or later | Optional | Runs the app's scripts and tests on the jump host |
+
+- **Windows Server is not supported by Docker Desktop.** On an Azure virtual machine, choose a size that supports
+  nested virtualization (Docker Desktop runs on WSL 2).
+- **Docker licence:** Docker Desktop is free only for small businesses (fewer than 250 employees and less than USD 10
+  million in annual revenue). Larger organisations and government entities need a paid Docker subscription (Pro, Team
+  or Business) for the engineer who deploys.
+- A **Linux** jump host works too: Docker Engine (free) takes Docker Desktop's place, with PowerShell 7 and the Azure CLI.
+
+Install them, then start Docker Desktop (a restart may be needed the first time) and check that `docker version` shows
+its Server section. The kit's preflight (`./Deployment/scripts/Test-AzurePrerequisites.ps1`) checks every tool again
+before anything is deployed.
+
+```powershell
+winget install -e --id Docker.DockerDesktop
+winget install -e --id Microsoft.VisualStudioCode
+winget install -e --id Git.Git
+winget install -e --id Microsoft.PowerShell
+winget install -e --id Microsoft.AzureCLI
+winget install -e --id OpenJS.NodeJS.LTS    # optional
+az extension add --name containerapp --upgrade; az bicep install
+docker version; pwsh --version; az version; git --version
+```
 
 ## Documentation
 

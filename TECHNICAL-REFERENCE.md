@@ -82,8 +82,9 @@ The reference topology, drawn on the console's Deployment page:
 - **Azure Front Door Premium** with a web application firewall publishes only the paths other services and outside
   parties call, over Private Link, on its own name (`<endpoint>-<hash>.<zone>.azurefd.net`): no custom domain, certificate
   or public DNS record. The console itself is never published: people open it at its private address.
-- Your engineer deploys from a **jump host** in the VNet (Bastion or VPN; VS Code with GitHub Copilot, Git, Azure CLI,
-  PowerShell 7, Node.js 24, Docker), from your organisation's private copy of this repository.
+- Your engineer deploys from a **jump host** in the VNet (Windows 10 or 11, Bastion or VPN; VS Code with GitHub Copilot,
+  Git, Azure CLI, PowerShell 7, and **Docker Desktop, installed and running**: it builds the image for the private
+  registry), from your organisation's private copy of this repository ([`Deployment/README.md`](Deployment/README.md#a6-jump-host), A6).
 
 **Deploy it with GitHub Copilot and the kit in [`Deployment/`](Deployment/README.md)**: you fill in one parameter file
 ([`Deployment/deployment.parameters.psd1`](Deployment/deployment.parameters.psd1)), then type `/deploy-ai-workforce` in

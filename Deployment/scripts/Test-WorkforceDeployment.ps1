@@ -11,9 +11,12 @@
     - Its settings: PUBLIC_HOSTNAME (the console), CALLBACK_HOSTNAME (Front Door's name, once it is deployed without a
       custom domain), AUTH_SIGN_IN, ACCESS_REQUIRE_SIGN_IN, ACCESS_ADMINS, INDUSTRY_EDITION, DEMO_TOOLS and KEY_VAULT_URL
       as the parameter file asks.
-    - The size (Sizing.Profile): the app on the dedicated D4 profile with 2 vCPU and 8 GiB, AI Search S1 with two
-      replicas, Azure SQL General Purpose 2 vCores, the data share's size on Premium SSD (ZRS) and its vaulted backup,
-      the Fabric capacity (its SKU, active), and 90 days of logs.
+    - The size (Production): the zone-redundant environment's two dedicated D16 nodes and the app at 8 vCPU and 32 GiB;
+      Azure SQL Business Critical 8 vCores, zone-redundant, its backups on zone-redundant storage (35 days, weekly 12
+      weeks, monthly 12 months); AI Search S1 with three replicas; the 1 TiB data share on Premium SSD (ZRS) and its
+      vaulted backup; the Fabric capacity (F16, active); 365 days of logs.
+    - The models: the app calls them where the parameter file says (an existing resource's deployments, with the app's
+      identity allowed to call them, or new ones in the deployment's AI Services account).
     - The network: every private endpoint in the resource group is approved and has a private DNS zone group; the
       environment's private DNS zone has the wildcard record to its private IP and is linked to the resolver's VNet;
       from this machine the console's name resolves to that IP and answers over HTTPS (run it on the jump host: from
@@ -176,6 +179,29 @@ if (-not $app) {
         $value = & $setting 'KEY_VAULT_URL'
         Add-KitCheck -Area Settings -Check 'KEY_VAULT_URL' -Status $(if ($value) { 'Pass' } else { 'Fail' }) -Detail $value -Owner Engineer -Fix 'Deploy again with Services.CreateKeyVault = $true'
     }
+    # Where the agents' models are: an existing resource's deployments, or the deployment's own AI Services account.
+    $chatEndpoint = & $setting 'CHAT_ENDPOINT'
+    $chatDeployment = & $setting 'CHAT_DEPLOYMENT'
+    $embeddingEndpoint = & $setting 'EMBEDDING_ENDPOINT'
+    $embeddingDeployment = & $setting 'EMBEDDING_DEPLOYMENT'
+    if ($p.AI.ExistingResourceId) {
+        $existingId = $p.AI.ExistingResourceId
+        $existingName = ($existingId -split '/')[-1]
+        $existingAccount = Invoke-AzRest -Url "$($existingId)?api-version=2024-10-01"
+        $expected = ([string](Get-KitValue $existingAccount 'properties.endpoint' '')).TrimEnd('/')
+        $chatOk = $expected -and $chatEndpoint.TrimEnd('/') -eq $expected -and $chatDeployment -eq $p.AI.ExistingChatDeployment
+        Add-KitCheck -Area Settings -Check "The chat model on $existingName" -Status $(if ($chatOk) { 'Pass' } else { 'Fail' }) -Detail "$chatDeployment at $chatEndpoint" -Owner Engineer -Fix 'Deploy again: the template points the app at the existing resource'
+        $embeddingsOk = if ($p.AI.ExistingEmbeddingDeployment) { $embeddingEndpoint.TrimEnd('/') -eq $expected -and $embeddingDeployment -eq $p.AI.ExistingEmbeddingDeployment } else { $embeddingDeployment -eq $p.AI.EmbeddingModel -and $embeddingEndpoint.TrimEnd('/') -ne $expected }
+        Add-KitCheck -Area Settings -Check "The embeddings model on $(if ($p.AI.ExistingEmbeddingDeployment) { $existingName } else { 'the deployment''s AI Services account' })" -Status $(if ($embeddingsOk) { 'Pass' } else { 'Fail' }) -Detail "$embeddingDeployment at $embeddingEndpoint" -Owner Engineer -Fix 'Deploy again: the template sets them'
+        # The app's identity calls the existing resource with Cognitive Services OpenAI User there.
+        $principal = [string](Get-KitValue $outputs 'MANAGED_IDENTITY_PRINCIPAL_ID' '')
+        $roles = if ($principal) { Invoke-AzRest -Url "$existingId/providers/Microsoft.Authorization/roleAssignments?api-version=2022-04-01&`$filter=principalId%20eq%20'$principal'" } else { $null }
+        $openAiUser = @(Get-KitValue $roles 'value' @()) | Where-Object { ([string](Get-KitValue $_ 'properties.roleDefinitionId' '')) -like '*/5e0bd9bd-7b93-4f28-af87-19fc36ad61bd' }
+        Add-KitCheck -Area Settings -Check "Cognitive Services OpenAI User on $existingName for the app's identity" -Status $(if ($openAiUser) { 'Pass' } elseif ($roles) { 'Fail' } else { 'Warn' }) -Detail $(if ($openAiUser) { 'assigned' } elseif ($roles) { 'not assigned' } else { "the role assignments can't be read: $(Get-KitAzError)" }) -Owner 'Azure team' -Fix "The AI resource's owner runs: az role assignment create --assignee-object-id $principal --assignee-principal-type ServicePrincipal --role 5e0bd9bd-7b93-4f28-af87-19fc36ad61bd --scope $existingId"
+    } else {
+        $ownModels = -not $chatEndpoint -and $chatDeployment -eq $p.AI.ChatModel -and $embeddingDeployment -eq $p.AI.EmbeddingModel
+        Add-KitCheck -Area Settings -Check "The models on the deployment's AI Services account" -Status $(if ($ownModels) { 'Pass' } else { 'Fail' }) -Detail "$chatDeployment and $embeddingDeployment$(if ($chatEndpoint) { "; CHAT_ENDPOINT $chatEndpoint" })" -Owner Engineer -Fix 'Deploy again: the template sets them'
+    }
 }
 
 # ---- the network ----
@@ -237,6 +263,15 @@ if ($app) {
     $memory = [string](Get-KitValue $app 'properties.template.containers.0.resources.memory' '')
     $appSized = ($profileName -eq $size.WorkloadProfile) -and ($cpu -eq $size.AppCpu) -and (($memory -replace '\.0+Gi$', 'Gi') -eq $size.AppMemory)
     Add-KitCheck -Area Size -Check "The app on a dedicated $($size.WorkloadProfile), $($size.AppCpu) vCPU and $($size.AppMemory)" -Status $(if ($appSized) { 'Pass' } else { 'Fail' }) -Detail "profile $profileName, $cpu vCPU, $memory" -Owner Engineer -Fix 'Deploy again (Invoke-WorkforceDeployment.ps1 -Mode Deploy): the template sets the size'
+    # Two dedicated nodes always on, in different availability zones (zone redundancy needs the VNet).
+    $environmentName = [string](Get-KitValue $outputs 'AZURE_CONTAINER_ENVIRONMENT_NAME' '')
+    $environment = if ($environmentName) { Invoke-AzJson (@('containerapp', 'env', 'show', '--name', $environmentName) + $scope) } else { $null }
+    $workload = @(Get-KitValue $environment 'properties.workloadProfiles' @()) | Where-Object { [string](Get-KitValue $_ 'name' '') -eq $size.WorkloadProfile } | Select-Object -First 1
+    $nodes = [int](Get-KitValue $workload 'minimumCount' 0)
+    $environmentZones = [bool](Get-KitValue $environment 'properties.zoneRedundant' $false)
+    $wantZones = $size.ZoneRedundant -and $private
+    $environmentSized = $workload -and $nodes -ge $size.WorkloadNodes -and ($environmentZones -or -not $wantZones)
+    Add-KitCheck -Area Size -Check "Container Apps: $($size.WorkloadNodes) $($size.WorkloadProfile) nodes always on$(if ($wantZones) { ', across availability zones' })" -Status $(if ($environmentSized) { 'Pass' } else { 'Fail' }) -Detail $(if ($environment) { "$nodes $(Get-KitValue $workload 'workloadProfileType' 'no D16') nodes at least, zone-redundant: $environmentZones" } else { "can't be read: $(Get-KitAzError)" }) -Owner Engineer -Fix $(if ($wantZones -and $environment -and -not $environmentZones) { 'Zone redundancy is chosen when the environment is created: remove the deployment and deploy again' } else { 'Deploy again: the template sets the nodes' })
     $searchName = (([string](Get-KitValue $outputs 'SEARCH_ENDPOINT' '')) -replace '^https://', '' -split '\.')[0]
     $search = if ($searchName) { Invoke-AzJson @('search', 'service', 'show', '--name', $searchName, '--resource-group', $resourceGroup, '--subscription', $subscriptionId) } else { $null }
     $searchSku = [string](Get-KitValue $search 'sku.name' '')
@@ -244,12 +279,21 @@ if ($app) {
     Add-KitCheck -Area Size -Check "Azure AI Search S1 with $($size.SearchReplicas) replicas" -Status $(if ($searchSku -eq $size.SearchSku -and $replicas -ge $size.SearchReplicas) { 'Pass' } else { 'Fail' }) -Detail $(if ($search) { "$searchSku, $replicas replicas" } else { "can't be read: $(Get-KitAzError)" }) -Owner Engineer -Fix 'Deploy again: the template sets the tier and the replicas'
     if ($p.Services.DeploySql) {
         $sqlServer = (([string](Get-KitValue $outputs 'SQL_SERVER' '')) -split '\.')[0]
-        $database = if ($sqlServer) { Invoke-AzJson @('sql', 'db', 'show', '--server', $sqlServer, '--name', ([string](Get-KitValue $outputs 'SQL_DATABASE' 'designer')), '--resource-group', $resourceGroup, '--subscription', $subscriptionId) } else { $null }
+        $databaseArguments = @('--server', $sqlServer, '--name', ([string](Get-KitValue $outputs 'SQL_DATABASE' 'designer')), '--resource-group', $resourceGroup, '--subscription', $subscriptionId)
+        $database = if ($sqlServer) { Invoke-AzJson (@('sql', 'db', 'show') + $databaseArguments) } else { $null }
         $sqlSku = [string](Get-KitValue $database 'sku.name' '')
         $vcores = [int](Get-KitValue $database 'sku.capacity' 0)
-        # Azure reports a provisioned database's SKU with its vCores: GP_Gen5_2.
-        $sqlSized = ($sqlSku -in $size.SqlSku, "$($size.SqlSku)_$($size.SqlVCores)") -and $vcores -eq $size.SqlVCores
-        Add-KitCheck -Area Size -Check "Azure SQL General Purpose, $($size.SqlVCores) vCores" -Status $(if ($sqlSized) { 'Pass' } else { 'Fail' }) -Detail $(if ($database) { "$sqlSku, $vcores vCores" } else { "can't be read: $(Get-KitAzError)" }) -Owner Engineer -Fix 'Deploy again: the template sets the database''s size'
+        $sqlZones = [bool](Get-KitValue $database 'zoneRedundant' $false)
+        $backupStorage = [string](Get-KitValue $database 'requestedBackupStorageRedundancy' '')
+        # Azure reports a provisioned database's SKU with or without its vCores: BC_Gen5, or BC_Gen5_8.
+        $sqlSized = ($sqlSku -in $size.SqlSku, "$($size.SqlSku)_$($size.SqlVCores)") -and $vcores -eq $size.SqlVCores -and $sqlZones -eq $size.SqlZoneRedundant -and $backupStorage -eq $size.SqlBackupStorage
+        Add-KitCheck -Area Size -Check "Azure SQL Business Critical, $($size.SqlVCores) vCores, zone-redundant, backups on zone-redundant storage" -Status $(if ($sqlSized) { 'Pass' } else { 'Fail' }) -Detail $(if ($database) { "$sqlSku, $vcores vCores, zone-redundant: $sqlZones, backup storage: $backupStorage" } else { "can't be read: $(Get-KitAzError)" }) -Owner Engineer -Fix 'Deploy again: the template sets the database''s size'
+        $shortTerm = if ($database) { Invoke-AzJson (@('sql', 'db', 'str-policy', 'show') + $databaseArguments) } else { $null }
+        $longTerm = if ($database) { Invoke-AzJson (@('sql', 'db', 'ltr-policy', 'show') + $databaseArguments) } else { $null }
+        $days = [int](Get-KitValue $shortTerm 'retentionDays' 0)
+        $weekly = [string](Get-KitValue $longTerm 'weeklyRetention' '')
+        $monthly = [string](Get-KitValue $longTerm 'monthlyRetention' '')
+        Add-KitCheck -Area Size -Check "Azure SQL backups: any point of $($size.SqlBackupDays) days, weekly kept 12 weeks, monthly 12 months" -Status $(if ($days -ge $size.SqlBackupDays -and $weekly -eq 'P12W' -and $monthly -eq 'P12M') { 'Pass' } else { 'Fail' }) -Detail $(if ($database) { "$days days; weekly $weekly, monthly $monthly" } else { "can't be read: $(Get-KitAzError)" }) -Owner Engineer -Fix 'Deploy again: the template sets the retention'
     }
     $filesAccount = [string](Get-KitValue $outputs 'FILE_STORAGE_ACCOUNT_NAME' '')
     $account = if ($filesAccount) { Invoke-AzJson @('storage', 'account', 'show', '--name', $filesAccount, '--resource-group', $resourceGroup, '--subscription', $subscriptionId) } else { $null }

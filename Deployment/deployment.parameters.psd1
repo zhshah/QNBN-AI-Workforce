@@ -4,7 +4,8 @@
 #   - Replace every value in angle brackets, for example '<subscription-id>'. A value left in angle brackets stops the
 #     deployment, so nothing is guessed.
 #   - Keep the other values unless you have a reason to change them: they are this deployment's production defaults
-#     (private, West Europe, Azure AI Services in Sweden Central, the Launch size, sign-in required, Front Door on).
+#     (private, West Europe, the AI models in Sweden Central, sign-in required, Front Door on).
+#   - The size of every resource is fixed: nothing to choose here (Deployment/README.md, "What is deployed").
 #   - Text goes in single quotes ('...'); $true and $false and numbers go without quotes; a list is @('a', 'b').
 #   - '' (empty) means "not used" or "generated", as each comment says.
 #   - Check the file on any machine: ./Deployment/scripts/Test-DeploymentParameters.ps1
@@ -48,9 +49,8 @@
         # Required. The VNet's region: every regional resource goes here. Example: 'westeurope'
         Location          = 'westeurope'
 
-        # Required. The region of Azure AI Services: Voice Live's realtime models are not offered in West Europe.
-        # Example: 'swedencentral' (other Voice Live regions: francecentral, eastus2, westus2, centralindia,
-        # southeastasia, japaneast). Its private endpoint stays in Location.
+        # Required. The region of Azure AI Services and the agents' models: Sweden Central, which offers Voice Live's
+        # realtime models (not offered in West Europe) and the most model capacity. Its private endpoint stays in Location.
         AiLocation        = 'swedencentral'
 
         # Optional. Another region for Azure AI Search, or for Azure SQL, only when Azure.Location can't provide it at the
@@ -59,6 +59,10 @@
         # before the first deployment: a later change creates a new server or service there (the old one keeps its data).
         SearchLocation    = ''
         SqlLocation       = ''
+
+        # Optional. The Microsoft Fabric capacity's region, where the subscription has Fabric quota (the preflight checks
+        # it). Example: 'swedencentral'. Empty: Location.
+        FabricLocation    = ''
 
         # Optional. A short name used in generated resource names and alert names (letters, digits, hyphens).
         # Empty: derived from the resource group's name.
@@ -142,35 +146,25 @@
     }
 
     # -------------------------------------------------------------------------------------------------------------
-    # AI: the models in Azure AI Services. Provided by: the Azure team (quota in Azure.AiLocation).
+    # AI: the agents' models, in Azure.AiLocation. Provided by: the Azure team.
+    # By default the deployment creates them in its Azure AI Services account: gpt-5.6-luna (150K tokens per minute)
+    # and text-embedding-3-small (120K), Data Zone Standard (processed in the EU), which needs that much model quota.
+    # Phone calls use Voice Live's gpt-realtime-1.5 there (no deployment needed).
     # -------------------------------------------------------------------------------------------------------------
     AI           = @{
-        ChatModel             = 'gpt-5.6-luna'            # the agents' chat and reasoning model
-        ChatModelVersion      = ''                        # empty: the model's default version
-        ChatCapacity          = 150                       # thousands of tokens per minute (1-1000); needs that much quota
-        EmbeddingModel        = 'text-embedding-3-small'  # the knowledge base's embeddings model
-        EmbeddingModelVersion = '1'
-        EmbeddingCapacity     = 120                       # thousands of tokens per minute (1-1000)
-        DeploymentType        = 'DataZoneStandard'        # GlobalStandard | DataZoneStandard (keeps processing in the EU data zone) | Standard
-        VoiceModel            = 'gpt-realtime-1.5'        # Voice Live's realtime model for calls (no deployment needed)
-    }
+        # Optional. An existing Azure OpenAI or Azure AI Foundry resource to use for the models instead, for example one
+        # with provisioned throughput (PTU) in Sweden Central: its resource ID, in this tenant
+        # (/subscriptions/<id>/resourceGroups/<rg>/providers/Microsoft.CognitiveServices/accounts/<name>). The app's
+        # identity gets Cognitive Services OpenAI User on it, so the engineer needs the right to assign roles there; the
+        # app reaches it over its private endpoint, which your network must resolve. Empty: the models are created.
+        ExistingResourceId          = ''
 
-    # -------------------------------------------------------------------------------------------------------------
-    # Sizing: the production size of the resources. Provided by: you (the quota: the Azure team).
-    # -------------------------------------------------------------------------------------------------------------
-    Sizing       = @{
-        # 'Launch': go-live (about 50 named users). Container Apps on a dedicated D4 profile (the app 2 vCPU, 8 GiB), AI
-        # Search S1 with two replicas, Azure SQL General Purpose 2 vCores, the data share on a 256 GiB Premium SSD (ZRS)
-        # with daily vaulted Azure Backup, zone-redundant queues, 90 days of logs, Fabric F8.
-        # 'Full': full adoption (about 150 named users): the same, with a 768 GiB data share and Fabric F16.
-        Profile        = 'Launch'
+        # Required with ExistingResourceId: its chat model deployment's name (for example a gpt-5.6-luna deployment).
+        ExistingChatDeployment      = ''
 
-        # $true: a Microsoft Fabric capacity (F8, or F16 with Full) for the app's analytics, administered by
-        # SignIn.GlobalAdmins. Needs Fabric quota in its region. $false: use a capacity you already have.
-        FabricCapacity = $true
-
-        # Optional. The Fabric capacity's region, where the subscription has Fabric quota. Empty: Azure.Location.
-        FabricLocation = ''
+        # Optional, with ExistingResourceId: its embeddings deployment's name (text-embedding-3-small or
+        # text-embedding-ada-002). Empty: text-embedding-3-small is created in the deployment's own account.
+        ExistingEmbeddingDeployment = ''
     }
 
     # -------------------------------------------------------------------------------------------------------------
@@ -240,7 +234,7 @@
     Monitoring   = @{
         # Optional. Your central Log Analytics workspace's resource ID
         # (/subscriptions/<id>/resourceGroups/<rg>/providers/Microsoft.OperationalInsights/workspaces/<name>).
-        # Empty: one is created with 90 days of retention.
+        # Empty: one is created with 365 days of retention.
         LogAnalyticsWorkspaceId = ''
 
         # $true: Azure Monitor alert rules (CPU, memory, restarts, server errors, storage, SQL, search, events,
@@ -263,6 +257,7 @@
         DeployMaps                = $true              # Azure Maps: maps, time zones, weather and drive times
         EnableTeams               = $true              # an Azure Bot with the Microsoft Teams channel
         CreateKeyVault            = $true              # a Key Vault (RBAC, purge protection, private endpoint) for the keys set in the console
+        FabricCapacity            = $true              # a Microsoft Fabric F16 capacity for the analytics, administered by SignIn.GlobalAdmins ($false: use your own)
         CommunicationDataLocation = 'Europe'           # where Communication Services keeps data at rest
         AcsCallerId               = ''                 # the phone number bought for Communication Services (+E.164), usually later in the console
         DisableDemoTools          = $true              # $true: no showcase tools (booth page, network simulator, autopilot)

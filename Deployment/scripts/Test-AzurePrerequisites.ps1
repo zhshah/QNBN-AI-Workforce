@@ -20,9 +20,12 @@
                    (network policies, free addresses); the VNet's DNS servers.
       DNS zones    each privatelink zone in the hub, and whether it is linked to the VNet; the DNS resolver's VNet
                    (Network.DnsResolverVNetId) exists.
-      AI           the models and their deployment type in Azure.AiLocation; the quota; Voice Live's regions.
-      Capacity     the size's quota: Azure SQL vCores, an AI Search S1 service, Microsoft Fabric capacity units in
-                   Sizing.FabricLocation; the Fabric capacity's administrators are users of the tenant.
+      AI           the models and their deployment type in Azure.AiLocation, and their quota; Voice Live's regions; or the
+                   existing resource (AI.ExistingResourceId): its deployments, and that this machine reaches it privately.
+      Capacity     the Production size: availability zones in the regions, Azure SQL vCores (8, Business Critical), an AI
+                   Search S1 service, Microsoft Fabric capacity units (16) in Azure.FabricLocation, Container Apps' cores
+                   for two D16 nodes (once the environment exists); the Fabric capacity's administrators are users of the
+                   tenant.
       Names        global name availability (registry, storage, Key Vault, AI Services, Search, SQL, Communication
                    Services, the data share's storage account, the Fabric capacity), soft-deleted Key Vaults and AI
                    Services accounts; a resource of that name already in the resource group passes (a re-run).
@@ -276,6 +279,18 @@ if (-not $signedIn) {
         Add-RightsResult -Name 'Reader on the subscription (the Service Health alert)' -Assignments $assignments -Target $subscriptionScope -Satisfied ([bool]$subscriptionRoles.Count) -Found $subscriptionRoles -Who $Owners.Azure `
             -Fix "Give $userName Reader on the subscription, or set Monitoring.ServiceHealthAlert = `$false"
     }
+    # An existing resource for the models: the deployment gives the app's identity access to it, when it may.
+    if ($p.AI.ExistingResourceId) {
+        $aiResource = $p.AI.ExistingResourceId
+        $aiSubscription = ($aiResource -split '/')[2]
+        $aiAssignments = if ($aiSubscription -eq $subscriptionId -or -not $principalId) { $assignments } else { Get-Assignments -SubscriptionId $aiSubscription -PrincipalId $principalId }
+        $aiRoles = @(Find-Roles $aiAssignments $aiResource @('Owner', 'Role Based Access Control Administrator', 'User Access Administrator'))
+        $aiTitle = "Role Based Access Control Administrator on the AI resource $(($aiResource -split '/')[-1])"
+        $aiFix = "Give $userName Role Based Access Control Administrator on that resource (the deployment gives the app's identity Cognitive Services OpenAI User there), or its owner runs the command the deployment prints"
+        if (-not $aiAssignments.Ok) { Add-Check 'Rights' $aiTitle 'Warn' "the role assignments can't be read ($($aiAssignments.Error))" $Owners.Azure $aiFix }
+        elseif ($aiRoles.Count) { Add-Check 'Rights' $aiTitle 'Pass' ($aiRoles -join ', ') }
+        else { Add-Check 'Rights' $aiTitle 'Warn' "not held, so the deployment can't give the app's identity access to the models itself" $Owners.Azure $aiFix }
+    }
     $canRegister = [bool](@(Find-Roles $assignments $subscriptionScope @('Owner', 'Contributor')).Count)
 
     # ---- Resource providers --------------------------------------------------------------------------------------
@@ -286,9 +301,9 @@ if (-not $signedIn) {
     if ($p.Services.EnableTeams) { $needed += 'Microsoft.BotService' }
     if ($p.Services.CreateKeyVault -or $p.Names.KeyVault) { $needed += 'Microsoft.KeyVault' }
     if ($p.Services.DeployMaps) { $needed += 'Microsoft.Maps' }
-    # The production sizes back the data share up; the Fabric capacity has its own provider.
+    # The production size backs the data share up; the Fabric capacity has its own provider.
     $needed += 'Microsoft.RecoveryServices'
-    if ($p.Sizing.FabricCapacity) { $needed += 'Microsoft.Fabric' }
+    if ($p.Services.FabricCapacity) { $needed += 'Microsoft.Fabric' }
     $providerList = @(Invoke-AzJson @('provider', 'list', '--subscription', $subscriptionId, '--query', '[].{namespace:namespace, state:registrationState}'))
     $providersRead = Test-KitAzOk
     $providerStates = @{}
@@ -449,6 +464,11 @@ if (-not $signedIn) {
         [pscustomobject]@{ Label = 'Chat model'; Name = $p.AI.ChatModel; Version = $p.AI.ChatModelVersion; Capacity = [int]$p.AI.ChatCapacity; Key = 'AI.ChatCapacity' }
         [pscustomobject]@{ Label = 'Embeddings model'; Name = $p.AI.EmbeddingModel; Version = $p.AI.EmbeddingModelVersion; Capacity = [int]$p.AI.EmbeddingCapacity; Key = 'AI.EmbeddingCapacity' }
     )
+    # The models an existing resource serves are not created here, so they need no quota here.
+    if ($p.AI.ExistingResourceId) {
+        $wantedModels = @($wantedModels | Where-Object { $_.Label -ne 'Chat model' -and -not ($_.Label -eq 'Embeddings model' -and $p.AI.ExistingEmbeddingDeployment) })
+        if (-not $wantedModels.Count) { Add-Check 'AI' 'Models created here' 'Skip' "both come from the existing resource $(($p.AI.ExistingResourceId -split '/')[-1])" }
+    }
     foreach ($model in $wantedModels) {
         $title = "$($model.Label) $($model.Name)$(if ($model.Version) { " $($model.Version)" }) as $type"
         $usageName = "OpenAI.$type.$($model.Name)"
@@ -507,6 +527,61 @@ if (-not $signedIn) {
     if ($aiLocation -in $voiceLiveRegions) { Add-Check 'AI' "Voice Live in $aiLocation" 'Pass' $p.AI.VoiceModel }
     else { Add-Check 'AI' "Voice Live in $aiLocation" 'Warn' "not one of Voice Live's regions ($($voiceLiveRegions -join ', '))" $Owners.Azure 'Set Azure.AiLocation to a Voice Live region (calls need its realtime models)' }
 
+    # ---- An existing resource for the models (for example provisioned throughput) -------------------------------
+    if ($p.AI.ExistingResourceId) {
+        $existingId = $p.AI.ExistingResourceId
+        $existingName = ($existingId -split '/')[-1]
+        Write-KitStep "The existing AI resource $existingName"
+        $existingAccount = Invoke-AzRest -Url "$($existingId)?api-version=2024-10-01"
+        if (-not $existingAccount) {
+            Add-Check 'AI' "The AI resource $existingName" 'Fail' "can't be read ($(Get-KitAzError))" $Owners.Azure "Check AI.ExistingResourceId, and give $userName Reader on the resource"
+        } else {
+            $existingKind = [string](Get-KitValue $existingAccount 'kind' '')
+            $existingEndpoint = [string](Get-KitValue $existingAccount 'properties.endpoint' '')
+            if ($existingKind -notin 'OpenAI', 'AIServices') {
+                Add-Check 'AI' "The AI resource $existingName" 'Fail' "a '$existingKind' resource" $Owners.Azure 'Give an Azure OpenAI (kind OpenAI) or Azure AI Foundry (kind AIServices) resource'
+            } else {
+                Add-Check 'AI' "The AI resource $existingName" 'Pass' "$existingKind in $(Get-KitValue $existingAccount 'location' ''): $existingEndpoint"
+            }
+            $wantedDeployments = @(@{ Label = 'Chat deployment'; Name = $p.AI.ExistingChatDeployment; Key = 'AI.ExistingChatDeployment' })
+            if ($p.AI.ExistingEmbeddingDeployment) { $wantedDeployments += @{ Label = 'Embeddings deployment'; Name = $p.AI.ExistingEmbeddingDeployment; Key = 'AI.ExistingEmbeddingDeployment' } }
+            foreach ($wanted in $wantedDeployments) {
+                $title = "$($wanted.Label) $($wanted.Name)"
+                $deployment = Invoke-AzRest -Url "$existingId/deployments/$($wanted.Name)?api-version=2024-10-01"
+                if (-not $deployment) { Add-Check 'AI' $title 'Fail' "not on $existingName ($(Get-KitAzError))" $Owners.Azure "Check $($wanted.Key): the deployment's name on that resource (Azure AI Foundry, Deployments)"; continue }
+                $modelName = [string](Get-KitValue $deployment 'properties.model.name' '')
+                $skuName = [string](Get-KitValue $deployment 'sku.name' '')
+                $skuCapacity = Get-KitValue $deployment 'sku.capacity' ''
+                $detail = "$modelName $(Get-KitValue $deployment 'properties.model.version' ''), $skuName $(if ($skuName -match 'Provisioned') { "$skuCapacity PTU" } else { "${skuCapacity}K tokens per minute" })"
+                # The knowledge index has 1536 dimensions: only these two embeddings models fit it.
+                if ($wanted.Label -eq 'Embeddings deployment' -and $modelName -notin 'text-embedding-3-small', 'text-embedding-ada-002') {
+                    Add-Check 'AI' $title 'Fail' "$detail (the knowledge index needs 1536 dimensions)" $Owners.Engineer "Name a text-embedding-3-small or text-embedding-ada-002 deployment, or set AI.ExistingEmbeddingDeployment = '' (the deployment creates text-embedding-3-small)"
+                } else {
+                    Add-Check 'AI' $title 'Pass' $detail
+                }
+            }
+            # The app reaches the models from the VNet: inside the network (this machine, the jump host) the endpoint's
+            # name must resolve to its private endpoint.
+            $existingHost = if ($existingEndpoint) { ([Uri]$existingEndpoint).Host } else { '' }
+            $resolved = @()
+            if ($existingHost) {
+                try {
+                    $lookup = [System.Net.Dns]::GetHostAddressesAsync($existingHost)
+                    if ($lookup.Wait(10000)) { $resolved = @($lookup.Result | Where-Object { $_.AddressFamily -eq 'InterNetwork' } | ForEach-Object { $_.IPAddressToString }) }
+                } catch { $resolved = @() }
+            }
+            $privateAddress = @($resolved | Where-Object { $_ -match '^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)' })
+            $publicAccess = [string](Get-KitValue $existingAccount 'properties.publicNetworkAccess' 'Enabled')
+            $title = "From here: $existingHost resolves privately"
+            if ($privateAddress.Count) { Add-Check 'AI' $title 'Pass' "$($privateAddress -join ', ') (its private endpoint)" }
+            elseif ($publicAccess -eq 'Disabled') {
+                Add-Check 'AI' $title 'Fail' "$(if ($resolved.Count) { "a public address ($($resolved -join ', '))" } else { 'not resolved' }), and its public network access is off: the app can't reach it" $Owners.Network "Give the resource a private endpoint the app's VNet reaches, with its record in the hub's privatelink zone (privatelink.openai.azure.com, or privatelink.cognitiveservices.azure.com for Foundry); run this on the jump host"
+            } else {
+                Add-Check 'AI' $title 'Warn' "$(if ($resolved.Count) { "a public address ($($resolved -join ', '))" } else { 'not resolved' }): the app would reach it over the internet" $Owners.Network 'For a private deployment, give it a private endpoint and turn its public network access off; run this on the jump host'
+            }
+        }
+    }
+
     # ---- Azure SQL and AI Search's regions ----------------------------------------------------------------------
     if ($p.Services.DeploySql) {
         $sqlRegion = if ($p.Azure.SqlLocation) { $p.Azure.SqlLocation } else { $p.Azure.Location }
@@ -546,7 +621,7 @@ if (-not $signedIn) {
         $label = "$($nameCheck.Label) name"
         $exists = [bool](@($inGroup | Where-Object { [string]$_['name'] -eq $name -and [string]$_['type'] -eq $nameCheck.Type }).Count)
         if ($nameCheck.Key -eq 'SqlServer' -and -not $p.Services.DeploySql) { Add-Check 'Names' $label 'Skip' 'Services.DeploySql is $false'; continue }
-        if ($nameCheck.Key -eq 'FabricCapacity' -and -not $p.Sizing.FabricCapacity) { Add-Check 'Names' $label 'Skip' 'Sizing.FabricCapacity is $false'; continue }
+        if ($nameCheck.Key -eq 'FabricCapacity' -and -not $p.Services.FabricCapacity) { Add-Check 'Names' $label 'Skip' 'Services.FabricCapacity is $false'; continue }
         if ($nameCheck.Key -eq 'KeyVault' -and -not $p.Services.CreateKeyVault) {
             if (-not $name) { Add-Check 'Names' $label 'Skip' 'no Key Vault (Services.CreateKeyVault is $false)' }
             elseif ($exists) { Add-Check 'Names' $label 'Pass' "$name exists in $resourceGroup (the app's identity gets Key Vault Secrets Officer on it)" }
@@ -609,9 +684,19 @@ if (-not $signedIn) {
     $size = Get-WorkforceSize -Parameters $p
     Write-KitStep "Capacity for the $($size.Profile) size"
     $deployed = { param([string] $Type) @($inGroup | Where-Object { ([string]$_['type']).ToLowerInvariant() -eq $Type.ToLowerInvariant() }).Count -gt 0 }
+    # Container Apps, the data share and Azure SQL are zone-redundant: their regions need availability zones.
+    $sqlRegion = if ($p.Azure.SqlLocation) { $p.Azure.SqlLocation } else { $p.Azure.Location }
+    $locations = @(Invoke-AzJson @('account', 'list-locations'))
+    $zonesRead = Test-KitAzOk
+    $zonal = @($locations | Where-Object { @(Get-KitValue $_ 'availabilityZoneMappings' @()).Count -gt 0 } | ForEach-Object { [string](Get-KitValue $_ 'name' '') })
+    foreach ($region in @($p.Azure.Location, $(if ($p.Services.DeploySql) { $sqlRegion })) | Where-Object { $_ } | Select-Object -Unique) {
+        $title = "Availability zones in $region"
+        if (-not $zonesRead) { Add-Check 'Capacity' $title 'Warn' "the regions can't be listed ($(Get-KitAzError))" $Owners.Azure 'Check that the region has availability zones (Container Apps, the data share and Azure SQL are zone-redundant)' }
+        elseif ($region -in $zonal) { Add-Check 'Capacity' $title 'Pass' 'zone-redundant Container Apps, data share and Azure SQL' }
+        else { Add-Check 'Capacity' $title 'Fail' 'the region has none, so the zone-redundant resources fail there' $Owners.Azure "Choose a region with availability zones (westeurope, swedencentral, ...)$(if ($region -eq $sqlRegion -and $region -ne $p.Azure.Location) { ' for Azure.SqlLocation' })" }
+    }
     if ($p.Services.DeploySql) {
-        $sqlRegion = if ($p.Azure.SqlLocation) { $p.Azure.SqlLocation } else { $p.Azure.Location }
-        $title = "Azure SQL: $($size.SqlVCores) vCores in $sqlRegion"
+        $title = "Azure SQL Business Critical: $($size.SqlVCores) vCores in $sqlRegion"
         $usages = Invoke-AzRest -Url "/subscriptions/$subscriptionId/providers/Microsoft.Sql/locations/$sqlRegion/usages?api-version=2021-11-01"
         $quota = @(Get-KitValue $usages 'value' @()) | Where-Object { [string](Get-KitValue $_ 'name' '') -eq 'RegionalVCoreQuotaForSQLDBAndDW' } | Select-Object -First 1
         if (-not $quota) { Add-Check 'Capacity' $title 'Warn' "the quota can't be read ($(Get-KitAzError))" $Owners.Azure "Check it in the Azure portal: Quotas, Azure SQL Database, $sqlRegion" }
@@ -623,7 +708,7 @@ if (-not $signedIn) {
         }
     }
     $searchRegion = if ($p.Azure.SearchLocation) { $p.Azure.SearchLocation } else { $p.Azure.Location }
-    $title = "Azure AI Search: one S1 service in $searchRegion"
+    $title = "Azure AI Search: one S1 service ($($size.SearchReplicas) replicas) in $searchRegion"
     $usages = Invoke-AzRest -Url "/subscriptions/$subscriptionId/providers/Microsoft.Search/locations/$searchRegion/usages?api-version=2023-11-01"
     $quota = @(Get-KitValue $usages 'value' @()) | Where-Object { [string](Get-KitValue $_ 'name.value' '') -eq $size.SearchSku } | Select-Object -First 1
     if (-not $quota) { Add-Check 'Capacity' $title 'Warn' "the quota can't be read ($(Get-KitAzError))" $Owners.Azure "Check it in the Azure portal: Quotas, Azure AI Search, $searchRegion" }
@@ -632,6 +717,18 @@ if (-not $signedIn) {
         $free = $limit - [double](Get-KitValue $quota 'currentValue' 0)
         if ($free -ge 1 -or (& $deployed 'Microsoft.Search/searchServices')) { Add-Check 'Capacity' $title 'Pass' "$free of $limit S1 services free" }
         else { Add-Check 'Capacity' $title 'Fail' "$free of $limit S1 services free" $Owners.Azure "Request an S1 quota increase (Azure portal: Quotas, Azure AI Search, $searchRegion), or set Azure.SearchLocation" }
+    }
+    # Container Apps' quota is per environment: General Purpose (D-series) cores for the two D16 nodes.
+    $environmentName = [string](Get-KitValue $state 'Outputs.AZURE_CONTAINER_ENVIRONMENT_NAME' $p.Names.ContainerAppEnvironment)
+    $title = "Container Apps: $($size.WorkloadNodes) dedicated $($size.WorkloadProfile) nodes ($($size.ContainerCores) General Purpose cores)"
+    $environmentUsages = if ($environmentName -and (& $deployed 'Microsoft.App/managedEnvironments')) { @(Invoke-AzJson @('containerapp', 'env', 'list-usages', '--name', $environmentName, '--resource-group', $resourceGroup, '--subscription', $subscriptionId)) } else { @() }
+    $coreQuota = @($environmentUsages | Where-Object { [string](Get-KitValue $_ 'name.value' '') -eq 'ManagedEnvironmentGeneralPurposeCores' }) | Select-Object -First 1
+    if ($coreQuota) {
+        $limit = [double](Get-KitValue $coreQuota 'limit' 0)
+        if ($limit -ge $size.ContainerCores) { Add-Check 'Capacity' $title 'Pass' "the environment's limit: $limit cores" }
+        else { Add-Check 'Capacity' $title 'Fail' "the environment's limit: $limit cores" $Owners.Azure "Request $($size.ContainerCores) General Purpose cores on the environment's Quota page (Azure portal), then deploy again" }
+    } else {
+        Add-Check 'Capacity' $title 'Skip' "a new environment's quota shows once it exists; if the deployment stops with 'Maximum Allowed Cores exceeded', request $($size.ContainerCores) cores on its Quota page and deploy again"
     }
     if ($size.FabricCapacity) {
         $title = "Microsoft Fabric: $($size.FabricUnits) capacity units ($($size.FabricSku)) in $($size.FabricLocation)"
@@ -643,7 +740,7 @@ if (-not $signedIn) {
             $limit = [double](Get-KitValue $quota 'limit' 0)
             $free = $limit - [double](Get-KitValue $quota 'currentValue' 0)
             if ($free -ge $size.FabricUnits -or (& $deployed 'Microsoft.Fabric/capacities')) { Add-Check 'Capacity' $title 'Pass' "$free of $limit units free" }
-            else { Add-Check 'Capacity' $title 'Fail' "$free of $limit units free" $Owners.Azure "Request Fabric capacity quota for $($size.FabricUnits) units in $($size.FabricLocation) (Azure portal: Quotas, Microsoft Fabric, or a support request), set Sizing.FabricLocation to a region with quota, or set Sizing.FabricCapacity = `$false" }
+            else { Add-Check 'Capacity' $title 'Fail' "$free of $limit units free" $Owners.Azure "Request Fabric capacity quota for $($size.FabricUnits) units in $($size.FabricLocation) (Azure portal: Quotas, Microsoft Fabric, or a support request), set Azure.FabricLocation to a region with quota, or set Services.FabricCapacity = `$false" }
         }
         # Fabric makes the first administrators the capacity's administrators: they must be people of this tenant.
         foreach ($admin in @(@($p.SignIn.GlobalAdmins) | Where-Object { $_ -match '@' })) {

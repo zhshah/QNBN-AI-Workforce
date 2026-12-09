@@ -48,7 +48,7 @@ deployment: none of the items below is left for a later phase, and none needs de
 | **Responsible AI and cost** | Answers are grounded in Azure AI Search and the systems' own records, with sources; Microsoft Foundry's content filters apply to every model. The **AI control center** meters every AI call (model, tokens, cost and time, never the prompt or the answer) against a monthly budget with alerts. |
 | **Data residency** | Everything in West Europe; Azure AI Services in Sweden Central with Data Zone Standard deployments, so processing stays in the EU data zone; Communication Services data at rest in Europe. |
 | **Resilience and monitoring** | The data share is backed up daily to a Recovery Services vault (copies kept 30 days, 12 weeks and 12 months) and Azure SQL restores to a point in time. Azure Monitor alerts, and in the app **Monitoring & alerts** (a tile per service, alert rules, quiet hours, a daily summary) and a system health view. Upgrades and roll-backs change only the image, never the data. |
-| **Infrastructure as code** | Every Azure resource in Bicep, built from Azure Verified Modules. The deployment kit runs preflight, plan and what-if, deployment, verification and removal; each step is safe to repeat and ends with PASS, WARN or FAIL and the next step. Production sizes (Launch, Full) and the organisation's Azure Policy tags on every resource. |
+| **Infrastructure as code** | Every Azure resource in Bicep, built from Azure Verified Modules. The deployment kit runs preflight, plan and what-if, deployment, verification and removal; each step is safe to repeat and ends with PASS, WARN or FAIL and the next step. One fixed production size, zone-redundant, and the organisation's Azure Policy tags on every resource. |
 | **Tested and validated** | More than 1,200 automated tests. Every change is validated by the CI workflow (every Bicep file, the deployment kit, a planned private deployment, the tests and the container image), and the deployment was tested end to end in Azure at the production size. |
 | **Integration without code** | Integrations are configured and tested in the app, never coded: Dynamics 365 (environments, modules, readiness check and setup), Microsoft Fabric, Microsoft Teams, Communication Services, Microsoft 365 Copilot, Copilot Studio and Agent 365 (MCP), partners' AI agents (A2A), TM Forum Open APIs, monitoring tools (Azure Monitor, Prometheus, Grafana, Zabbix, SolarWinds, Nagios, Splunk, ServiceNow, Datadog), any REST API (**Admin › Connections**, its key in Key Vault), and inbound and outbound webhooks. Everything the platform can do is a governed **platform action** and everything that happens a **platform event**, so new processes are composed in the **Designer**: no refactoring, no rebuild and no redeployment. |
 | **Configuration without code** | The brand, the agents and their instructions, processes, messages, business rules, roles, dashboards, pages, channels and monitoring are set in **Admin** by Global Administrators: applied at once, audited, and kept across upgrades. |
@@ -82,13 +82,13 @@ deployment: none of the items below is left for a later phase, and none needs de
 
 ## Architecture
 
-One container on **Azure Container Apps** (an internal environment on a dedicated D4 workload profile) runs the console
-and the agents (Node.js 24; the console is React, built with Vite). It has its own user-assigned managed identity: no
-passwords or keys between the app and Azure.
+One container on **Azure Container Apps** (an internal, zone-redundant environment on two dedicated D16 nodes) runs the
+console and the agents (Node.js 24; the console is React, built with Vite). It has its own user-assigned managed
+identity: no passwords or keys between the app and Azure.
 
 | Azure service | Used for |
 | --- | --- |
-| Azure AI Services (Sweden Central) | Azure OpenAI (`gpt-5.6-luna`, `text-embedding-3-small`, Data Zone Standard), Azure AI Voice Live and Document Intelligence |
+| Azure AI Services (Sweden Central) | Azure OpenAI (`gpt-5.6-luna`, `text-embedding-3-small`, Data Zone Standard, or QNBN's own provisioned throughput), Azure AI Voice Live and Document Intelligence |
 | Azure AI Search | The agents' knowledge |
 | Azure SQL Database | The Designer's processes and the audit log |
 | Azure Storage | The app's data share (Azure Files, backed up daily to a Recovery Services vault) and its event queues |
@@ -136,10 +136,12 @@ In short:
    [part C](Deployment/README.md#c-after-the-deployment-set-it-up-in-the-app): roles, AI, communications, Teams,
    Dynamics 365, Fabric, monitoring and QNBN's own rules.
 
-The kit deploys the agreed production size, **Launch**: Container Apps on a dedicated D4 profile, AI Search S1 with two
-replicas, Azure SQL General Purpose with 2 vCores, a 256 GiB Premium data share with daily backup and a Fabric F8
-capacity. **Full** (a 768 GiB share and Fabric F16) is one setting away (`Sizing.Profile`). Upgrades, rollbacks and
-removal are in [part D](Deployment/README.md#d-operate-and-update).
+The kit deploys the agreed production size, with nothing to choose: Container Apps on **2 × D16** nodes across
+availability zones, **Azure SQL Business Critical 8 vCores** (zone-redundant, zone-redundant backups kept 35 days, 12
+weeks and 12 months), **AI Search S1 with three replicas**, a **1 TiB** Premium data share with daily backup, a year of
+logs and a **Fabric F16** capacity ([What is deployed](Deployment/README.md#what-is-deployed)). The models can come from
+QNBN's own Azure OpenAI resource with provisioned throughput (PTU) in Sweden Central (`AI.ExistingResourceId`); until it
+exists, the kit creates them. Upgrades, rollbacks and removal are in [part D](Deployment/README.md#d-operate-and-update).
 
 For a test environment, [scripts/deploy-enterprise.ps1](scripts/deploy-enterprise.ps1)
 (`Get-Help ./scripts/deploy-enterprise.ps1 -Full`) deploys the same template with the Azure CLI, and the Azure

@@ -37,12 +37,16 @@ network. This file is your procedure. The engineer's guide is [README.md](README
 
 ## 2. What you are deploying
 
-- A **Container Apps environment** (workload profiles, internal: a private IP only) in subnet A, with **one container
-  app**: the console, the AI agents and every API. The size is `Sizing.Profile`: `Launch` (the default) puts the app on
-  a dedicated D4 profile with 2 vCPU and 8 GiB, AI Search on S1 with two replicas, Azure SQL on General Purpose 2 vCores
-  and the data share on a 256 GiB Premium SSD with daily vaulted **Azure Backup** (a Recovery Services vault); `Full`
-  grows the share to 768 GiB. With `Sizing.FabricCapacity`, a **Microsoft Fabric** capacity (F8, or F16 with `Full`).
-  Never lower the size without the engineer's agreement: it is the agreed production size.
+- A **Container Apps environment** (workload profiles, internal: a private IP only, zone-redundant) in subnet A, with
+  **one container app**: the console, the AI agents and every API. The sizes are fixed (README, *What is deployed*): two
+  dedicated **D16** nodes with the app at 8 vCPU and 32 GiB, **Azure SQL Business Critical 8 vCores** (zone-redundant,
+  backups on zone-redundant storage), AI Search **S1 with three replicas**, the data share on a **1 TiB Premium SSD** with
+  daily vaulted **Azure Backup** (a Recovery Services vault), 365 days of logs and, with `Services.FabricCapacity`, a
+  **Microsoft Fabric F16** capacity. Nothing in the parameter file sets a size: never change one in the templates or
+  scripts.
+- The agents' models: created in Azure AI Services in Sweden Central (Data Zone Standard), or, with
+  `AI.ExistingResourceId`, the deployments of the organisation's own Azure OpenAI or Foundry resource (for example
+  provisioned throughput): the kit points the app at them and gives its identity *Cognitive Services OpenAI User* there.
 - **Private endpoints in subnet B** for Azure AI Services (in Sweden Central, for Voice Live's realtime models), Azure AI
   Search, Azure SQL, Storage (files and queues), the Container Registry (Premium) and Key Vault; the privatelink DNS
   zones in the hub, linked to the DNS resolver's VNet with the environment's own zone.
@@ -85,8 +89,10 @@ Read the summary ("What will be deployed where") to the engineer and confirm it 
 ```
 
 Checks the tools, the sign-in, the rights (with groups and inherited roles), the providers, the VNet and both subnets,
-the DNS zones and the resolver's VNet, the model quota, the size's quota (Azure SQL vCores, an AI Search S1 service,
-Fabric capacity units, and that the Fabric administrators are users of the tenant), name availability and Azure Policy.
+the DNS zones and the resolver's VNet, the model quota (or the existing AI resource: its deployments, that the jump host
+reaches it privately, and the right to give the app's identity access), the size's capacity (availability zones, 8 Azure
+SQL vCores, an AI Search S1 service, 16 Fabric capacity units, and that the Fabric administrators are users of the
+tenant), name availability and Azure Policy.
 Each WARN and FAIL has an
 owner (Engineer, Azure team, Network team, DNS team, Entra admin, Governance team) and a fix; the report is in
 `Deployment/state/<rg>/preflight-<time>.md`. Send each FAIL to its owner and run it again once fixed. With a custom
@@ -204,10 +210,14 @@ Find the line that says why (`[FAIL]`, `ERROR`, or the Azure error code), then:
 | `ProvisioningDisabled`: "Provisioning is restricted in this region" (Azure SQL) | The region doesn't let this subscription create Azure SQL (the preflight reports it) | With the engineer: set `Azure.SqlLocation = 'swedencentral'` (its private endpoint stays in the VNet's region), or the Azure team asks Microsoft support (Service and subscription limits); then run phase 4.5 again |
 | `ResourcesForSkuUnavailable` (Azure AI Search) | The region lacks AI Search capacity at the moment | With the engineer: set `Azure.SearchLocation = 'swedencentral'`, then run phase 4.5 again |
 | `InvalidResourceLocation`: "already exists in location" | A name a region refused stays reserved there for a while | With generated names the kit avoids it; with a name of your own in `Names.SqlServer` or `Names.SearchService`, choose another name (with the engineer), then run phase 4.5 again |
-| `InsufficientQuota`, `quota` | Model quota in Sweden Central | The Azure team requests it (README A1); or, with the engineer's agreement, lower `AI.ChatCapacity` or `AI.EmbeddingCapacity` |
-| Preflight `Microsoft Fabric: 8 capacity units` FAIL, or the deployment's Fabric capacity fails with a quota error | The subscription has no (or too little) Fabric quota in that region; it is often 0 until requested | The Azure team requests Fabric capacity quota there (README A1); or, with the engineer, set `Sizing.FabricLocation` to a region with quota (the preflight shows it), or `Sizing.FabricCapacity = $false` when the organisation has its own capacity |
+| `InsufficientQuota`, `quota` | Model quota in Sweden Central | The Azure team requests it (README A1), or gives its own resource (`AI.ExistingResourceId`) |
+| Preflight `Microsoft Fabric: 16 capacity units` FAIL, or the deployment's Fabric capacity fails with a quota error | The subscription has no (or too little) Fabric quota in that region; it is often 0 until requested | The Azure team requests Fabric capacity quota there (README A1); or, with the engineer, set `Azure.FabricLocation` to a region with quota (the preflight shows it), or `Services.FabricCapacity = $false` when the organisation has its own capacity |
 | Preflight `Fabric administrator <name>` FAIL, or `BadRequest` about the capacity's administration | A name in `SignIn.GlobalAdmins` isn't a user of the tenant | The engineer corrects it to the person's sign-in name (user principal name) |
-| Preflight `Azure SQL: 2 vCores` or `Azure AI Search: one S1 service` FAIL | The subscription's regional quota is used up | The Azure team requests more (Azure portal, Quotas); or `Azure.SqlLocation` / `Azure.SearchLocation` = `'swedencentral'` |
+| Preflight `Azure SQL Business Critical: 8 vCores` or `Azure AI Search: one S1 service` FAIL | The subscription's regional quota is used up | The Azure team requests more (Azure portal, Quotas); or `Azure.SqlLocation` / `Azure.SearchLocation` = `'swedencentral'` |
+| `Maximum Allowed Cores exceeded for the Managed Environment` | The new environment's General Purpose core quota is below the two D16 nodes' 32 cores | The Azure team requests 32 cores on the environment's *Quota* page (Azure portal), then run phase 4.5 again |
+| Preflight `The AI resource`, `Chat deployment` or `Embeddings deployment` FAIL | `AI.ExistingResourceId` or a deployment's name is wrong, or the embeddings model isn't text-embedding-3-small or ada-002 | The engineer corrects the value with the Azure team, or sets `AI.ExistingEmbeddingDeployment = ''` |
+| `Could not give the app's identity Cognitive Services OpenAI User`, or the verification's `Cognitive Services OpenAI User on <resource>` FAIL | The engineer may not assign roles on the existing AI resource | Its owner runs the command in the deployment's next steps (also in the verification's fix), then run phase 4.9 again |
+| Preflight `From here: <name> resolves privately` FAIL or WARN | The existing AI resource has no private endpoint the network resolves | The network team adds one (its zone: `privatelink.openai.azure.com`, or `privatelink.cognitiveservices.azure.com` for Foundry) |
 | `Test-WorkforceDeployment.ps1`: `The data share is backed up daily` FAIL or WARN | FAIL: Azure Backup couldn't protect the share (a policy, or the storage firewall without trusted Microsoft services). WARN: the last backup failed, for example an on-demand backup running at 22:00 UTC, when the daily one starts (the vault takes one copy at a time) | Read the vault's *Backup jobs* in the Azure portal. For a FAIL, the governance team allows Azure Backup as a trusted service on the storage account, then run phase 4.5 again; a WARN clears with the next successful backup |
 | `SubnetIsDelegated`, `InUseSubnetCannotBeDeleted`, subnet errors | Subnet A used or delegated elsewhere | The network team gives a dedicated /27 (README A2) |
 | A Python traceback ending in `UnicodeEncodeError: 'charmap' codec` during the image build | On Windows, az's build-log stream can't print a character; the build itself runs in Azure | Nothing: the script says `following the build run's status...`, waits for the build and goes on (`Image built`) |

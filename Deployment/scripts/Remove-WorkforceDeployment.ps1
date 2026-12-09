@@ -12,8 +12,10 @@
          and the private endpoints (10 to 30 minutes). A lock on the group or its resources stops it before anything
          is deleted: the lock's owner removes it first.
       4. Azure AI Services: purges the deleted account, so its name and its model quota are free at once.
-      5. The Container Apps environment's private DNS zone in the hub (that zone only: the privatelink zones are shared).
-      6. The sign-in app registration, when the kit created it, also from the Microsoft Entra recycle bin.
+      5. Azure SQL: deletes the database's long-term retention backups (weekly and monthly), which Azure keeps, and bills,
+         after their server is deleted.
+      6. The Container Apps environment's private DNS zone in the hub (that zone only: the privatelink zones are shared).
+      7. The sign-in app registration, when the kit created it, also from the Microsoft Entra recycle bin.
     Then it lists what stays: the backup vault and its copies in soft delete for 14 days, not billed; a Key Vault with
     purge protection stays deleted, not billed, until its purge date (a new deployment with the same name recovers it or
     uses another name); an Exchange mailbox grant; the subnets.
@@ -76,6 +78,7 @@ function Get-Deployed([string] $Type) { @($resources | Where-Object { ([string](
 $vaults = @(Get-Deployed 'Microsoft.RecoveryServices/vaults')
 $workspaces = @(Get-Deployed 'Microsoft.OperationalInsights/workspaces')
 $aiAccounts = @(Get-Deployed 'Microsoft.CognitiveServices/accounts')
+$sqlServers = @(Get-Deployed 'Microsoft.Sql/servers')
 $keyVaults = @(Get-Deployed 'Microsoft.KeyVault/vaults' | ForEach-Object { [string](Get-KitValue $_ 'name' '') })
 # The environment's own private DNS zone (its default domain), in the hub: from the outputs, or from the environment.
 $domains = [System.Collections.Generic.List[string]]::new()
@@ -175,6 +178,23 @@ if ($groupExists) {
         Write-KitStep "Azure AI Services $name"
         $null = Invoke-AzJson @('cognitiveservices', 'account', 'purge', '--location', $location, '--resource-group', $resourceGroup, '--name', $name, '--subscription', $subscriptionId)
         if (Test-KitAzOk) { Write-KitOk 'Purged: its name and model quota are free' } else { Write-KitWarn "Not purged ($(Get-KitAzError)): it is purged automatically after 48 hours, not billed" }
+    }
+
+    # Long-term retention backups outlive their server, and are billed until they expire: delete them too.
+    foreach ($server in $sqlServers) {
+        $serverName = [string](Get-KitValue $server 'name' '')
+        $location = [string](Get-KitValue $server 'location' '')
+        Write-KitStep "Azure SQL long-term backups of $serverName"
+        $backups = @(Invoke-AzJson @('sql', 'db', 'ltr-backup', 'list', '--location', $location, '--server', $serverName, '--subscription', $subscriptionId) | Where-Object { $_ })
+        if (-not (Test-KitAzOk)) { Write-KitWarn "They can't be listed ($(Get-KitAzError)): check them with az sql db ltr-backup list --location $location --server $serverName"; continue }
+        if (-not $backups.Count) { Write-KitOk 'None'; continue }
+        $left = 0
+        foreach ($backup in $backups) {
+            $null = Invoke-AzJson @('sql', 'db', 'ltr-backup', 'delete', '--location', $location, '--server', $serverName, '--database', ([string](Get-KitValue $backup 'databaseName' '')), '--name', ([string](Get-KitValue $backup 'name' '')), '--subscription', $subscriptionId, '--yes')
+            if (-not (Test-KitAzOk)) { $left++ }
+        }
+        if ($left) { Write-KitWarn "$left of $($backups.Count) not deleted ($(Get-KitAzError)): they are billed until they expire; delete them with az sql db ltr-backup delete" }
+        else { Write-KitOk "$($backups.Count) deleted" }
     }
 }
 

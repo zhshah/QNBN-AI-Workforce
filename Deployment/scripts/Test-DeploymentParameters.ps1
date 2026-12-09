@@ -108,8 +108,16 @@ if ($p.Network.Mode -eq 'Private') {
 
 $chatVersion = if ($p.AI.ChatModelVersion) { "version $($p.AI.ChatModelVersion)" } else { 'default version' }
 $embeddingVersion = if ($p.AI.EmbeddingModelVersion) { "version $($p.AI.EmbeddingModelVersion)" } else { 'default version' }
-Write-SummaryLine 'AI' "$($p.AI.ChatModel) ($chatVersion) $($p.AI.ChatCapacity)K and $($p.AI.EmbeddingModel) ($embeddingVersion) $($p.AI.EmbeddingCapacity)K tokens per minute"
-Write-SummaryLine '' "$($p.AI.DeploymentType) in $($p.Azure.AiLocation); calls with Voice Live's $($p.AI.VoiceModel)"
+$createdEmbeddings = "$($p.AI.EmbeddingModel) ($embeddingVersion) $($p.AI.EmbeddingCapacity)K tokens per minute"
+if ($p.AI.ExistingResourceId) {
+    $existingName = ($p.AI.ExistingResourceId -split '/')[-1]
+    Write-SummaryLine 'AI' "the existing resource ${existingName}: chat '$($p.AI.ExistingChatDeployment)'$(if ($p.AI.ExistingEmbeddingDeployment) { ", embeddings '$($p.AI.ExistingEmbeddingDeployment)'" })"
+    if (-not $p.AI.ExistingEmbeddingDeployment) { Write-SummaryLine '' "created: $createdEmbeddings ($($p.AI.DeploymentType))" }
+    Write-SummaryLine '' "Azure AI Services in $($p.Azure.AiLocation) for calls (Voice Live's $($p.AI.VoiceModel)) and documents"
+} else {
+    Write-SummaryLine 'AI' "$($p.AI.ChatModel) ($chatVersion) $($p.AI.ChatCapacity)K and $createdEmbeddings"
+    Write-SummaryLine '' "$($p.AI.DeploymentType) in $($p.Azure.AiLocation); calls with Voice Live's $($p.AI.VoiceModel)"
+}
 
 $size = Get-WorkforceSize -Parameters $p
 Write-SummaryLine 'Size' "$($size.Profile): $($size.Summary)"

@@ -7,9 +7,10 @@
 // with Event Grid, Azure SQL, storage for the app's data share and event queues, and an optional Microsoft Teams bot.
 // No keys: every service is reached with the managed identity and a role. Optionally a Key Vault for the keys set in
 // the app, a private Premium registry, and the Azure Monitor alert rules Admin › Monitoring & alerts lists.
-// sizing picks the production size (Launch, or Full at full adoption: a dedicated D4 profile, AI Search S1 with two
-// replicas, Azure SQL General Purpose 2 vCores, a Premium SSD data share with vaulted Azure Backup, and with
-// fabricCapacity a Microsoft Fabric capacity), or Development for `azd up`.
+// sizing picks the size: Production (two dedicated D16 nodes across availability zones, Azure SQL Business Critical with
+// 8 vCores, zone-redundant, AI Search S1 with three replicas, a 1 TiB Premium SSD data share with vaulted Azure Backup, a
+// year of logs, and with fabricCapacity a Microsoft Fabric F16 capacity), or Development for `azd up`. The models can come
+// from an existing Azure OpenAI or Foundry resource (existingAiEndpoint), for example one with provisioned throughput.
 // infra/front-door.bicep publishes the callback paths through Azure Front Door afterwards (Deployment/README.md).
 targetScope = 'resourceGroup'
 
@@ -73,6 +74,15 @@ param modelDeploymentType string = 'GlobalStandard'
 
 @description('The Voice Live realtime model behind phone calls and the lobby avatar (hosted by Voice Live, no deployment needed).')
 param voiceModel string = 'gpt-realtime-1.5'
+
+@description('An existing Azure OpenAI or Azure AI Foundry resource whose model deployments the agents use instead of new ones, for example deployments with provisioned throughput (PTU): its endpoint (https://<name>.openai.azure.com/ or https://<name>.cognitiveservices.azure.com/). The app\'s identity needs Cognitive Services OpenAI User on that resource (scripts/deploy-enterprise.ps1 assigns it), and must reach its endpoint (a private endpoint the network resolves). Voice Live and Document Intelligence stay on this deployment\'s AI Services account. Empty: the models are deployed in that account.')
+param existingAiEndpoint string = ''
+
+@description('With existingAiEndpoint: the name of its chat model deployment, which the agents chat and reason with.')
+param existingChatDeployment string = ''
+
+@description('With existingAiEndpoint: the name of its embeddings deployment (text-embedding-3-small or text-embedding-ada-002: the knowledge index has 1536 dimensions). Empty: the embeddings model is deployed in this deployment\'s AI Services account.')
+param existingEmbeddingDeployment string = ''
 
 @description('Where Communication Services and its email service keep data at rest, for example Europe, United States or UAE.')
 param communicationDataLocation string = 'Europe'
@@ -153,11 +163,11 @@ param alertEmails array = []
 @description('With deployAlerts: also alert on Azure service incidents in this subscription (Service Health). Creating it needs read access to the subscription.')
 param serviceHealthAlert bool = true
 
-@allowed(['Launch', 'Full', 'Development'])
-@description('Size of the resources. Launch, the production size for go-live: Container Apps on a dedicated D4 profile with the app at 2 vCPU and 8 GiB, AI Search S1 with two replicas, Azure SQL General Purpose with 2 vCores, the data share on a 256 GiB Premium SSD (ZRS) with vaulted Azure Backup, zone-redundant queues, 90 days of logs and an S1 Teams bot. Full, full adoption: the same with a 768 GiB share. Development, the small size `azd up` uses: Consumption, Search Basic, serverless SQL, a Standard share, no backup.')
-param sizing string = 'Launch'
+@allowed(['Production', 'Development'])
+@description('Size of the resources. Production: Container Apps on two dedicated D16 nodes (16 vCPU, 64 GiB each) in a zone-redundant environment (with a VNet), the app at 8 vCPU and 32 GiB; Azure SQL Business Critical (Gen5) with 8 vCores, zone-redundant, its backups on zone-redundant storage, restorable for 35 days and kept weekly for 12 weeks and monthly for 12 months; AI Search S1 with three replicas; the data share on a 1 TiB Premium SSD (ZRS) with daily vaulted Azure Backup; zone-redundant queues; a year of logs; an S1 Teams bot. Development, the small size `azd up` uses: Consumption, Search Basic, serverless SQL, a Standard share, no backup.')
+param sizing string = 'Production'
 
-@description('Create a Microsoft Fabric capacity for the app\'s analytics (F8 with Launch, F16 with Full, F2 with Development), administered by fabricAdmins. False: none (Fabric is connected later in Admin, on a capacity the organisation already has).')
+@description('Create a Microsoft Fabric capacity for the app\'s analytics (F16 with Production, F2 with Development), administered by fabricAdmins. False: none (Fabric is connected later in Admin, on a capacity the organisation already has).')
 param fabricCapacity bool = false
 
 @description('Region of the Fabric capacity, where its quota is. Empty: the same as location.')
@@ -259,33 +269,38 @@ var names = union(
   resourceNames
 )
 
-// What each size deploys. Launch and Full are the agreed production sizes; Full only grows the data share (and the
-// Fabric capacity). The app is one Node.js process with its state on the data share, so it runs as one replica.
-var launchSize = {
-  workloadProfile: 'D4'
-  cpu: '2.0'
-  memory: '8.0Gi'
-  searchSku: 'standard'
-  searchReplicas: 2
-  sqlSku: { name: 'GP_Gen5', tier: 'GeneralPurpose', family: 'Gen5', capacity: 2 }
-  premiumFiles: true
-  shareGiB: 256
-  backup: true
-  queueSku: 'Standard_ZRS'
-  logRetentionDays: 90
-  fabricSku: 'F8'
-  botSku: 'S1'
-}
+// What each size deploys. Production is the size agreed for go-live; Development the small size of `azd up`. The app is
+// one Node.js process with its state on the data share, so it runs as one replica: the second D16 node, in another zone,
+// takes it over when a node or a zone fails, and hosts a new revision while it starts.
 var sizes = {
-  Launch: launchSize
-  Full: union(launchSize, { shareGiB: 768, fabricSku: 'F16' })
+  Production: {
+    workloadProfile: 'D16'
+    workloadNodes: 2
+    zoneRedundant: true
+    cpu: '8.0'
+    memory: '32.0Gi'
+    searchSku: 'standard'
+    searchReplicas: 3
+    sqlSku: { name: 'BC_Gen5', tier: 'BusinessCritical', family: 'Gen5', capacity: 8 }
+    sqlZoneRedundant: true
+    premiumFiles: true
+    shareGiB: 1024
+    backup: true
+    queueSku: 'Standard_ZRS'
+    logRetentionDays: 365
+    fabricSku: 'F16'
+    botSku: 'S1'
+  }
   Development: {
     workloadProfile: 'Consumption'
+    workloadNodes: 0
+    zoneRedundant: false
     cpu: '1.0'
     memory: '2.0Gi'
     searchSku: 'basic'
     searchReplicas: 1
     sqlSku: { name: 'GP_S_Gen5', tier: 'GeneralPurpose', family: 'Gen5', capacity: 1 }
+    sqlZoneRedundant: false
     premiumFiles: false
     shareGiB: 100
     backup: false
@@ -519,12 +534,18 @@ module sql 'br/public:avm/res/sql/server:0.22.1' = if (deploySql) {
             zoneRedundant: false
           }
         : {
-            // Provisioned General Purpose: always on, no pause and no cold start for the Designer and the audit log.
+            // Business Critical: always on, on local SSDs with three built-in replicas (one of them readable), spread across
+            // availability zones at no extra cost. Backups on zone-redundant storage: restorable to any point of the last
+            // 35 days, and weekly and monthly copies kept 12 weeks and 12 months (the audit log's history).
             name: designerDatabase
             availabilityZone: -1
             sku: size.sqlSku
             maxSizeBytes: 34359738368
-            zoneRedundant: false
+            zoneRedundant: size.sqlZoneRedundant
+            licenseType: 'LicenseIncluded'
+            requestedBackupStorageRedundancy: 'Zone'
+            backupShortTermRetentionPolicy: { retentionDays: 35, diffBackupIntervalInHours: 12 }
+            backupLongTermRetentionPolicy: { weeklyRetention: 'P12W', monthlyRetention: 'P12M' }
           }
     ]
   }
@@ -538,6 +559,31 @@ var developerAiRoles = empty(principalId)
       { principalId: principalId, principalType: principalType, roleDefinitionIdOrName: roles.cognitiveServicesUser }
       { principalId: principalId, principalType: principalType, roleDefinitionIdOrName: roles.cognitiveServicesOpenAIUser }
     ]
+
+// The models can come from an existing Azure OpenAI or Foundry resource (for example provisioned throughput bought
+// apart): then only what it doesn't serve is deployed here. Voice Live and Document Intelligence always use this account.
+var useExistingAi = !empty(existingAiEndpoint)
+var useExistingEmbeddings = useExistingAi && !empty(existingEmbeddingDeployment)
+var modelDeployments = concat(
+  useExistingAi
+    ? []
+    : [
+        {
+          name: chatModelName
+          model: union({ format: 'OpenAI', name: chatModelName }, empty(chatModelVersion) ? {} : { version: chatModelVersion })
+          sku: { name: modelDeploymentType, capacity: chatModelCapacity }
+        }
+      ],
+  useExistingEmbeddings
+    ? []
+    : [
+        {
+          name: embeddingModelName
+          model: union({ format: 'OpenAI', name: embeddingModelName }, empty(embeddingModelVersion) ? {} : { version: embeddingModelVersion })
+          sku: { name: modelDeploymentType, capacity: embeddingModelCapacity }
+        }
+      ]
+)
 
 module ai 'br/public:avm/res/cognitive-services/account:0.19.1' = {
   params: {
@@ -553,18 +599,7 @@ module ai 'br/public:avm/res/cognitive-services/account:0.19.1' = {
     privateEndpoints: usePrivateEndpoints
       ? [{ name: 'pe-${names.ai}', service: 'account', subnetResourceId: peSubnetId, privateDnsZoneGroup: dnsGroup.?ai }]
       : []
-    deployments: [
-      {
-        name: chatModelName
-        model: union({ format: 'OpenAI', name: chatModelName }, empty(chatModelVersion) ? {} : { version: chatModelVersion })
-        sku: { name: modelDeploymentType, capacity: chatModelCapacity }
-      }
-      {
-        name: embeddingModelName
-        model: union({ format: 'OpenAI', name: embeddingModelName }, empty(embeddingModelVersion) ? {} : { version: embeddingModelVersion })
-        sku: { name: modelDeploymentType, capacity: embeddingModelCapacity }
-      }
-    ]
+    deployments: modelDeployments
     roleAssignments: concat(
       [
         { principalId: identity.outputs.principalId, principalType: 'ServicePrincipal', roleDefinitionIdOrName: roles.cognitiveServicesUser }
@@ -574,6 +609,11 @@ module ai 'br/public:avm/res/cognitive-services/account:0.19.1' = {
     )
   }
 }
+
+var chatEndpoint = useExistingAi ? existingAiEndpoint : ai.outputs.endpoint
+var chatDeploymentName = useExistingAi ? existingChatDeployment : chatModelName
+var embeddingEndpoint = useExistingEmbeddings ? existingAiEndpoint : ai.outputs.endpoint
+var embeddingDeploymentName = useExistingEmbeddings ? existingEmbeddingDeployment : embeddingModelName
 
 var developerSearchRoles = empty(principalId)
   ? []
@@ -588,7 +628,7 @@ module search 'br/public:avm/res/search/search-service:0.13.0' = {
     location: searchRegion
     tags: tags
     sku: size.searchSku
-    // Two replicas: the 99.9% availability SLA for queries.
+    // Three replicas: the 99.9% availability SLA for queries and for indexing.
     replicaCount: size.searchReplicas
     partitionCount: 1
     disableLocalAuth: true
@@ -739,13 +779,14 @@ module containerEnv 'br/public:avm/res/app/managed-environment:0.16.0' = {
     infrastructureSubnetResourceId: empty(infrastructureSubnetId) ? null : infrastructureSubnetId
     internal: internalIngress
     publicNetworkAccess: internalIngress ? 'Disabled' : 'Enabled'
-    zoneRedundant: false
-    // Production: a dedicated D4 node (4 vCPU, 16 GiB) for the app; a second node only while a new revision starts.
+    // Production: across availability zones (only in a VNet, and only when the environment is created).
+    zoneRedundant: size.zoneRedundant && !empty(infrastructureSubnetId)
+    // Production: two dedicated D16 nodes (16 vCPU, 64 GiB each), always on, in different zones.
     workloadProfiles: concat(
       [{ name: 'Consumption', workloadProfileType: 'Consumption' }],
       size.workloadProfile == 'Consumption'
         ? []
-        : [{ name: size.workloadProfile, workloadProfileType: size.workloadProfile, minimumCount: 1, maximumCount: 2 }]
+        : [{ name: size.workloadProfile, workloadProfileType: size.workloadProfile, minimumCount: size.workloadNodes, maximumCount: size.workloadNodes }]
     )
     appLogsConfiguration: { destination: 'azure-monitor' }
     diagnosticSettings: [
@@ -794,9 +835,11 @@ var settings = [
   { name: 'VOICELIVE_ENDPOINT', value: ai.outputs.endpoint }
   { name: 'VOICELIVE_RESOURCE_ID', value: ai.outputs.resourceId }
   { name: 'VOICELIVE_MODEL', value: voiceModel }
-  { name: 'CHAT_DEPLOYMENT', value: chatModelName }
-  { name: 'EMBEDDING_ENDPOINT', value: ai.outputs.endpoint }
-  { name: 'EMBEDDING_DEPLOYMENT', value: embeddingModelName }
+  // Only with an existing resource for the models (empty: the chat model is on Voice Live's account).
+  { name: 'CHAT_ENDPOINT', value: useExistingAi ? chatEndpoint : '' }
+  { name: 'CHAT_DEPLOYMENT', value: chatDeploymentName }
+  { name: 'EMBEDDING_ENDPOINT', value: embeddingEndpoint }
+  { name: 'EMBEDDING_DEPLOYMENT', value: embeddingDeploymentName }
   { name: 'DOCINTEL_ENDPOINT', value: ai.outputs.endpoint }
   { name: 'SEARCH_ENDPOINT', value: search.outputs.endpoint }
   { name: 'SEARCH_INDEX', value: searchIndex }
@@ -938,8 +981,8 @@ module teams 'modules/teams-bot.bicep' = if (enableTeams) {
 
 // ---- production: vaulted Azure Backup of the data share, and the Microsoft Fabric capacity ----
 
-// Daily at 22:00 UTC (01:00 in Qatar): five days of snapshots in the share, and copies in the vault kept 30 days, 12
-// weeks and 12 months. The vault keeps deleted backups 14 days (soft delete).
+// Daily at 22:00 UTC (01:00 in Qatar): seven days of snapshots in the share (instant restores), and copies in the vault
+// kept 30 days, 12 weeks and 12 months. The vault keeps deleted backups 14 days (soft delete).
 var backupTime = '2026-01-01T22:00:00Z'
 
 resource backupVault 'Microsoft.RecoveryServices/vaults@2025-02-01' = if (size.backup) {
@@ -970,7 +1013,7 @@ resource backupPolicy 'Microsoft.RecoveryServices/vaults/backupPolicies@2025-02-
     timeZone: 'UTC'
     schedulePolicy: { schedulePolicyType: 'SimpleSchedulePolicy', scheduleRunFrequency: 'Daily', scheduleRunTimes: [backupTime] }
     vaultRetentionPolicy: {
-      snapshotRetentionInDays: 5
+      snapshotRetentionInDays: 7
       vaultRetention: {
         retentionPolicyType: 'LongTermRetentionPolicy'
         dailySchedule: { retentionTimes: [backupTime], retentionDuration: { count: 30, durationType: 'Days' } }
@@ -1061,9 +1104,11 @@ output EMAIL_SENDER string = 'DoNotReply@${email.outputs.domainFromSenderDomains
 output AI_SERVICES_NAME string = ai.outputs.name
 output VOICELIVE_ENDPOINT string = ai.outputs.endpoint
 output VOICELIVE_MODEL string = voiceModel
-output CHAT_DEPLOYMENT string = chatModelName
-output EMBEDDING_ENDPOINT string = ai.outputs.endpoint
-output EMBEDDING_DEPLOYMENT string = embeddingModelName
+// Where the agents' models are: this deployment's AI Services account, or the existing resource (existingAiEndpoint).
+output CHAT_ENDPOINT string = chatEndpoint
+output CHAT_DEPLOYMENT string = chatDeploymentName
+output EMBEDDING_ENDPOINT string = embeddingEndpoint
+output EMBEDDING_DEPLOYMENT string = embeddingDeploymentName
 output DOCINTEL_ENDPOINT string = ai.outputs.endpoint
 output SEARCH_ENDPOINT string = search.outputs.endpoint
 output SEARCH_INDEX string = searchIndex

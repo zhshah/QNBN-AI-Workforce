@@ -126,16 +126,47 @@ try {
         if ($withDomain.Contains('CallbackHostName') -or $withDomain['PublicHostName'] -ne 'workforce.contoso.com') { throw 'with a custom domain, the one name serves both' }
         "$($after.Count) arguments accepted"
     }
-    Test-That 'The size: Launch by default, the Fabric capacity administered by the first administrators' {
+    Test-That 'The size: Production, the same in the kit and the template; the Fabric capacity administered by the first administrators' {
         $splat = Get-EnterpriseScriptArguments -Parameters $p -Mode Plan -ClientId '11111111-1111-1111-1111-111111111111' -State @{}
-        if ($splat['Sizing'] -ne 'Launch') { throw "Sizing is '$($splat['Sizing'])'" }
+        if ($splat['Sizing'] -ne 'Production') { throw "Sizing is '$($splat['Sizing'])'" }
         if (-not $splat['FabricCapacity']) { throw 'no Fabric capacity' }
         $admins = @($splat['FabricAdmins']) -join ', '
         if ($admins -ne 'first.admin@contoso.com, second.admin@contoso.com') { throw "FabricAdmins: $admins" }
         $template = Import-PowerShellDataFile -Path (Join-Path (Split-Path -Parent $kit) 'deployment.parameters.psd1')
-        if ($template.Sizing.Profile -ne 'Launch' -or -not $template.Sizing.FabricCapacity) { throw 'deployment.parameters.psd1 doesn''t default to Launch with a Fabric capacity' }
-        if ((Get-Content -Raw (Join-Path (Join-Path $root 'infra') 'app.bicep')) -notmatch "param sizing string = 'Launch'") { throw 'infra/app.bicep doesn''t default to Launch' }
-        "Launch, Fabric $((Get-WorkforceSize -Parameters $p).FabricSku) for $admins"
+        if ($template.ContainsKey('Sizing')) { throw 'deployment.parameters.psd1 still asks for a size' }
+        if (-not $template.Services.FabricCapacity) { throw 'deployment.parameters.psd1 doesn''t create the Fabric capacity' }
+        $bicep = Get-Content -Raw (Join-Path (Join-Path $root 'infra') 'app.bicep')
+        if ($bicep -notmatch "param sizing string = 'Production'") { throw 'infra/app.bicep doesn''t default to Production' }
+        # The kit checks what the template deploys: the two must describe the same size.
+        $block = [regex]::Match($bicep, '(?s)\n  Production: \{(.*?)\n  \}').Groups[1].Value
+        $size = Get-WorkforceSize -Parameters $p
+        $expected = [ordered]@{
+            workloadProfile = "'$($size.WorkloadProfile)'"; workloadNodes = $size.WorkloadNodes; zoneRedundant = "$($size.ZoneRedundant)".ToLowerInvariant()
+            cpu = "'$($size.AppCpu.ToString('0.0', [cultureinfo]::InvariantCulture))'"; memory = "'$($size.AppMemory -replace 'Gi$', '.0Gi')'"
+            searchSku = "'$($size.SearchSku)'"; searchReplicas = $size.SearchReplicas; sqlZoneRedundant = "$($size.SqlZoneRedundant)".ToLowerInvariant()
+            shareGiB = $size.ShareGiB; logRetentionDays = $size.LogRetentionDays; fabricSku = "'$($size.FabricSku)'"
+        }
+        foreach ($key in $expected.Keys) {
+            if ($block -notmatch "(?m)^\s+$key`: $([regex]::Escape([string]$expected[$key]))\s*$") { throw "app.bicep's Production $key isn't $($expected[$key]) (Get-WorkforceSize)" }
+        }
+        if ($block -notmatch "sqlSku: \{ name: '$($size.SqlSku)', tier: '$($size.SqlTier)', family: 'Gen5', capacity: $($size.SqlVCores) \}") { throw "app.bicep's Production sqlSku isn't $($size.SqlSku) with $($size.SqlVCores) vCores" }
+        if ($bicep -notmatch "retentionDays: $($size.SqlBackupDays),") { throw "app.bicep doesn't keep the database's backups $($size.SqlBackupDays) days" }
+        "Production ($($expected.Count + 2) values match), Fabric $($size.FabricSku) for $admins"
+    }
+    Test-That 'The models: an existing resource''s deployments reach the enterprise script; an old file''s Sizing still reads' {
+        $splat = Get-EnterpriseScriptArguments -Parameters $c -Mode Plan -ClientId '11111111-1111-1111-1111-111111111111' -State @{}
+        if (-not $splat['ExistingAiResourceId'] -or $splat['ExistingChatDeployment'] -ne $c.AI.ExistingChatDeployment -or $splat['ExistingEmbeddingDeployment'] -ne $c.AI.ExistingEmbeddingDeployment) { throw 'the existing resource''s values are not passed' }
+        $own = Get-EnterpriseScriptArguments -Parameters $p -Mode Plan -ClientId '11111111-1111-1111-1111-111111111111' -State @{}
+        if ($own.Contains('ExistingAiResourceId') -or $own.Contains('ExistingChatDeployment')) { throw 'an existing resource without one in the file' }
+        $legacy = Join-Path $stateRoot 'legacy.parameters.psd1'
+        New-Item -ItemType Directory -Path $stateRoot -Force | Out-Null
+        $text = (Get-Content -Raw $example).Replace("    AI           = @{", "    Sizing       = @{ Profile = 'Launch'; FabricCapacity = `$false; FabricLocation = 'swedencentral' }`r`n    AI           = @{")
+        $text = $text -replace "(?m)^\s+FabricCapacity\s+= \`$true\r?\n", '' -replace "(?m)^\s+FabricLocation\s+= ''\r?\n", ''
+        Set-Content -LiteralPath $legacy -Value $text -Encoding utf8
+        $old = Import-WorkforceParameters -Path $legacy
+        if ($old.Services.FabricCapacity -or $old.Azure.FabricLocation -ne 'swedencentral') { throw "the old Sizing values were not read (FabricCapacity $($old.Services.FabricCapacity), FabricLocation '$($old.Azure.FabricLocation)')" }
+        if (-not @($old.Meta.Warnings | Where-Object { $_ -like 'Sizing:*' }).Count) { throw 'no warning about the old Sizing section' }
+        "$(($splat['ExistingAiResourceId'] -split '/')[-1]): $($splat['ExistingChatDeployment']), $($splat['ExistingEmbeddingDeployment']); an old Sizing section is read with a warning"
     }
     Test-That 'The state keeps the deployment''s outputs whatever casing Azure returns their names in' {
         # Azure Resource Manager returns SERVICE_WEB_NAME as servicE_WEB_NAME; the phase scripts must still find it.

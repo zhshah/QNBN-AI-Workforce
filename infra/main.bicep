@@ -99,8 +99,8 @@ param infobipWebhookToken string = ''
 @description('Microsoft Agent 365: each agent blueprint\'s client secret (JSON, or base64:<JSON>), from scripts/agent365-connect.ps1. Optional.')
 param agent365Secrets string = ''
 
-@allowed(['Development', 'Launch', 'Full'])
-@description('Size of the resources: Development (the default for azd: Consumption, Search Basic, serverless SQL, no backup), or the production sizes Launch and Full that the deployment kit uses (infra/app.bicep describes them).')
+@allowed(['Development', 'Production'])
+@description('Size of the resources: Development (the default for azd: Consumption, Search Basic, serverless SQL, no backup), or Production, the size the deployment kit uses (infra/app.bicep describes it).')
 param sizing string = 'Development'
 
 var tags = { 'azd-env-name': environmentName, solution: 'qnbn-ai-workforce' }

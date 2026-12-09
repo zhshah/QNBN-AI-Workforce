@@ -1,6 +1,7 @@
 # A fully filled, valid example of Deployment/deployment.parameters.psd1 for a private deployment of Contoso WITH a
 # custom domain: one name (workforce.contoso.com) for people and callbacks, with a certificate from a public CA and
 # split DNS (Deployment/README.md, A7). Without a custom domain, see test-private.parameters.psd1 (the default).
+# Its models come from an existing Azure OpenAI resource with provisioned throughput (AI.ExistingResourceId).
 # Every ID is fake: use it to see a filled-in file, and to run the validator and the plan offline:
 #   ./Deployment/scripts/Test-DeploymentParameters.ps1 -Path ./Deployment/examples/custom-domain.parameters.psd1
 #   ./Deployment/scripts/Invoke-WorkforceDeployment.ps1 -Path ./Deployment/examples/custom-domain.parameters.psd1 -Mode Plan
@@ -20,6 +21,7 @@
         AiLocation        = 'swedencentral'
         SearchLocation    = ''
         SqlLocation       = ''
+        FabricLocation    = 'swedencentral'
         EnvironmentName   = 'contoso-aiw'
         Tags              = @{ Owner = 'platform-team'; CostCenter = 'CC-1234'; Environment = 'Test' }
     }
@@ -57,19 +59,9 @@
         PrivateRegistry                 = $true
     }
     AI           = @{
-        ChatModel             = 'gpt-5.6-luna'
-        ChatModelVersion      = ''
-        ChatCapacity          = 150
-        EmbeddingModel        = 'text-embedding-3-small'
-        EmbeddingModelVersion = '1'
-        EmbeddingCapacity     = 120
-        DeploymentType        = 'DataZoneStandard'
-        VoiceModel            = 'gpt-realtime-1.5'
-    }
-    Sizing       = @{
-        Profile        = 'Launch'
-        FabricCapacity = $true
-        FabricLocation = ''
+        ExistingResourceId          = '/subscriptions/55555555-6666-7777-8888-999999999999/resourceGroups/rg-contoso-ai/providers/Microsoft.CognitiveServices/accounts/aoai-contoso-ptu-swc'
+        ExistingChatDeployment      = 'gpt-5.6-luna-ptu'
+        ExistingEmbeddingDeployment = 'text-embedding-3-small'
     }
     SignIn       = @{
         CreateAppRegistration = $true
@@ -100,6 +92,7 @@
         DeployMaps                = $true
         EnableTeams               = $true
         CreateKeyVault            = $true
+        FabricCapacity            = $true
         CommunicationDataLocation = 'Europe'
         AcsCallerId               = ''
         DisableDemoTools          = $true

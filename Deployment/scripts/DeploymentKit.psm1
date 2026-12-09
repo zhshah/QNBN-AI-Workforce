@@ -50,8 +50,9 @@ $script:HostNamePattern = '^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+
 $script:GraphAppId = '00000003-0000-0000-c000-000000000000'
 
 function New-KitKey {
-    param([string] $Type, [object] $Default = $null, [switch] $Required, [string[]] $Allowed = @())
-    return [ordered]@{ Type = $Type; Default = $Default; Required = [bool]$Required; Allowed = $Allowed }
+    # -Advanced: a key the parameter file doesn't show (a fixed production value); its default is used without a warning.
+    param([string] $Type, [object] $Default = $null, [switch] $Required, [string[]] $Allowed = @(), [switch] $Advanced)
+    return [ordered]@{ Type = $Type; Default = $Default; Required = [bool]$Required; Allowed = $Allowed; Advanced = [bool]$Advanced }
 }
 
 # Section -> key -> type (string, bool, int, strings, map), default, required, allowed values. The defaults are the
@@ -71,6 +72,7 @@ $script:Schema = [ordered]@{
         AiLocation        = New-KitKey 'string' 'swedencentral'
         SearchLocation    = New-KitKey 'string' ''
         SqlLocation       = New-KitKey 'string' ''
+        FabricLocation    = New-KitKey 'string' ''
         EnvironmentName   = New-KitKey 'string' ''
         Tags              = New-KitKey 'map' @{}
     }
@@ -107,20 +109,20 @@ $script:Schema = [ordered]@{
         DisablePublicNetworkAccess      = New-KitKey 'bool' $true
         PrivateRegistry                 = New-KitKey 'bool' $true
     }
+    # The models: an existing resource's deployments (for example provisioned throughput), or new ones in the
+    # deployment's AI Services account, with these fixed production values.
     AI           = [ordered]@{
-        ChatModel             = New-KitKey 'string' 'gpt-5.6-luna'
-        ChatModelVersion      = New-KitKey 'string' ''
-        ChatCapacity          = New-KitKey 'int' 150
-        EmbeddingModel        = New-KitKey 'string' 'text-embedding-3-small'
-        EmbeddingModelVersion = New-KitKey 'string' '1'
-        EmbeddingCapacity     = New-KitKey 'int' 120
-        DeploymentType        = New-KitKey 'string' 'DataZoneStandard' -Allowed 'GlobalStandard', 'DataZoneStandard', 'Standard'
-        VoiceModel            = New-KitKey 'string' 'gpt-realtime-1.5'
-    }
-    Sizing       = [ordered]@{
-        Profile        = New-KitKey 'string' 'Launch' -Allowed 'Launch', 'Full'
-        FabricCapacity = New-KitKey 'bool' $true
-        FabricLocation = New-KitKey 'string' ''
+        ExistingResourceId          = New-KitKey 'string' ''
+        ExistingChatDeployment      = New-KitKey 'string' ''
+        ExistingEmbeddingDeployment = New-KitKey 'string' ''
+        ChatModel                   = New-KitKey 'string' 'gpt-5.6-luna' -Advanced
+        ChatModelVersion            = New-KitKey 'string' '' -Advanced
+        ChatCapacity                = New-KitKey 'int' 150 -Advanced
+        EmbeddingModel              = New-KitKey 'string' 'text-embedding-3-small' -Advanced
+        EmbeddingModelVersion       = New-KitKey 'string' '1' -Advanced
+        EmbeddingCapacity           = New-KitKey 'int' 120 -Advanced
+        DeploymentType              = New-KitKey 'string' 'DataZoneStandard' -Allowed 'GlobalStandard', 'DataZoneStandard', 'Standard' -Advanced
+        VoiceModel                  = New-KitKey 'string' 'gpt-realtime-1.5' -Advanced
     }
     SignIn       = [ordered]@{
         CreateAppRegistration = New-KitKey 'bool' $true
@@ -151,6 +153,7 @@ $script:Schema = [ordered]@{
         DeployMaps                = New-KitKey 'bool' $true
         EnableTeams               = New-KitKey 'bool' $true
         CreateKeyVault            = New-KitKey 'bool' $true
+        FabricCapacity            = New-KitKey 'bool' $true
         CommunicationDataLocation = New-KitKey 'string' 'Europe'
         AcsCallerId               = New-KitKey 'string' ''
         DisableDemoTools          = New-KitKey 'bool' $true
@@ -188,7 +191,10 @@ $script:Hints = @{
     'Azure.AiLocation'                        = "the region of Azure AI Services, for example 'swedencentral'"
     'Azure.SearchLocation'                    = "'' (Azure.Location), or another region for Azure AI Search when Azure.Location can't provide it, for example 'swedencentral'"
     'Azure.SqlLocation'                       = "'' (Azure.Location), or another region for Azure SQL when Azure.Location restricts it for the subscription, for example 'swedencentral'"
-    'Sizing.FabricLocation'                   = "'' (Azure.Location), or the region where the subscription has Microsoft Fabric quota, for example 'swedencentral'"
+    'Azure.FabricLocation'                    = "'' (Azure.Location), or the region where the subscription has Microsoft Fabric quota, for example 'swedencentral'"
+    'AI.ExistingResourceId'                   = "'' (the deployment creates the models), or an existing Azure OpenAI or Azure AI Foundry resource's ID (/subscriptions/<id>/resourceGroups/<rg>/providers/Microsoft.CognitiveServices/accounts/<name>), from the Azure team"
+    'AI.ExistingChatDeployment'               = "the name of the existing resource's chat model deployment, from the Azure team"
+    'AI.ExistingEmbeddingDeployment'          = "the name of the existing resource's text-embedding-3-small (or ada-002) deployment, or '' to create one"
     'Azure.Tags'                              = "your tags, for example @{ Owner = 'platform-team'; CostCenter = '1234' }"
     'Network.VNetResourceGroupName'           = "the VNet's resource group, from the network team"
     'Network.VNetName'                        = "the VNet's name, from the network team"
@@ -827,6 +833,8 @@ $script:NameRules = @{
     'AI.VoiceModel'                     = @('^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$', 'a model name such as gpt-realtime-1.5')
     'AI.ChatModelVersion'               = @('^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$', "a version such as 2026-07-09, or '' for the model's default version")
     'AI.EmbeddingModelVersion'          = @('^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$', "a version such as 1, or '' for the model's default version")
+    'AI.ExistingChatDeployment'         = @('^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$', "a deployment's name: letters, digits, '.', '_' or '-'")
+    'AI.ExistingEmbeddingDeployment'    = @('^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$', "a deployment's name: letters, digits, '.', '_' or '-', or '' to create one")
     'Image.Tag'                         = @('^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$', "an image tag already in the registry, or '' to build a new image")
 }
 $script:RequiredTexts = @('Names.ImageName', 'AI.ChatModel', 'AI.EmbeddingModel', 'AI.VoiceModel')
@@ -869,7 +877,7 @@ function Get-KitFormatProblem {
         { $_ -in 'Network.VNetResourceGroupName', 'Network.PrivateDnsZoneResourceGroupName' } {
             if ($text -and -not (Test-KitResourceGroupName $text)) { return "'$text' is not a valid resource group name (1-90 letters, digits, '-', '_', '.', '(' or ')', not ending with '.')" }
         }
-        { $_ -in 'Azure.Location', 'Azure.AiLocation', 'Azure.SearchLocation', 'Azure.SqlLocation', 'Sizing.FabricLocation' } {
+        { $_ -in 'Azure.Location', 'Azure.AiLocation', 'Azure.SearchLocation', 'Azure.SqlLocation', 'Azure.FabricLocation' } {
             if (-not $text) {
                 if ($Name -eq 'Azure.Location') { return "required: $(Get-KitHint $Name)" }
                 return $null
@@ -922,6 +930,11 @@ function Get-KitFormatProblem {
         'Monitoring.LogAnalyticsWorkspaceId' {
             if ($text -and $text -notmatch '^/subscriptions/[0-9a-fA-F-]{36}/resourceGroups/[^/]+/providers/Microsoft\.OperationalInsights/workspaces/[^/]+$') {
                 return "'$text' is not a Log Analytics workspace's resource ID (/subscriptions/<id>/resourceGroups/<rg>/providers/Microsoft.OperationalInsights/workspaces/<name>)"
+            }
+        }
+        'AI.ExistingResourceId' {
+            if ($text -and $text -notmatch '^/subscriptions/[0-9a-fA-F-]{36}/resourceGroups/[^/]+/providers/Microsoft\.CognitiveServices/accounts/[^/]+$') {
+                return "'$text' is not an Azure OpenAI or Azure AI Foundry resource's ID (/subscriptions/<id>/resourceGroups/<rg>/providers/Microsoft.CognitiveServices/accounts/<name>)"
             }
         }
         'Services.CommunicationDataLocation' {
@@ -986,8 +999,18 @@ function Add-KitRuleProblems {
         $Problems.Add("SignIn.GlobalAdmins: name at least one first administrator when SignIn.RequireSignIn = `$true, for example @('first.admin@contoso.com')")
     }
     # The Fabric capacity is administered by the first administrators: Fabric takes people's sign-in names, not object IDs.
-    if ($P.Sizing.FabricCapacity -and -not $Flagged.Contains('SignIn.GlobalAdmins') -and @(@($sign.GlobalAdmins) | Where-Object { $_ -match $script:EmailPattern }).Count -eq 0) {
-        $Problems.Add("SignIn.GlobalAdmins: Sizing.FabricCapacity = `$true makes them the Fabric capacity's administrators: give at least one sign-in name (name@domain), or set Sizing.FabricCapacity = `$false")
+    if ($P.Services.FabricCapacity -and -not $Flagged.Contains('SignIn.GlobalAdmins') -and @(@($sign.GlobalAdmins) | Where-Object { $_ -match $script:EmailPattern }).Count -eq 0) {
+        $Problems.Add("SignIn.GlobalAdmins: Services.FabricCapacity = `$true makes them the Fabric capacity's administrators: give at least one sign-in name (name@domain), or set Services.FabricCapacity = `$false")
+    }
+    # An existing resource for the models needs its chat deployment; its deployment names mean nothing without it.
+    $ai = $P.AI
+    if ($ai.ExistingResourceId -and -not $ai.ExistingChatDeployment -and -not $Flagged.Contains('AI.ExistingChatDeployment')) {
+        $Problems.Add("AI.ExistingChatDeployment: required with AI.ExistingResourceId: $(Get-KitHint 'AI.ExistingChatDeployment')")
+    }
+    if (-not $ai.ExistingResourceId -and -not $Flagged.Contains('AI.ExistingResourceId')) {
+        foreach ($key in 'ExistingChatDeployment', 'ExistingEmbeddingDeployment') {
+            if ($ai[$key]) { $Problems.Add("AI.${key}: needs AI.ExistingResourceId (the resource the deployment is on), or set it to ''") }
+        }
     }
     if ($sign.CreateAppRegistration -and -not $sign.AppRegistrationName -and -not $Flagged.Contains('SignIn.AppRegistrationName')) {
         $Problems.Add("SignIn.AppRegistrationName: required with SignIn.CreateAppRegistration = `$true: $(Get-KitHint 'SignIn.AppRegistrationName')")
@@ -1093,6 +1116,21 @@ function Import-WorkforceParameters {
     $flagged = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
     $sectionNames = @($script:Schema.Keys)
 
+    # A file written for an earlier kit has a Sizing section: the size is fixed now (Production), and its Fabric values
+    # are Services.FabricCapacity and Azure.FabricLocation.
+    if ($data.ContainsKey('Sizing') -and $data['Sizing'] -is [System.Collections.IDictionary]) {
+        $legacy = $data['Sizing']
+        $moved = @()
+        foreach ($move in @(@('FabricCapacity', 'Services'), @('FabricLocation', 'Azure'))) {
+            $key, $target = $move
+            if (-not $legacy.Contains($key)) { continue }
+            if (-not $data.ContainsKey($target)) { $data[$target] = @{} }
+            if ($data[$target] -is [System.Collections.IDictionary] -and -not $data[$target].Contains($key)) { $data[$target][$key] = $legacy[$key]; $moved += "$target.$key" }
+        }
+        $data.Remove('Sizing')
+        $warnings.Add("Sizing: no longer used, the size is fixed (Production)$(if ($moved) { "; its values are read as $($moved -join ' and ')" }). Delete the section, or copy your values into the current Deployment/deployment.parameters.psd1")
+    }
+
     foreach ($sectionName in @($data.Keys)) {
         if (-not $script:Schema.Contains([string]$sectionName)) {
             $problems.Add(('{0}: unknown section{1}. The sections are: {2}.' -f $sectionName, (Get-KitSuggestion $sectionName $sectionNames), ($sectionNames -join ', ')))
@@ -1129,7 +1167,7 @@ function Import-WorkforceParameters {
             if ($null -eq $raw -or -not $raw.Contains($keyName)) {
                 $section[$keyName] = Copy-KitDefault $spec
                 if ($spec.Required) { $problems.Add("${name}: missing; add it: $(Get-KitHint $name)"); [void]$flagged.Add($name) }
-                elseif ($present) { $missing.Add($keyName) }
+                elseif ($present -and -not $spec.Advanced) { $missing.Add($keyName) }
                 continue
             }
             $converted = ConvertTo-KitTypedValue -Type $spec.Type -Value $raw[$keyName]
@@ -1226,8 +1264,8 @@ function Get-WorkforceCallbackHostName {
 function Get-WorkforceSize {
     <#
     .SYNOPSIS
-        Returns what the parameter file's Sizing deploys: the profile's resources, the data share's size and the Fabric
-        capacity (its SKU, capacity units and region), as infra/app.bicep sizes them.
+        Returns what the deployment's fixed Production size deploys, as infra/app.bicep sizes it: Container Apps' nodes
+        and the app, Azure SQL, AI Search, the data share, the logs and the Fabric capacity (its SKU, units and region).
     .PARAMETER Parameters
         The normalised parameters.
     .EXAMPLE
@@ -1236,24 +1274,29 @@ function Get-WorkforceSize {
     [CmdletBinding()]
     [OutputType([System.Collections.Specialized.OrderedDictionary])]
     param([Parameter(Mandatory)] [System.Collections.IDictionary] $Parameters)
-    $full = $Parameters.Sizing.Profile -eq 'Full'
-    $share = if ($full) { 768 } else { 256 }
     return [ordered]@{
-        Profile          = $Parameters.Sizing.Profile
-        WorkloadProfile  = 'D4'
-        AppCpu           = 2.0
-        AppMemory        = '8Gi'
+        Profile          = 'Production'
+        WorkloadProfile  = 'D16'
+        WorkloadNodes    = 2
+        ContainerCores   = 32
+        ZoneRedundant    = $true
+        AppCpu           = 8.0
+        AppMemory        = '32Gi'
         SearchSku        = 'standard'
-        SearchReplicas   = 2
-        SqlSku           = 'GP_Gen5'
-        SqlVCores        = 2
-        ShareGiB         = $share
-        LogRetentionDays = 90
-        FabricCapacity   = [bool]$Parameters.Sizing.FabricCapacity
-        FabricSku        = if ($full) { 'F16' } else { 'F8' }
-        FabricUnits      = if ($full) { 16 } else { 8 }
-        FabricLocation   = if ($Parameters.Sizing.FabricLocation) { $Parameters.Sizing.FabricLocation } else { $Parameters.Azure.Location }
-        Summary          = "Container Apps D4 (the app 2 vCPU, 8 GiB); AI Search S1 with 2 replicas; Azure SQL General Purpose 2 vCores; data share $share GiB Premium SSD (ZRS) with daily Azure Backup; zone-redundant queues; logs 90 days"
+        SearchReplicas   = 3
+        SqlSku           = 'BC_Gen5'
+        SqlTier          = 'BusinessCritical'
+        SqlVCores        = 8
+        SqlZoneRedundant = $true
+        SqlBackupStorage = 'Zone'
+        SqlBackupDays    = 35
+        ShareGiB         = 1024
+        LogRetentionDays = 365
+        FabricCapacity   = [bool]$Parameters.Services.FabricCapacity
+        FabricSku        = 'F16'
+        FabricUnits      = 16
+        FabricLocation   = if ($Parameters.Azure.FabricLocation) { $Parameters.Azure.FabricLocation } else { $Parameters.Azure.Location }
+        Summary          = 'Container Apps on 2 dedicated D16 nodes (16 vCPU, 64 GiB each) across availability zones, the app at 8 vCPU and 32 GiB; Azure SQL Business Critical 8 vCores, zone-redundant, backups on zone-redundant storage (35 days, weekly 12 weeks, monthly 12 months); AI Search S1 with 3 replicas; data share 1 TiB Premium SSD (ZRS) with daily Azure Backup; zone-redundant queues; logs 365 days'
     }
 }
 
@@ -1433,12 +1476,18 @@ function Get-EnterpriseScriptArguments {
     $a.EmbeddingModelCapacity = [int]$p.AI.EmbeddingCapacity
     $a.ModelDeploymentType = $p.AI.DeploymentType
     $a.VoiceModel = $p.AI.VoiceModel
+    # The models of an existing resource (for example provisioned throughput) instead of new ones.
+    if ($p.AI.ExistingResourceId) {
+        $a.ExistingAiResourceId = $p.AI.ExistingResourceId
+        $a.ExistingChatDeployment = $p.AI.ExistingChatDeployment
+        if ($p.AI.ExistingEmbeddingDeployment) { $a.ExistingEmbeddingDeployment = $p.AI.ExistingEmbeddingDeployment }
+    }
 
     # The production size; the Fabric capacity is administered by the first administrators (their sign-in names).
-    $a.Sizing = $p.Sizing.Profile
-    if ($p.Sizing.FabricCapacity) {
+    $a.Sizing = 'Production'
+    if ($p.Services.FabricCapacity) {
         $a.FabricCapacity = $true
-        if ($p.Sizing.FabricLocation -and $p.Sizing.FabricLocation -ne $p.Azure.Location) { $a.FabricLocation = $p.Sizing.FabricLocation }
+        if ($p.Azure.FabricLocation -and $p.Azure.FabricLocation -ne $p.Azure.Location) { $a.FabricLocation = $p.Azure.FabricLocation }
         $fabricAdmins = @(@($p.SignIn.GlobalAdmins) | Where-Object { $_ -match $script:EmailPattern })
         if ($fabricAdmins.Count) { $a.FabricAdmins = [string[]]$fabricAdmins }
     }

@@ -34,25 +34,24 @@ configure it in Admin, security, upgrades and roll-backs.
 
 ### What gets deployed
 
-The kit deploys the **Launch** size, the agreed production size for go-live (`Sizing.Profile`, `-Sizing`); **Full**, at
-full adoption, grows the data share to 768 GiB and Fabric to F16. `azd up` uses the small **Development** size, shown in
-brackets.
+The kit deploys one fixed production size, **Production** (`-Sizing Production`): nothing in its parameter file sets a
+size, and every regional resource is zone-redundant. `azd up` uses the small **Development** size, shown in brackets.
 
-| Resource | Purpose | Size (Launch) | Created by |
+| Resource | Purpose | Size (Production) | Created by |
 | --- | --- | --- | --- |
-| Container Apps environment + container app | The AI agents runtime, the console and every API on port 3000; the data share at `/app/data` | Dedicated D4 workload profile · the app 2 vCPU · 8 GiB · 1 replica (Consumption · 1 vCPU · 2 GiB) | The template |
+| Container Apps environment + container app | The AI agents runtime, the console and every API on port 3000; the data share at `/app/data` | Dedicated plan · 2 × D16 nodes (16 vCPU · 64 GiB each) always on, zone-redundant · the app 8 vCPU · 32 GiB · 1 replica (Consumption · 1 vCPU · 2 GiB) | The template |
 | User-assigned managed identity | The app's only identity in Azure, with a role on each service | n/a | The template |
-| Azure AI Services (Microsoft Foundry) | Voice Live, the chat and embedding deployments, Document Intelligence | S0 · local auth off · chat 100K and embeddings 120K tokens per minute by default | The template, in its `location` ([another region](#azure-ai-services-in-another-region)) |
-| Azure AI Search | The agents' knowledge; the app creates and fills its index | S1 · 2 replicas · local auth off (Basic) | The template |
+| Azure AI Services (Microsoft Foundry) | Voice Live, the chat and embedding deployments, Document Intelligence | S0 · local auth off · chat 150K and embeddings 120K tokens per minute, Data Zone Standard (the kit's values); or the models of your own Azure OpenAI or Foundry resource, for example provisioned throughput (`-ExistingAiResourceId`) | The template, in its `location` ([another region](#azure-ai-services-in-another-region)) |
+| Azure AI Search | The agents' knowledge; the app creates and fills its index | S1 · 3 replicas · local auth off (Basic) | The template |
 | Azure Communication Services + Email | Calls, SMS, WhatsApp and email with an Azure-managed sender domain | Global · data at rest in Europe by default | The template |
 | Event Grid system topic + 4 subscriptions | Incoming calls, texts, WhatsApp messages and email reports to the storage queues, delivered with the topic's own identity | n/a | The template |
-| Storage accounts | The app's data share `app-data` (Azure Files) on its own account, and the four event queues | Share: Premium SSD · ZRS · 256 GiB; queues: Standard ZRS (one Standard LRS account, share 100 GiB) | The template |
-| Recovery Services vault | The data share's daily vaulted backup: five days of snapshots, copies kept 30 days, 12 weeks and 12 months | Standard · geo-redundant (none) | The template |
-| Azure SQL Database | The Designer's processes and versions, and the audit log (`dbo.AuditLog`); the app creates its tables | General Purpose Gen5 · 2 vCores provisioned · 32 GB · Microsoft Entra only (serverless · 0.5 to 1 vCore) | The template (`DEPLOY_SQL=false` / `-DeploySql $false` leaves it out) |
-| Microsoft Fabric capacity | The analytics capacity your Fabric workspace (Eventhouse, KQL) is assigned to, administered by the first administrators | F8 | The template (`-FabricCapacity`, the kit's default) |
+| Storage accounts | The app's data share `app-data` (Azure Files) on its own account, and the four event queues | Share: Premium SSD · ZRS · 1 TiB; queues: Standard ZRS (one Standard LRS account, share 100 GiB) | The template |
+| Recovery Services vault | The data share's daily vaulted backup: seven days of snapshots, copies kept 30 days, 12 weeks and 12 months | Standard · geo-redundant (none) | The template |
+| Azure SQL Database | The Designer's processes and versions, and the audit log (`dbo.AuditLog`); the app creates its tables | Business Critical Gen5 · 8 vCores · 32 GB · zone-redundant · licence included · Microsoft Entra only; backups on zone-redundant storage: any point of 35 days, weekly 12 weeks, monthly 12 months (serverless · 0.5 to 1 vCore) | The template (`DEPLOY_SQL=false` / `-DeploySql $false` leaves it out) |
+| Microsoft Fabric capacity | The analytics capacity your Fabric workspace (Eventhouse, KQL) is assigned to, administered by the first administrators | F16 | The template (`-FabricCapacity`, the kit's default) |
 | Container Registry | The image, built with ACR Tasks | Basic, no admin user | The template |
 | Azure Maps | The maps, time zones, weather and drive times (the template's `deployMaps` parameter leaves it out) | Gen2 · local auth off · West Europe | The template |
-| Log Analytics workspace | Container logs, including one `AUDIT` line per audit entry | 90 days (30) | The template, or your central one (`-LogAnalyticsWorkspaceId`) |
+| Log Analytics workspace | Container logs, including one `AUDIT` line per audit entry | 365 days (30) | The template, or your central one (`-LogAnalyticsWorkspaceId`) |
 | Azure Bot *(optional)* | The Microsoft Teams channel, running as the managed identity | S1, Teams messages free (F0) | The template (`-EnableTeams`, `ENABLE_TEAMS`) |
 | Sign-in *(optional)* | Microsoft Entra ID in front of the console (Container Apps authentication) | n/a | The template (`-EntraAppClientId`, `AUTH_CLIENT_ID`) |
 | Azure Front Door Premium + WAF policy | Publishes the callback paths over Private Link, on its own name by default | Premium | The kit (`Deploy-FrontDoor.ps1`, [publishing](#publish-the-callbacks-through-azure-front-door)) |
@@ -102,7 +101,7 @@ underneath.
 
 | Area | What to have ready |
 | --- | --- |
-| Licences and subscription | A paid subscription (EA, MCA or CSP) in the tenant of your Microsoft 365, and its billing country (Communication Services sells US phone numbers only to subscriptions billed in eligible countries). GitHub Copilot Enterprise or higher (on GitHub Enterprise Cloud) for the engineer, and a private repository in your GitHub organisation. AI quota in Sweden Central, Data Zone Standard: `gpt-5.6-luna` 150K and `text-embedding-3-small` 120K tokens per minute (`az cognitiveservices usage list --location swedencentral`). Quota for the Launch size: 2 Azure SQL vCores, one AI Search S1 service, and 8 Microsoft Fabric capacity units in the capacity's region (Fabric quota is often 0 until requested); the preflight checks them |
+| Licences and subscription | A paid subscription (EA, MCA or CSP) in the tenant of your Microsoft 365, and its billing country (Communication Services sells US phone numbers only to subscriptions billed in eligible countries). GitHub Copilot Enterprise or higher (on GitHub Enterprise Cloud) for the engineer, and a private repository in your GitHub organisation. AI quota in Sweden Central, Data Zone Standard: `gpt-5.6-luna` 150K and `text-embedding-3-small` 120K tokens per minute (`az cognitiveservices usage list --location swedencentral`), unless the models come from your own resource (provisioned throughput, `AI.ExistingResourceId`). Quota for the Production size: 8 Azure SQL vCores, one AI Search S1 service, 16 Microsoft Fabric capacity units in the capacity's region (Fabric quota is often 0 until requested), and 32 General Purpose cores for the Container Apps environment's two D16 nodes; the preflight checks them |
 | Network | The VNet with 96 free addresses (one free /25 covers both subnets), subnet A and subnet B, the route to your firewall, the resource ID of the VNet your DNS resolver uses (the zones are linked to it, the environment's own zone included), the jump host |
 | Rights for the engineer | Owner on the solution's resource group (or Contributor and Role Based Access Control Administrator), Network Contributor on the VNet and on the DNS resolver's VNet, Private DNS Zone Contributor on the zones |
 | Resource providers | `Microsoft.App`, `ContainerRegistry`, `CognitiveServices`, `Search`, `Sql`, `Storage`, `Communication`, `EventGrid`, `ManagedIdentity`, `OperationalInsights`, `Insights`, `BotService`, `Network`, `KeyVault`, `Maps`, `RecoveryServices`, `Fabric` and `Cdn`. The kit registers them when the engineer may (Owner or Contributor on the subscription); otherwise the subscription owner registers them first |
@@ -147,7 +146,7 @@ $deploy = @{
   PrivateDnsZoneResourceGroupName = "<private-dns-resource-group>"
   LogAnalyticsWorkspaceId         = "<log-analytics-workspace-resource-id>"
   ModelDeploymentType             = "DataZoneStandard"
-  Sizing                          = "Launch"
+  Sizing                          = "Production"
   FabricCapacity                  = $true
   EntraAppClientId                = "<sign-in-app-client-id>"
   RequireSignIn                   = $true
@@ -172,8 +171,9 @@ The sign-in app registration comes first (an Application Administrator): `az ad 
      `-PrivateEndpointSubnetPrefix`), so create subnet B yourself as a /26;
    - reuses the hub's `privatelink.*` zones (creates any that are missing) and links them to the VNet. Skip the links
      with `-SkipPrivateDnsZoneLinks` when your hub resolves them for every spoke (DNS Private Resolver or forwarders).
-4. **Deploys `infra/app.bicep`** into your resource group (about 20 to 30 minutes at the Launch and Full sizes, as the
-   dedicated Container Apps profile takes the longest; 10 to 20 with `-Sizing Development`):
+4. **Deploys `infra/app.bicep`** into your resource group (about 30 to 60 minutes at the Production size, as the
+   zone-redundant Business Critical database and the dedicated Container Apps nodes take the longest; 10 to 20 with
+   `-Sizing Development`):
    - private endpoints for Azure AI Services, AI Search, Storage (file and queue) and Azure SQL, registered in the hub
      zones;
    - public network access turned **off** on them. Storage keeps only trusted Microsoft services, so Event Grid can
@@ -194,6 +194,7 @@ The sign-in app registration comes first (an Application Administrator): `az ad 
 | Your naming convention | `-ContainerRegistryName`, `-ContainerAppName`, `-ContainerAppEnvName`, `-ManagedIdentityName`, `-AIServicesName`, `-SearchServiceName`, `-StorageAccountName`, `-SqlServerName`, `-CommunicationServiceName` |
 | Your tagging policy and central logging | `-Tags @{ CostCenter = "1234" }`, `-LogAnalyticsWorkspaceId <workspace resource ID>` |
 | Models and data residency | `-AiLocation swedencentral`, `-ChatModel`, `-ChatModelCapacity`, `-EmbeddingModel`, `-EmbeddingModelCapacity`, `-ModelDeploymentType DataZoneStandard`, `-VoiceModel`, `-CommunicationDataLocation Europe` |
+| Your own model resource (for example provisioned throughput) | `-ExistingAiResourceId <Azure OpenAI or Foundry resource ID>`, `-ExistingChatDeployment <name>`, `-ExistingEmbeddingDeployment <name>` (the script gives the app's identity *Cognitive Services OpenAI User* there) |
 | Sign-in and the first administrators | `-EntraAppClientId` (`AUTH_SIGN_IN=required`), `-RequireSignIn` (`ACCESS_REQUIRE_SIGN_IN=on`), `-GlobalAdmins admin@contoso.com` (`ACCESS_ADMINS`; without it, the account running the script) |
 | The one host name people and callbacks use | `-PublicHostName workforce.contoso.com` (`PUBLIC_HOSTNAME`) |
 | Features | `-EnableTeams`, `-DeploySql $false`, `-DisableDemoTools`, `-GrantDirectoryRead`, `-AcsCallerId +1…`, `-KeyVaultName <vault>` (the keys set in Admin), `-Integrations @{ d365ServiceUrl = "…"; m365Mailbox = "…" }` |

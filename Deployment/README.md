@@ -42,7 +42,24 @@ deployment with you from a jump host inside your network, using the tested scrip
   the console included, matches no route and is refused.
 - **Regions.** Everything in West Europe; Azure AI Services in Sweden Central, where Azure AI Voice Live's realtime voice
   models are offered, with Data Zone Standard model deployments (processed inside the EU data zone) and its private
-  endpoint in subnet B in West Europe.
+  endpoint in subnet B in West Europe. The agents' models can come from your own Azure OpenAI or Foundry resource
+  instead, for example provisioned throughput (PTU) bought apart ([A1](#a1-licences-and-subscription)).
+
+### What is deployed
+
+The sizes are fixed: the parameter file asks only where and how, never how big. Every regional resource is
+zone-redundant.
+
+| Resource | Size |
+| --- | --- |
+| Azure Container Apps | Dedicated plan, **2 × D16** nodes (16 vCPU, 64 GiB each), always on, in two availability zones; the app at 8 vCPU and 32 GiB (one replica: the second node takes it over) |
+| Azure SQL Database | **Business Critical**, Gen5, **8 vCores**, 32 GB, zone-redundant, licence included; backups on zone-redundant storage, restorable to any point of 35 days, weekly copies kept 12 weeks and monthly 12 months |
+| Azure AI Search | **S1 with 3 replicas** (the 99.9% SLA for queries and indexing) |
+| Data share (Azure Files) | Premium SSD, ZRS, **1 TiB**; Azure Backup daily (7 days of snapshots, vault copies kept 30 days, 12 weeks and 12 months) |
+| Microsoft Fabric | **F16** capacity (`Services.FabricCapacity`) |
+| Azure AI Services (Sweden Central) | Voice Live and Document Intelligence; `gpt-5.6-luna` 150K and `text-embedding-3-small` 120K tokens per minute, Data Zone Standard, or your PTU resource (`AI.ExistingResourceId`) |
+| Log Analytics | 365 days of retention |
+| Also | Container Registry Premium, Key Vault Standard, Storage queues ZRS, Front Door Premium with WAF, Azure Bot S1, Azure Maps Gen2; Communication Services, Email and Event Grid by use |
 
 ## A. Before the deployment
 
@@ -61,19 +78,27 @@ Send each part to its owner. Every item is checked again by the preflight
   Share its ID and its **billing country**: Azure Communication Services sells phone numbers (for example US numbers)
   only to subscriptions billed in eligible countries.
 - **Model quota in Sweden Central**, Data Zone Standard: `gpt-5.6-luna` **150K** tokens per minute and
-  `text-embedding-3-small` **120K**. The quota list is empty until `Microsoft.CognitiveServices` is registered on the
-  subscription:
+  `text-embedding-3-small` **120K** (not needed for the models your own resource serves, below). The quota list is empty
+  until `Microsoft.CognitiveServices` is registered on the subscription:
 
   ```powershell
   az provider register --namespace Microsoft.CognitiveServices --wait
   az cognitiveservices usage list --location swedencentral --output table
   ```
 
-- **Quota for the production size** (`Sizing.Profile = 'Launch'`, [B1](#b1-fill-in-the-parameter-file)): **2 Azure SQL
-  vCores** and **one Azure AI Search S1** service in West Europe, and **8 Microsoft Fabric capacity units** (F8; 16 for
-  `Full`) in the Fabric capacity's region (`Sizing.FabricLocation`, West Europe by default). Fabric quota is often **0**
-  until the Azure team requests it (Azure portal: *Quotas*, *Microsoft Fabric*, or a support request); the preflight
-  checks all three.
+- **Optional: your own model resource**, for example provisioned throughput (PTU) for `gpt-5.6-luna` in Sweden Central
+  (offered there as Data Zone and Global provisioned): give its resource ID and its deployments' names
+  (`AI.ExistingResourceId`, `AI.ExistingChatDeployment`, `AI.ExistingEmbeddingDeployment`). The deployment points the app
+  at it and gives the app's identity *Cognitive Services OpenAI User* on it: the engineer needs *Role Based Access Control
+  Administrator* there, or its owner runs the command the deployment prints. It needs a private endpoint your network
+  resolves. Without it, the deployment creates the models above; switching later is one setting and a re-run.
+
+- **Quota for the production size** ([What is deployed](#what-is-deployed)): **8 Azure SQL vCores** and **one Azure AI
+  Search S1** service in West Europe, and **16 Microsoft Fabric capacity units** (F16) in the Fabric capacity's region
+  (`Azure.FabricLocation`, West Europe by default). Fabric quota is often **0** until the Azure team requests it (Azure
+  portal: *Quotas*, *Microsoft Fabric*, or a support request); the preflight checks all three. Container Apps counts its
+  quota per environment: the two D16 nodes use **32 General Purpose cores**; if the deployment stops with *Maximum
+  Allowed Cores exceeded*, request them on the new environment's *Quota* page and run it again.
 
 - **Region capacity in West Europe**: some subscriptions may not create **Azure SQL Database** there (the region
   answers "Provisioning is restricted in this region"; the preflight checks it), and **Azure AI Search** can lack
@@ -261,16 +286,15 @@ angle brackets stops the deployment, so nothing is guessed. Each value says who 
 | `Network.PrivateDnsZoneSubscriptionId`, `Network.PrivateDnsZoneResourceGroupName` | hub subscription, `rg-private-dns` | Network team |
 | `Network.DnsResolverVNetId` | the resolver's VNet resource ID | Network team |
 | `SignIn.GlobalAdmins` | `@('first.admin@contoso.com')` | You |
-| `Sizing.Profile` (`Launch` at go-live, `Full` at full adoption), `Sizing.FabricLocation` (where the Fabric quota is) | `'Launch'`, `''` | You and the Azure team |
+| `AI.ExistingResourceId`, `AI.ExistingChatDeployment`, `AI.ExistingEmbeddingDeployment` (only to use your own PTU resource) | the resource ID, `gpt-5.6-luna-ptu`, `text-embedding-3-small` | Azure team |
+| `Azure.SqlLocation`, `Azure.SearchLocation`, `Azure.FabricLocation` (only where West Europe can't provide them) | `'swedencentral'` | Azure team |
 | `Monitoring.AlertEmails` | `@('noc@contoso.com')` | Operations |
 | `Grants.AgentsMailbox`, `Grants.MailboxAdministrativeUnitId` | [A5](#a5-the-agents-mailbox-and-its-administrative-unit) | Exchange and Entra administrators |
 
 Keep the other values unless you have a reason: they are the production defaults (private, West Europe, AI in Sweden
-Central, the Launch size, sign-in required, Front Door on its own name, a Key Vault and a private registry, demo tools
-off, the telecom edition). The Launch size: Container Apps on a dedicated D4 profile (the app 2 vCPU, 8 GiB), AI Search
-S1 with two replicas, Azure SQL General Purpose 2 vCores, the data share on a 256 GiB Premium SSD (ZRS) with daily vaulted
-Azure Backup, 90 days of logs, and a Microsoft Fabric F8 capacity administered by `SignIn.GlobalAdmins`. Check the file on
-any machine, offline:
+Central, sign-in required, Front Door on its own name, a Key Vault, a private registry and a Fabric capacity, demo tools
+off, the telecom edition). The sizes are fixed ([What is deployed](#what-is-deployed)): nothing to choose. Check the file
+on any machine, offline:
 
 ```powershell
 ./Deployment/scripts/Test-DeploymentParameters.ps1
@@ -385,8 +409,9 @@ keep the folder, or let the scripts read the outputs again from Azure).
 - **Roll back**: roll out the previous image tag (the data share and Azure SQL stay as they are):
   `./Deployment/scripts/Invoke-WorkforceDeployment.ps1 -Mode Deploy -ImageTag <previous-tag>`. The share's copies are in
   the Recovery Services vault (*Backup items*, *Restore Share*); Azure SQL restores to a point in time.
-- **Grow to full adoption**: set `Sizing.Profile = 'Full'` (a 768 GiB share, Fabric F16; request 8 more Fabric capacity
-  units first), then `-Mode WhatIf` and `-Mode Deploy`.
+- **Move the models to provisioned throughput (PTU)** once it is bought: set `AI.ExistingResourceId`,
+  `AI.ExistingChatDeployment` (and `AI.ExistingEmbeddingDeployment`), then `-Mode WhatIf` and `-Mode Deploy`. The app
+  calls that resource from then on; the deployments created before stay, and Data Zone Standard bills only what is used.
 - **Change the infrastructure**: change the parameter file, check it, then `-Mode WhatIf` and `-Mode Deploy`. Every run
   keeps the callback address on Front Door and binds a custom domain again. Changing what Front Door publishes
   (`Publishing.Publish*`): run `Deploy-FrontDoor.ps1` again.
@@ -396,8 +421,9 @@ keep the folder, or let the scripts read the outputs again from Azure).
   `AUDIT {json}` line per audit entry). Run `Test-WorkforceDeployment.ps1` at any time: it changes nothing.
 - **Remove it** (after a test, or to take it down), so nothing is left to bill: `Remove-WorkforceDeployment.ps1` lists
   what it removes and asks for the resource group's name, stops the backup, deletes its copies and the vault, deletes
-  the resource group (Front Door, the Fabric capacity and the bot are in it), purges the AI Services account, and
-  removes the environment's private DNS zone and the sign-in app registration the kit created. The network and the
+  the resource group (Front Door, the Fabric capacity and the bot are in it), purges the AI Services account, deletes
+  Azure SQL's long-term backups (they outlive their server), and removes the environment's private DNS zone and the
+  sign-in app registration the kit created. The network and the
   hub's privatelink zones stay. Azure Backup always keeps a deleted vault and its copies 14 days (soft delete), and a Key
   Vault with purge protection stays deleted 90 days, with its name: neither is billed.
 

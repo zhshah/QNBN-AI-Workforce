@@ -29,10 +29,13 @@
       - Alerts (-DeployAlerts, on by default): the Azure Monitor alert rules Admin › Monitoring & alerts lists (the app's
         CPU, memory, restarts and server errors, the data share and queues, the database, AI Search, Event Grid, Resource
         Health and Service Health), notifying -AlertEmails through one action group.
-      - Size (-Sizing): Launch by default, the production size for go-live (Container Apps on a dedicated D4 profile,
-        AI Search S1 with two replicas, Azure SQL General Purpose 2 vCores, the data share on Premium SSD with vaulted
-        Azure Backup); Full at full adoption (a larger share); Development, the small size of `azd up`. -FabricCapacity
-        adds a Microsoft Fabric capacity (F8, or F16 with Full) for the app's analytics.
+      - Size (-Sizing): Production by default (Container Apps on two dedicated D16 nodes across availability zones, the
+        app at 8 vCPU and 32 GiB; Azure SQL Business Critical 8 vCores, zone-redundant, with zone-redundant backups; AI
+        Search S1 with three replicas; the data share on a 1 TiB Premium SSD with vaulted Azure Backup; a year of logs);
+        Development, the small size of `azd up`. -FabricCapacity adds a Microsoft Fabric F16 capacity for the analytics.
+      - Models (-ExistingAiResourceId): the agents' chat and embeddings models can come from an existing Azure OpenAI or
+        Azure AI Foundry resource, for example one with provisioned throughput (PTU); otherwise they are deployed in the
+        deployment's own Azure AI Services account, which always serves Voice Live and Document Intelligence.
       - Previews: -WhatIf shows every change (Azure Resource Manager what-if) without making one; -PlanOnly prints the
         whole plan, every command and the parameters without signing in to Azure.
       - Outputs: -OutputsFile writes the deployment's outputs as JSON for the next steps (the deployment kit).
@@ -44,7 +47,8 @@
     Rights needed: Contributor and Role Based Access Control Administrator (or User Access Administrator) on the
     resource group; in private mode also Network Contributor on the VNet's resource group and Private DNS Zone
     Contributor on the DNS zones' resource group; Reader on the subscription for the Service Health alert
-    (-ServiceHealthAlert $false skips it).
+    (-ServiceHealthAlert $false skips it); with -ExistingAiResourceId, Role Based Access Control Administrator (or User
+    Access Administrator) on that resource.
 
 .EXAMPLE
     # Public deployment into a resource group you name (the same resources as azd up)
@@ -101,7 +105,7 @@
         SkipPrivateDnsZoneLinks         = $true
         PrivateRegistry                 = $true
         CreateKeyVault                  = $true
-        Sizing                          = "Launch"
+        Sizing                          = "Production"
         FabricCapacity                  = $true
         ModelDeploymentType             = "DataZoneStandard"
         ChatModelCapacity               = 150
@@ -173,6 +177,15 @@ param(
     [ValidateSet("GlobalStandard", "DataZoneStandard", "Standard")]
     [string]$ModelDeploymentType = "GlobalStandard",
     [string]$VoiceModel = "gpt-realtime-1.5",
+    # An existing Azure OpenAI or Azure AI Foundry resource in this tenant whose deployments the agents use, for example
+    # provisioned throughput (PTU) bought apart: its resource ID. This script gives the app's identity Cognitive Services
+    # OpenAI User on it (or, without the right to, names the command for its owner); the app must reach its endpoint.
+    # Empty: the models are deployed in the deployment's own AI Services account.
+    [string]$ExistingAiResourceId = "",
+    # With -ExistingAiResourceId: its chat deployment's name (required) and its embeddings deployment's name
+    # (text-embedding-3-small or ada-002; empty: the embeddings model is deployed in the own account).
+    [string]$ExistingChatDeployment = "",
+    [string]$ExistingEmbeddingDeployment = "",
 
     # ── Communications ──
     # Where Communication Services keeps data at rest (Europe, United States, UAE, ...).
@@ -283,14 +296,14 @@ param(
     # Where your organisation keeps the app's source code (https://...): the console's Deployment page links to it.
     [string]$SourceRepositoryUrl = "",
     # ── Size ──
-    # Launch (the default): the production size for go-live: Container Apps on a dedicated D4 profile with the app at
-    # 2 vCPU and 8 GiB, AI Search S1 with two replicas, Azure SQL General Purpose 2 vCores, the data share on a 256 GiB
-    # Premium SSD (ZRS) with vaulted Azure Backup, zone-redundant queues, 90 days of logs, an S1 Teams bot.
-    # Full: full adoption, the same with a 768 GiB share. Development: the small size azd uses (Consumption, Search
-    # Basic, serverless SQL, a Standard share, no backup).
-    [ValidateSet("Launch", "Full", "Development")]
-    [string]$Sizing = "Launch",
-    # A Microsoft Fabric capacity for the app's analytics: F8 with Launch, F16 with Full (F2 with Development).
+    # Production (the default): Container Apps on two dedicated D16 nodes (16 vCPU, 64 GiB each) in a zone-redundant
+    # environment, the app at 8 vCPU and 32 GiB; Azure SQL Business Critical (Gen5) 8 vCores, zone-redundant, backups on
+    # zone-redundant storage (35 days, weekly 12 weeks, monthly 12 months); AI Search S1 with three replicas; the data
+    # share on a 1 TiB Premium SSD (ZRS) with vaulted Azure Backup; zone-redundant queues; 365 days of logs; an S1 Teams
+    # bot. Development: the small size azd uses (Consumption, Search Basic, serverless SQL, a Standard share, no backup).
+    [ValidateSet("Production", "Development")]
+    [string]$Sizing = "Production",
+    # A Microsoft Fabric capacity for the app's analytics: F16 with Production (F2 with Development).
     [switch]$FabricCapacity,
     # Region of the Fabric capacity, where the subscription has Fabric quota. Empty: -Location.
     [string]$FabricLocation = "",
@@ -552,6 +565,16 @@ if ($KeyVaultName -and $KeyVaultName -notmatch '^[a-zA-Z](?!.*--)[a-zA-Z0-9-]{1,
 foreach ($region in @(@("SearchLocation", $SearchLocation), @("SqlLocation", $SqlLocation), @("FabricLocation", $FabricLocation))) {
     if ($region[1] -and $region[1] -cnotmatch '^[a-z][a-z0-9]{2,39}$') { Fail "-$($region[0]) '$($region[1])' is not an Azure region name: lowercase without spaces, for example swedencentral." }
 }
+if ($ExistingAiResourceId) {
+    $ExistingAiResourceId = $ExistingAiResourceId.Trim()
+    if ($ExistingAiResourceId -notmatch '^/subscriptions/[0-9a-fA-F-]{36}/resourceGroups/[^/]+/providers/Microsoft\.CognitiveServices/accounts/[^/]+$') { Fail "-ExistingAiResourceId must be an Azure OpenAI or Azure AI Foundry resource's ID (/subscriptions/<id>/resourceGroups/<rg>/providers/Microsoft.CognitiveServices/accounts/<name>)." }
+    if (-not $ExistingChatDeployment) { Fail "-ExistingAiResourceId needs -ExistingChatDeployment: the name of its chat model deployment." }
+} elseif ($ExistingChatDeployment -or $ExistingEmbeddingDeployment) {
+    Fail "-ExistingChatDeployment and -ExistingEmbeddingDeployment need -ExistingAiResourceId (the resource they are on)."
+}
+foreach ($existing in @(@("ExistingChatDeployment", $ExistingChatDeployment), @("ExistingEmbeddingDeployment", $ExistingEmbeddingDeployment))) {
+    if ($existing[1] -and $existing[1] -notmatch '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$') { Fail "-$($existing[0]) '$($existing[1])' is not a deployment name (letters, digits, '.', '_' or '-')." }
+}
 $editions = @("hospitality", "telecom", "banking", "healthcare", "retail", "oilgas", "energy", "media", "construction", "aviation", "manufacturing")
 if ($IndustryEdition) {
     $IndustryEdition = $IndustryEdition.Trim().ToLower()
@@ -572,17 +595,20 @@ if ($badEmails.Count) { Fail "-AlertEmails: not an email address: $($badEmails -
 Write-Info "Deployment name:   $EnvironmentName"
 Write-Info "Region:            $Location"
 if ($AiLocation -and $AiLocation -ne $Location) { Write-Info "AI Services:       $AiLocation (its private endpoint in $Location)" }
+if ($ExistingAiResourceId) {
+    $embeddingsOn = if ($ExistingEmbeddingDeployment) { "'$ExistingEmbeddingDeployment'" } else { "$EmbeddingModel in the new AI Services account" }
+    Write-Info "AI models:         existing $(($ExistingAiResourceId -split '/')[-1]): chat '$ExistingChatDeployment', embeddings $embeddingsOn"
+}
 if ($SearchLocation -and $SearchLocation -ne $Location) { Write-Info "AI Search:         $SearchLocation (its private endpoint in $Location)" }
 if ($SqlLocation -and $SqlLocation -ne $Location) { Write-Info "Azure SQL:         $SqlLocation (its private endpoint in $Location)" }
 Write-Info "Resource group:    $ResourceGroupName"
 Write-Info "Mode:              $DeploymentMode, ingress $IngressMode"
 $sizeText = @{
-    Launch      = "Launch: Container Apps D4 (the app 2 vCPU, 8 GiB), AI Search S1 x2, Azure SQL GP 2 vCores, Premium SSD share 256 GiB with Azure Backup, logs 90 days"
-    Full        = "Full: Container Apps D4 (the app 2 vCPU, 8 GiB), AI Search S1 x2, Azure SQL GP 2 vCores, Premium SSD share 768 GiB with Azure Backup, logs 90 days"
+    Production  = "Production: Container Apps 2 x D16 across zones (the app 8 vCPU, 32 GiB), Azure SQL Business Critical 8 vCores zone-redundant, AI Search S1 x3, Premium SSD share 1 TiB with Azure Backup, logs 365 days"
     Development = "Development: Consumption (1 vCPU, 2 GiB), AI Search Basic, serverless Azure SQL, Standard share 100 GiB, no backup"
 }[$Sizing]
 Write-Info "Size:              $sizeText"
-$fabricSku = @{ Launch = "F8"; Full = "F16"; Development = "F2" }[$Sizing]
+$fabricSku = @{ Production = "F16"; Development = "F2" }[$Sizing]
 if ($FabricCapacity) { Write-Info "Fabric capacity:   $fabricSku in $(if ($FabricLocation) { $FabricLocation } else { $Location })" }
 elseif ($FabricLocation -or $FabricAdmins.Count) { Write-Warn2 "-FabricLocation and -FabricAdmins are used only with -FabricCapacity." }
 foreach ($k in $resourceNames.Keys) { Write-Info ("Name ({0}):{1}{2}" -f $k, (" " * [Math]::Max(1, 13 - $k.Length)), $resourceNames[$k]) }
@@ -598,6 +624,23 @@ if ($IndustryEdition) { Write-Info "Industry edition:  $IndustryEdition (a new d
 if ($CallbackHostName) { Write-Info "Callbacks:         https://$CallbackHostName (services outside the network call the app back there)" }
 if ($DnsLinkVNetId) { Write-Info "DNS resolver VNet: $(($DnsLinkVNetId -split '/')[-1]) (each zone it uses, and the environment's own, is linked to it if not already)" }
 if ($TeamsBotDisplayName -and -not $EnableTeams) { Write-Warn2 "-TeamsBotDisplayName is used only with -EnableTeams." }
+
+# The existing resource for the models: read before anything is created, so a wrong ID or deployment name stops here.
+$existingAiEndpoint = ""
+if ($ExistingAiResourceId -and $Offline) { $existingAiEndpoint = "<the endpoint of $(($ExistingAiResourceId -split '/')[-1])>" }
+if ($ExistingAiResourceId -and -not $Offline) {
+    $existingAccount = Invoke-Az @("resource", "show", "--ids", $ExistingAiResourceId, "-o", "json") -Json
+    if (-not $existingAccount) { Fail "The AI resource $ExistingAiResourceId can't be read ($script:AzError): check the ID, and that this account has Reader on it." }
+    if ($existingAccount.kind -notin @("OpenAI", "AIServices")) { Fail "$($existingAccount.name) is a '$($existingAccount.kind)' resource: give an Azure OpenAI (OpenAI) or Azure AI Foundry (AIServices) resource." }
+    $existingAiEndpoint = [string]$existingAccount.properties.endpoint
+    if (-not $existingAiEndpoint) { Fail "$($existingAccount.name) has no endpoint (properties.endpoint)." }
+    Write-Ok "AI models on:      $($existingAccount.name) ($($existingAccount.kind), $($existingAccount.location)): $existingAiEndpoint"
+    foreach ($deploymentName in @($ExistingChatDeployment, $ExistingEmbeddingDeployment) | Where-Object { $_ }) {
+        $existingDeployment = Invoke-Az @("rest", "--method", "get", "--url", "$ExistingAiResourceId/deployments/$($deploymentName)?api-version=2024-10-01", "-o", "json") -Json
+        if (-not $existingDeployment) { Fail "$($existingAccount.name) has no deployment '$deploymentName' ($script:AzError)." }
+        Write-Ok "  $deploymentName`: $($existingDeployment.properties.model.name) $($existingDeployment.properties.model.version), $($existingDeployment.sku.name) $($existingDeployment.sku.capacity)"
+    }
+}
 
 # ── Resource providers ───────────────────────────────────────────────────────────────────────────────────────────
 Write-NextStep "Resource providers"
@@ -781,6 +824,9 @@ $parameters = [ordered]@{
     embeddingModelCapacity   = @{ value = $EmbeddingModelCapacity }
     modelDeploymentType      = @{ value = $ModelDeploymentType }
     voiceModel               = @{ value = $VoiceModel }
+    existingAiEndpoint       = @{ value = $existingAiEndpoint }
+    existingChatDeployment   = @{ value = $ExistingChatDeployment }
+    existingEmbeddingDeployment = @{ value = $ExistingEmbeddingDeployment }
     communicationDataLocation = @{ value = $CommunicationDataLocation }
     acsCallerId              = @{ value = $AcsCallerId }
     deploySql                = @{ value = $DeploySql }
@@ -837,7 +883,14 @@ if ($Offline) {
     Write-Info "Deploying (about $(if ($Sizing -eq 'Development') { '10-20' } else { '20-30' }) minutes: AI Services, AI Search, Azure SQL, Communication Services, Container Apps)..."
     $outputs = Invoke-Az (@("deployment", "group", "create") + $deployArgs + @("--query", "properties.outputs", "-o", "json", "--only-show-errors")) -Json
     if (-not (Test-AzOk) -or -not $outputs) {
-        Fail "The deployment failed: $script:AzError`n  Details: az deployment group show -g $ResourceGroupName -n $deploymentName --query properties.error"
+        # The region can't provide a service at the moment: name the fix, the Sweden Central fallback.
+        $hint = ""
+        if ($script:AzError -match 'ResourcesForSkuUnavailable' -and $script:AzError -match '(?i)search') {
+            $hint = "`n  Azure AI Search has no capacity in $(if ($SearchLocation) { $SearchLocation } else { $Location }) at the moment: put it in swedencentral (the kit: Azure.SearchLocation = 'swedencentral'; this script: -SearchLocation swedencentral) and run it again. Its private endpoint stays in $Location."
+        } elseif ($script:AzError -match '(?i)provisioning is restricted' -and $script:AzError -match '(?i)sql') {
+            $hint = "`n  Azure SQL is restricted in $(if ($SqlLocation) { $SqlLocation } else { $Location }) for this subscription: put it in swedencentral (the kit: Azure.SqlLocation = 'swedencentral'; this script: -SqlLocation swedencentral) and run it again, or ask Microsoft support to allow the region."
+        }
+        Fail "The deployment failed: $script:AzError$hint`n  Details: az deployment group show -g $ResourceGroupName -n $deploymentName --query properties.error"
     }
     Write-Ok "Infrastructure deployed ($deploymentName)"
 }
@@ -863,6 +916,7 @@ $actionGroupOut = Get-Output "ALERT_ACTION_GROUP_NAME" ""
 if ($outputs) {
     Write-Ok "App:              $appUrl"
     Write-Ok "AI Services:      $(Get-Output 'VOICELIVE_ENDPOINT' '')"
+    if ($ExistingAiResourceId) { Write-Ok "AI models:        $(Get-Output 'CHAT_ENDPOINT' '') ($(Get-Output 'CHAT_DEPLOYMENT' ''); embeddings $(Get-Output 'EMBEDDING_DEPLOYMENT' '') on $(Get-Output 'EMBEDDING_ENDPOINT' ''))" }
     Write-Ok "AI Search:        $(Get-Output 'SEARCH_ENDPOINT' '')"
     Write-Ok "Communication:    $(Get-Output 'ACS_ENDPOINT' '')"
     if ($DeploySql) { Write-Ok "Azure SQL:        $(Get-Output 'SQL_SERVER' '')" }
@@ -872,6 +926,23 @@ if ($outputs) {
     if ($backupVaultOut) { Write-Ok "Backup:           the data share, daily, in vault $backupVaultOut" }
     $fabricOut = Get-Output "FABRIC_CAPACITY_NAME" ""
     if ($fabricOut) { Write-Ok "Fabric capacity:  $fabricOut ($fabricSku)" }
+}
+
+# ── The existing resource for the models: the app's identity may call its deployments ─────────────────────────────
+# Assigned here rather than in the template: it needs only the right to assign roles on that one resource (no deployment
+# into its resource group). Without that right, its owner runs the command (the next steps give it).
+if ($ExistingAiResourceId) {
+    Write-NextStep "Models on the existing AI resource $(($ExistingAiResourceId -split '/')[-1])"
+    $assignArgs = @("role", "assignment", "create", "--assignee-object-id", $identityPrincipalId, "--assignee-principal-type", "ServicePrincipal",
+        "--role", "5e0bd9bd-7b93-4f28-af87-19fc36ad61bd", "--scope", $ExistingAiResourceId, "-o", "none")
+    Invoke-Az $assignArgs -Change | Out-Null
+    if (-not $Preview) {
+        if ((Test-AzOk) -or $script:AzError -match 'already exists|RoleAssignmentExists') { Write-Ok "Cognitive Services OpenAI User for the app's identity on it" }
+        else {
+            Write-Warn2 "Could not give the app's identity Cognitive Services OpenAI User on the AI resource ($script:AzError)."
+            $followUps += "The AI resource's owner gives the app's identity Cognitive Services OpenAI User on it, or the agents can't call its models: $(Format-AzCommand $assignArgs)"
+        }
+    }
 }
 
 # ── Image: built in Azure Container Registry, or with Docker here for a private registry ───────────────────────────

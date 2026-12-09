@@ -727,7 +727,7 @@ try {
         }
         exit (Complete-Run 'FAIL' ('not ready: {0}' -f (($notReady | ForEach-Object { $_.Tool }) -join ', ')) $next 1)
     }
-    $next = 'Sign in to GitHub in VS Code (the GitHub Copilot Enterprise account), then Deployment/README.md B2: clone the repository, az login, /deploy-ai-workforce'
+    $next = 'Sign in to GitHub in VS Code (the GitHub Copilot Enterprise account), then Deployment/README.md, Simple deployment: clone the repository, fill in the parameter file, az login, /deploy-ai-workforce-unattended'
     if ($installed) { $next = 'Close and reopen VS Code (it then finds the new tools). ' + $next }
     if ($optional.Count) { exit (Complete-Run 'WARN' ('ready to deploy; the deployment adds {0} itself' -f (($optional | ForEach-Object { $_.Tool.Trim() }) -join ' and ')) $next 0) }
     exit (Complete-Run 'PASS' 'this machine is ready to deploy the AI Workforce' $next 0)

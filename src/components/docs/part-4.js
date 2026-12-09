@@ -380,7 +380,7 @@ export const OPERATE = {
           ["Way", "For", "How"],
           [
             ["Azure Developer CLI", "Evaluation in a sandbox subscription (public, no VNet)", "`azd auth login`, then `azd up`: provisions, builds the image in the registry and deploys"],
-            ["Deployment kit with GitHub Copilot", "Landing zones: existing resource group, VNet, private endpoints, hub DNS zones, naming and tags", "Fill in `Deployment/deployment.parameters.psd1`, then `/deploy-ai-workforce` in Copilot Chat on the jump host: the kit's tested scripts validate the file, check Azure read-only, plan and preview, deploy with `scripts/deploy-enterprise.ps1`, publish the callbacks through Front Door, grant and verify (`Deployment/README.md`)"],
+            ["Deployment kit with GitHub Copilot", "Landing zones: existing resource group, VNet, private endpoints, hub DNS zones, naming and tags", "Fill in `Deployment/deployment.parameters.psd1`, then `/deploy-ai-workforce-unattended` (on its own) or `/deploy-ai-workforce` (guided) in Copilot Chat on the jump host: the kit's tested scripts validate the file, check Azure read-only, plan and preview, deploy with `scripts/deploy-enterprise.ps1`, publish the callbacks through Front Door, grant and verify (`Deployment/README.md`)"],
             ["GitHub Actions", "Repeatable CI/CD", "`azd pipeline config` once, then the Deploy to Azure workflow; the Validate workflow checks the templates, the script and the build on every push"],
           ],
         ),

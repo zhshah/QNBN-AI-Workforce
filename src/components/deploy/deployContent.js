@@ -144,7 +144,7 @@ export const STEPS = [
     id: "jump-host",
     title: "Open the repository on the jump host, with GitHub Copilot",
     who: "Your engineer",
-    text: "Clone your organisation's private copy of the repository on the jump host and open it in VS Code. In Copilot Chat (agent mode), run the prompt `/deploy-ai-workforce`: Copilot follows `Deployment/copilot-deployment-instructions.md`, runs the kit's tested scripts one phase at a time, reads each result and stops whenever a person must act or approve. The guide, `Deployment/README.md`, lists what to arrange first and what to set up in the app afterwards.",
+    text: "Clone your organisation's private copy of the repository on the jump host and open it in VS Code. In Copilot Chat, choose the Autopilot mode and Allow all permissions, then run `/deploy-ai-workforce-unattended` (or paste the prompt of the guide's Simple deployment): Copilot follows `Deployment/copilot-unattended-deployment.md` with `Deployment/copilot-deployment-instructions.md`, runs the kit's tested scripts one phase at a time on its own, reads each result and stops only where a person must act. `/deploy-ai-workforce` is the guided way, where Copilot waits for your go at each gate. The guide, `Deployment/README.md`, lists what to arrange first and what to set up in the app afterwards.",
     blocks: [{ lang: "PowerShell 7", code: "git clone https://github.com/<your-organisation>/<repository>.git\ncd <repository>\naz login --tenant <tenant-id>\naz account set --subscription <subscription-id>\ncode ." }],
   },
   {

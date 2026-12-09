@@ -87,13 +87,17 @@ The reference topology, drawn on the console's Deployment page:
   organisation's private copy of this repository ([`Deployment/README.md`](Deployment/README.md#a6-jump-host), A6).
 
 **Deploy it with GitHub Copilot and the kit in [`Deployment/`](Deployment/README.md)**: you fill in one parameter file
-([`Deployment/deployment.parameters.psd1`](Deployment/deployment.parameters.psd1)), then type `/deploy-ai-workforce` in
-Copilot Chat (agent mode). Copilot follows [`Deployment/copilot-deployment-instructions.md`](Deployment/copilot-deployment-instructions.md)
-and runs the kit's tested scripts phase by phase: validate the file, preflight against Azure, the sign-in app
-registration, plan and what-if, deploy, Front Door, grants, then a read-only verification with a report. The guide,
-[`Deployment/README.md`](Deployment/README.md), lists what to arrange first, the prompt, and what to set up in the app
-afterwards. The same deployment, step by step for the engineers and administrators who carry it out, is in the printable
-deployment guide ([Word](docs/deployment-guide/QNBN-AI-Workforce-Deployment-Guide.docx),
+([`Deployment/deployment.parameters.psd1`](Deployment/deployment.parameters.psd1)), then paste one prompt in Copilot
+Chat (Autopilot mode, Allow all permissions) or type `/deploy-ai-workforce-unattended`: Copilot follows
+[`Deployment/copilot-unattended-deployment.md`](Deployment/copilot-unattended-deployment.md) with
+[`Deployment/copilot-deployment-instructions.md`](Deployment/copilot-deployment-instructions.md) and runs the kit's
+tested scripts on its own, phase by phase: validate the file, preflight against Azure, the sign-in app registration,
+plan and what-if, deploy, Front Door, grants, then a read-only verification with a report, stopping only where a person
+must act ([Simple deployment](Deployment/README.md#simple-deployment)). `/deploy-ai-workforce` is the guided way, with a
+go from the engineer at each gate. The guide, [`Deployment/README.md`](Deployment/README.md), lists what to arrange
+first, the prompt, what to set up in the app afterwards and, in part E, how to set up 50 provisioned throughput units
+(PTU) in Sweden Central. The same deployment, step by step for the engineers and administrators who carry it out, is in
+the printable deployment guide ([Word](docs/deployment-guide/QNBN-AI-Workforce-Deployment-Guide.docx),
 [PDF](docs/deployment-guide/QNBN-AI-Workforce-Deployment-Guide.pdf)). The sections below describe what the kit does
 underneath.
 

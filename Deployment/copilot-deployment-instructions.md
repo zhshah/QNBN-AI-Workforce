@@ -4,6 +4,11 @@ You are deploying the AI Workforce for an organisation, with its engineer, from 
 network. This file is your procedure. The engineer's guide is [README.md](README.md); the values are in
 [deployment.parameters.psd1](deployment.parameters.psd1); the tools are the scripts in [scripts/](scripts/).
 
+**Unattended mode.** When the engineer asks for the unattended deployment (`/deploy-ai-workforce-unattended`, or the
+prompt of [README.md, Simple deployment](README.md#simple-deployment), which approves every phase in advance), follow
+[copilot-unattended-deployment.md](copilot-unattended-deployment.md) together with this file: it changes rules 2, 5, 6
+and 8 and says when to stop.
+
 ## 1. The rules
 
 1. **Run only the kit.** Use the scripts in `Deployment/scripts/`, from the repository's root, in PowerShell 7 (`pwsh`),

@@ -128,10 +128,12 @@ In short:
 
 3. **Fill in one file**, [Deployment/deployment.parameters.psd1](Deployment/deployment.parameters.psd1), and check it
    offline: `./Deployment/scripts/Test-DeploymentParameters.ps1`.
-4. **Deploy with GitHub Copilot.** In VS Code, open Copilot Chat in Agent mode and type `/deploy-ai-workforce`. Copilot
-   runs the kit's scripts phase by phase (preflight, the sign-in app registration, plan and what-if, deployment, Front
-   Door, grants and verification), explains each result and stops whenever a person must act. Without Copilot, run the
-   same scripts in the same order.
+4. **Deploy with GitHub Copilot.** The simple way: in VS Code, choose the **Autopilot** mode and **Allow all**
+   permissions in Copilot Chat, then paste the prompt of [Simple deployment](Deployment/README.md#simple-deployment)
+   (or type `/deploy-ai-workforce-unattended`). Copilot runs every phase on its own (preflight, the sign-in app
+   registration, plan and what-if, deployment, Front Door, grants and verification) and stops only where a person must
+   act. The guided way, `/deploy-ai-workforce`, explains each result and waits for a go at each gate. Without Copilot,
+   run the same scripts in the same order.
 5. **Set it up in the app.** The first Global Administrators sign in and follow
    [part C](Deployment/README.md#c-after-the-deployment-set-it-up-in-the-app): roles, AI, communications, Teams,
    Dynamics 365, Fabric, monitoring and QNBN's own rules.
@@ -140,8 +142,10 @@ The kit deploys the agreed production size, with nothing to choose: Container Ap
 availability zones, **Azure SQL Business Critical 8 vCores** (zone-redundant, zone-redundant backups kept 35 days, 12
 weeks and 12 months), **AI Search S1 with three replicas**, a **1 TiB** Premium data share with daily backup, a year of
 logs and a **Fabric F16** capacity ([What is deployed](Deployment/README.md#what-is-deployed)). The models can come from
-QNBN's own Azure OpenAI resource with provisioned throughput (PTU) in Sweden Central (`AI.ExistingResourceId`); until it
-exists, the kit creates them. Upgrades, rollbacks and removal are in [part D](Deployment/README.md#d-operate-and-update).
+QNBN's own Azure OpenAI resource with provisioned throughput (PTU) in Sweden Central (`AI.ExistingResourceId`;
+[part E](Deployment/README.md#e-provisioned-throughput-50-ptus-in-sweden-central) sets up 50 PTUs step by step, with
+the prices); until it exists, the kit creates them. Upgrades, rollbacks and removal are in
+[part D](Deployment/README.md#d-operate-and-update).
 
 For a test environment, [scripts/deploy-enterprise.ps1](scripts/deploy-enterprise.ps1)
 (`Get-Help ./scripts/deploy-enterprise.ps1 -Full`) deploys the same template with the Azure CLI, and the Azure
@@ -163,7 +167,7 @@ Pro or Enterprise**.
 | Tool | Version | Required | What it is for |
 | --- | --- | --- | --- |
 | **Docker Desktop** | Current, Linux containers (WSL 2) | **Yes, installed and running** | Builds the app's image and pushes it to the private registry |
-| Visual Studio Code with GitHub Copilot (built in from VS Code 1.116) | Current | Yes | Runs the deployment with `/deploy-ai-workforce`, signed in with the GitHub Copilot Enterprise licence |
+| Visual Studio Code with GitHub Copilot (built in from VS Code 1.116) | Current | Yes | Runs the deployment (`/deploy-ai-workforce-unattended` or `/deploy-ai-workforce`), signed in with the GitHub Copilot Enterprise licence |
 | PowerShell | 7.4 or later | Yes | Runs the deployment kit's scripts |
 | Azure CLI | 2.60 or later, with the `containerapp` extension and Bicep | Yes | Deploys and checks the Azure resources |
 | Git | Current | Yes | Clones and updates QNBN's private copy of this repository |
@@ -233,7 +237,7 @@ request.
 | `public/` | Brand assets, the agents' portraits and icons |
 | `scripts/` | The enterprise deployment, the grants, Agent 365, and the Dynamics 365 and Fabric setup |
 | `test/` | The unit tests |
-| `.github/` | The validation workflow, a manual `azd` workflow and the `/deploy-ai-workforce` Copilot skill |
+| `.github/` | The validation workflow, a manual `azd` workflow and the Copilot skills `/deploy-ai-workforce` (guided) and `/deploy-ai-workforce-unattended` (simple) |
 | `.open-design/` | The console's design system (Aurora Prism) and its prototype |
 | `TECHNICAL-REFERENCE.md` | The technical reference (see [Documentation](#documentation)) |
 

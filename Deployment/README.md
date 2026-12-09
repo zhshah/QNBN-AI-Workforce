@@ -7,12 +7,66 @@ deployment with you from a jump host inside your network, using the tested scrip
 
 | You need | Where |
 | --- | --- |
+| The short way: fill in one file, paste one prompt | [Simple deployment](#simple-deployment) |
 | What to arrange before the deployment day | [A. Before the deployment](#a-before-the-deployment) |
 | The one file you fill in | [deployment.parameters.psd1](deployment.parameters.psd1) (filled examples: [examples/](examples/)) |
-| The prompt for GitHub Copilot | [B. Deploy with GitHub Copilot](#b-deploy-with-github-copilot) (`/deploy-ai-workforce`) |
-| What Copilot follows, phase by phase | [copilot-deployment-instructions.md](copilot-deployment-instructions.md) |
+| The guided way, phase by phase with you | [B. Deploy with GitHub Copilot](#b-deploy-with-github-copilot) (`/deploy-ai-workforce`) |
+| What Copilot follows | [copilot-deployment-instructions.md](copilot-deployment-instructions.md) and, unattended, [copilot-unattended-deployment.md](copilot-unattended-deployment.md) |
 | What to set up in the app afterwards | [C. After the deployment](#c-after-the-deployment-set-it-up-in-the-app) |
 | Upgrades, rollbacks, changes | [D. Operate and update](#d-operate-and-update) |
+| Provisioned throughput: 50 PTUs in Sweden Central | [E. Provisioned throughput](#e-provisioned-throughput-50-ptus-in-sweden-central) |
+
+## Simple deployment
+
+Fill in one file, paste one prompt: GitHub Copilot runs the whole deployment without asking, and stops only where a
+person must act. Before the day, the owners arrange [part A](#a-before-the-deployment), and the jump host has its tools
+([A6](#a6-jump-host)).
+
+1. **Fill in** [deployment.parameters.psd1](deployment.parameters.psd1): replace every value in angle brackets
+   ([B1](#b1-fill-in-the-parameter-file)). Nothing else to choose: the sizes are fixed. With provisioned throughput, add
+   its three `AI.Existing*` values ([E](#e-provisioned-throughput-50-ptus-in-sweden-central)).
+2. **Sign in** on the jump host, in a terminal at the repository's root:
+
+   ```powershell
+   az login --tenant <tenant-id>
+   az account set --subscription <subscription-id>
+   code .
+   ```
+
+3. **Let Copilot run on its own.** In VS Code, open Copilot Chat. In the pickers under the chat box, choose the
+   **Autopilot** mode and the **Allow all** permissions (some versions of VS Code call it *Bypass approvals*). VS Code
+   asks you to confirm the first time.
+4. **Paste this prompt** and send it (or type `/deploy-ai-workforce-unattended`):
+
+   > Deploy the AI Workforce from this repository now, unattended. I have filled in
+   > `Deployment/deployment.parameters.psd1`, I am signed in to Azure, and I approve every phase in advance.
+   >
+   > Before you run anything, read these files completely and follow them exactly:
+   > 1. `Deployment/copilot-unattended-deployment.md`: the order of the phases, what is approved, the Sweden Central
+   >    fallbacks and when to stop.
+   > 2. `Deployment/copilot-deployment-instructions.md`: the rules, each phase in detail, and what to do when something
+   >    fails (section 5).
+   > 3. `Deployment/README.md`: what is deployed and what people do.
+   >
+   > Run only the kit's scripts in `Deployment/scripts/`, from the repository's root, in PowerShell 7, without asking
+   > me to confirm anything. Take every value from the parameter file and never invent one. Stop only where the
+   > unattended procedure says a person must act. Never remove anything. Write one line per phase, and give me the
+   > hand-over at the end.
+
+5. **Let it run, about 1 to 2 hours.** Copilot writes one line per phase ([B3](#b3-the-phases)). If West Europe can't
+   provide Azure SQL, AI Search or the Fabric capacity, it moves that service to Sweden Central by itself and says so.
+   It stops, says who must do what, and waits only when a value is missing, a person must act (a role, quota, consent,
+   a DNS record, a certificate's password), the what-if would delete something, or a step still fails after its fix.
+   Fix it and type **continue**.
+
+At the end, Copilot gives the console's address, the callback address, the reports, and what people do next: the
+administrators' grants and [part C](#c-after-the-deployment-set-it-up-in-the-app). It follows
+[copilot-unattended-deployment.md](copilot-unattended-deployment.md) with
+[copilot-deployment-instructions.md](copilot-deployment-instructions.md); the slash command is the skill
+[deploy-ai-workforce-unattended](../.github/skills/deploy-ai-workforce-unattended/SKILL.md). If your organisation's
+policy hides **Allow all**, choose **Manual permissions** and answer **Allow**, *In this Session*, the first time each
+script asks; without **Autopilot**, select **Continue** when Copilot asks whether to go on. To confirm each phase
+yourself instead, use [the guided way](#b-deploy-with-github-copilot).
 
 ## How it fits together
 
@@ -91,7 +145,8 @@ Send each part to its owner. Every item is checked again by the preflight
   (`AI.ExistingResourceId`, `AI.ExistingChatDeployment`, `AI.ExistingEmbeddingDeployment`). The deployment points the app
   at it and gives the app's identity *Cognitive Services OpenAI User* on it: the engineer needs *Role Based Access Control
   Administrator* there, or its owner runs the command the deployment prints. It needs a private endpoint your network
-  resolves. Without it, the deployment creates the models above; switching later is one setting and a re-run.
+  resolves. Without it, the deployment creates the models above; switching later is one setting and a re-run. How to
+  set up 50 PTUs step by step, with the prices: [E](#e-provisioned-throughput-50-ptus-in-sweden-central).
 
 - **Quota for the production size** ([What is deployed](#what-is-deployed)): **8 Azure SQL vCores** and **one Azure AI
   Search S1** service in West Europe, and **16 Microsoft Fabric capacity units** (F16) in the Fabric capacity's region
@@ -230,7 +285,7 @@ the private DNS zones, reached through Bastion or VPN, with local administrator 
 | Tool | Version | Required | What it is for |
 | --- | --- | --- | --- |
 | **Docker Desktop** | Current, Linux containers (WSL 2) | **Yes, installed and running** | Builds the app's image and pushes it to the private registry |
-| VS Code with **GitHub Copilot** (built in from VS Code 1.116) | Current | Yes | Runs the deployment with `/deploy-ai-workforce`, signed in with the Copilot Enterprise licence |
+| VS Code with **GitHub Copilot** (built in from VS Code 1.116) | Current | Yes | Runs the deployment (`/deploy-ai-workforce-unattended` or `/deploy-ai-workforce`), signed in with the Copilot Enterprise licence |
 | PowerShell | 7.4 or later | Yes | Runs the kit's scripts |
 | Azure CLI | 2.60 or later, with the `containerapp` extension and Bicep | Yes | Deploys and checks the Azure resources |
 | Git | Current | Yes | Clones and updates your private copy of this repository |
@@ -271,6 +326,9 @@ The default needs no domain, certificate or public DNS record. Only if you want 
   private DNS zone of the domain).
 
 ## B. Deploy with GitHub Copilot
+
+The guided way: Copilot runs each phase with you and waits for your "go" at each gate. To let it run on its own, use
+[Simple deployment](#simple-deployment) with the same parameter file.
 
 ### B1 Fill in the parameter file
 
@@ -409,9 +467,10 @@ keep the folder, or let the scripts read the outputs again from Azure).
 - **Roll back**: roll out the previous image tag (the data share and Azure SQL stay as they are):
   `./Deployment/scripts/Invoke-WorkforceDeployment.ps1 -Mode Deploy -ImageTag <previous-tag>`. The share's copies are in
   the Recovery Services vault (*Backup items*, *Restore Share*); Azure SQL restores to a point in time.
-- **Move the models to provisioned throughput (PTU)** once it is bought: set `AI.ExistingResourceId`,
-  `AI.ExistingChatDeployment` (and `AI.ExistingEmbeddingDeployment`), then `-Mode WhatIf` and `-Mode Deploy`. The app
-  calls that resource from then on; the deployments created before stay, and Data Zone Standard bills only what is used.
+- **Move the models to provisioned throughput (PTU)** once it is bought ([E](#e-provisioned-throughput-50-ptus-in-sweden-central)):
+  set `AI.ExistingResourceId`, `AI.ExistingChatDeployment` (and `AI.ExistingEmbeddingDeployment`), then `-Mode WhatIf`
+  and `-Mode Deploy`. The app calls that resource from then on; the deployments created before stay, and Data Zone
+  Standard bills only what is used.
 - **Change the infrastructure**: change the parameter file, check it, then `-Mode WhatIf` and `-Mode Deploy`. Every run
   keeps the callback address on Front Door and binds a custom domain again. Changing what Front Door publishes
   (`Publishing.Publish*`): run `Deploy-FrontDoor.ps1` again.
@@ -434,3 +493,92 @@ keep the folder, or let the scripts read the outputs again from Azure).
 
 When something fails, Copilot follows
 [copilot-deployment-instructions.md, section 5](copilot-deployment-instructions.md#5-when-something-fails).
+
+## E. Provisioned throughput: 50 PTUs in Sweden Central
+
+Provisioned throughput gives the agents' chat model its own reserved capacity at a fixed hourly price, instead of the
+pay-per-token Data Zone Standard deployment the kit creates. The Azure team sets it up once, in a resource of its own,
+before the deployment or later; the deployment then only points the app at it (step 7).
+
+### What a PTU is
+
+| Property | For this solution | What it means |
+| --- | --- | --- |
+| Provisioned throughput unit (PTU) | **50** | A unit of model processing capacity reserved for you: dedicated throughput and steady latency instead of shared pay-per-token capacity. PTUs aren't tied to a model: quota and reservations count PTUs. |
+| Model | `gpt-5.6-luna`, version `2026-07-09` | The agents' chat model. At least 15 PTUs, in steps of 5. |
+| Deployment type | **Data Zone Provisioned** | Prompts and answers are processed inside the EU data zone, like the kit's own models. *Global Provisioned* costs less but may process anywhere in Azure; *Regional Provisioned* isn't offered for this model in Sweden Central. |
+| Throughput | About **1.5 million input tokens a minute** | 30,000 input tokens a minute per PTU, and each output token counts as 6 input tokens. Latency target: 99% of requests faster than 100 tokens a second. The capacity calculator in the Foundry portal sizes it from your traffic. |
+| Quota | 50 PTUs of *Data Zone Provisioned Managed* in Sweden Central | The right to deploy that many PTUs, per subscription, region and deployment type. Quota isn't capacity: the capacity is taken when the deployment is created, and that can fail if the region has none free at that moment. |
+| Billing | Hourly, from creation to deletion | Billed per PTU-hour whether it's used or not; it can't be paused. Deleting or scaling down gives the capacity back, with no guarantee of getting it again. |
+| Reservation | 1 month or 1 year, **bought after** the deployment | A lower price for a number of PTUs of one deployment type in one region. It doesn't reserve capacity and isn't tied to a deployment or a model; PTUs above it are billed hourly. |
+| When it is full | HTTP 429 | At 100% use, the deployment answers 429 with a time to retry. *Spillover* (step 5) sends those requests to a standard deployment instead. Watch *Provisioned-managed utilization V2* in the resource's *Metrics*. |
+
+What 50 PTUs cost (USD list prices in Sweden Central, December 2026; your agreement's prices apply):
+
+| 50 PTUs | Data Zone Provisioned | Global Provisioned |
+| --- | --- | --- |
+| Hourly, no reservation | $1.20 per PTU-hour: about **$43,800 a month** | $1.00: about $36,500 a month |
+| 1-month reservation | $312 per PTU: **$15,600 a month** | $260: $13,000 a month |
+| 1-year reservation | $3,180 per PTU: **$159,000 a year** (about $13,250 a month) | $2,652: $132,600 a year (about $11,050 a month) |
+
+### Step by step
+
+Do it from the jump host, inside your network, in this order: the reservation comes last, once the deployment holds the
+capacity.
+
+1. **Rights and a resource group.** Whoever creates it needs *Contributor* (or *Cognitive Services Contributor*) on a
+   resource group of its own, for example `rg-ai-ptu-swc`: keep it apart from the AI Workforce's resource group, so that
+   redeploying or removing the solution never touches the PTU. Buying the reservation needs *Owner* or *Reservation
+   Purchaser* on the billing subscription.
+2. **The Foundry resource.** Azure portal, search **Foundry**, *Create*: the subscription and that resource group,
+   region **Sweden Central**, a name (for example `ai-workforce-ptu-swc`). On *Networking*: public access **Disabled**,
+   then **+ Add private endpoint**: region West Europe, your VNet and **subnet B**, target *account*, with its records in
+   the hub's privatelink zones (`privatelink.cognitiveservices.azure.com`, `privatelink.openai.azure.com` and
+   `privatelink.services.ai.azure.com`). *Review + create*.
+3. **Check the quota.** Foundry portal ([ai.azure.com](https://ai.azure.com), *New Foundry* on): *Manage*, *Quota*,
+   *Provisioned throughput unit*. Sweden Central must show at least **50 free** for *Data Zone Provisioned Managed*; if
+   not, select *Request quota* (or [aka.ms/oai/stuquotarequest](https://aka.ms/oai/stuquotarequest)) and wait for the
+   approval.
+4. **Deploy 50 PTUs.** Foundry portal, with the resource selected: *Build*, *Catalog*, *Model catalog*, search
+   `gpt-5.6-luna`, *Deploy*, *Custom settings*:
+   - Deployment name: `gpt-5.6-luna-ptu`
+   - Deployment type: **Data Zone Provisioned Throughput**
+   - Model version: `2026-07-09`
+   - Provisioned throughput units: **50**
+
+   Read the hourly price it shows, confirm it, and select *Deploy*. If the region has no capacity free, try again later:
+   the quota stays yours. The same in one command, from the jump host:
+
+   ```powershell
+   az cognitiveservices account deployment create `
+     --name ai-workforce-ptu-swc --resource-group rg-ai-ptu-swc `
+     --deployment-name gpt-5.6-luna-ptu --model-name gpt-5.6-luna `
+     --model-version 2026-07-09 --model-format OpenAI `
+     --sku-name DataZoneProvisionedManaged --sku-capacity 50
+   ```
+
+5. **Optional: spillover.** Deploy `gpt-5.6-luna` (`2026-07-09`) a second time in the same resource, as *Data Zone
+   Standard*, then turn on *Traffic spillover* in the PTU deployment's settings. Requests beyond the 50 PTUs then go
+   there, billed per token, instead of getting a 429.
+6. **Buy the reservation.** Azure portal, *Reservations*, *Add*, **Microsoft Foundry Provisioned Throughput**: the
+   billing subscription; the scope (that resource group, the subscription, or shared); region **Sweden Central**; the
+   **Data Zone** product, *Add to cart*; quantity **50**; the term (1 month or 1 year), monthly or upfront payment and
+   auto-renewal; *Review + buy*, *Buy now*. On an Enterprise Agreement, the *Reserved Instances* policy must be on.
+7. **Point the AI Workforce at it**, in [deployment.parameters.psd1](deployment.parameters.psd1), with the Foundry
+   resource's ID (`az cognitiveservices account show --name ai-workforce-ptu-swc --resource-group rg-ai-ptu-swc --query id --output tsv`
+   prints it):
+
+   ```powershell
+   AI = @{
+       ExistingResourceId          = '<the Foundry resource ID>'
+       ExistingChatDeployment      = 'gpt-5.6-luna-ptu'
+       ExistingEmbeddingDeployment = ''   # empty: the kit keeps creating text-embedding-3-small
+   }
+   ```
+
+   Then deploy ([Simple deployment](#simple-deployment)) or, on an existing deployment, run
+   `Invoke-WorkforceDeployment.ps1 -Mode WhatIf` and `-Mode Deploy` again. With `ExistingEmbeddingDeployment` empty,
+   the kit still creates `text-embedding-3-small` in its own account, so its quota ([A1](#a1-licences-and-subscription))
+   is still needed. The engineer needs *Role Based Access Control Administrator* on the Foundry resource, or its owner
+   runs the `az role assignment create` command the deployment prints. The preflight checks the resource, its
+   deployment, that the jump host reaches it privately, and that right.

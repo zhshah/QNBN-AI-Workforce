@@ -161,7 +161,7 @@ Pro or Enterprise**.
 | Tool | Version | Required | What it is for |
 | --- | --- | --- | --- |
 | **Docker Desktop** | Current, Linux containers (WSL 2) | **Yes, installed and running** | Builds the app's image and pushes it to the private registry |
-| Visual Studio Code with GitHub Copilot and GitHub Copilot Chat | Current | Yes | Runs the deployment with `/deploy-ai-workforce`, signed in with the GitHub Copilot Enterprise licence |
+| Visual Studio Code with GitHub Copilot (built in from VS Code 1.116) | Current | Yes | Runs the deployment with `/deploy-ai-workforce`, signed in with the GitHub Copilot Enterprise licence |
 | PowerShell | 7.4 or later | Yes | Runs the deployment kit's scripts |
 | Azure CLI | 2.60 or later, with the `containerapp` extension and Bicep | Yes | Deploys and checks the Azure resources |
 | Git | Current | Yes | Clones and updates QNBN's private copy of this repository |
@@ -174,20 +174,21 @@ Pro or Enterprise**.
   or Business) for the engineer who deploys.
 - A **Linux** jump host works too: Docker Engine (free) takes Docker Desktop's place, with PowerShell 7 and the Azure CLI.
 
-Install them, then start Docker Desktop (a restart may be needed the first time) and check that `docker version` shows
-its Server section. The kit's preflight (`./Deployment/scripts/Test-AzurePrerequisites.ps1`) checks every tool again
-before anything is deployed.
+**Set up the jump host with one script.** In Windows PowerShell (a normal window, not *Run as administrator*), from the
+repository's root:
 
 ```powershell
-winget install -e --id Docker.DockerDesktop
-winget install -e --id Microsoft.VisualStudioCode
-winget install -e --id Git.Git
-winget install -e --id Microsoft.PowerShell
-winget install -e --id Microsoft.AzureCLI
-winget install -e --id OpenJS.NodeJS.LTS    # optional
-az extension add --name containerapp --upgrade; az bicep install
-docker version; pwsh --version; az version; git --version
+powershell -ExecutionPolicy Bypass -File .\Deployment\Setup-DevMachine.ps1
 ```
+
+[Deployment/Setup-DevMachine.ps1](Deployment/Setup-DevMachine.ps1) checks every tool above and installs only what is
+missing, from each vendor's official download after checking the installer's digital signature: PowerShell 7 (LTS),
+the Azure CLI with Bicep and the `containerapp` extension, Git, WSL, Docker Desktop, and VS Code if it is missing.
+Windows asks for administrator rights once; Node.js isn't installed, as the deployment doesn't need it. After WSL or
+Docker Desktop is installed, restart Windows and run it again: it starts Docker Desktop (accept Docker's agreement the
+first time) and ends with `RESULT: PASS`. Without Git yet, download the repository as a ZIP from GitHub to run it, then
+clone the repository. The kit's preflight (`./Deployment/scripts/Test-AzurePrerequisites.ps1`) checks every tool again
+before anything is deployed.
 
 ## Documentation
 

@@ -72,7 +72,7 @@ export const PREREQUISITES = [
       { text: "Subnet A, /27: dedicated to Azure Container Apps and delegated to `Microsoft.App/environments`, with outbound traffic through your firewall.", who: "Network team" },
       { text: "Subnet B, /26: shared by every private endpoint.", who: "Network team" },
       { text: "The resource ID of the VNet your DNS resolver uses (`Network.DnsResolverVNetId`): the deployment links the zones to it, including the Container Apps environment's own zone, so people reach the console's private address.", who: "Network team" },
-      { text: "A jump host in the VNet (Windows 10 or 11, Pro or Enterprise), reached through Bastion or VPN: VS Code with GitHub Copilot, Git, Azure CLI and PowerShell 7, and **Docker Desktop, installed and running** (it builds the image and pushes it to the private registry; its licence is paid for larger organisations), with internet access to Azure, GitHub and GitHub Copilot, npm and Docker Hub (the guide lists the addresses).", who: "Infrastructure team" },
+      { text: "A jump host in the VNet (Windows 10 or 11, Pro or Enterprise), reached through Bastion or VPN: VS Code with GitHub Copilot, Git, Azure CLI and PowerShell 7, and **Docker Desktop, installed and running** (it builds the image and pushes it to the private registry; its licence is paid for larger organisations), with internet access to Azure, GitHub and GitHub Copilot, PyPI, npm and Docker Hub (the guide lists the addresses). `Deployment/Setup-DevMachine.ps1` installs the tools and checks them.", who: "Infrastructure team" },
     ],
   },
   {

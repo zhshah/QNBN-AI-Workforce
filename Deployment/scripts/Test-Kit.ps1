@@ -4,7 +4,8 @@
     together. Nothing touches Azure; for CI and before every change to the kit.
 
 .DESCRIPTION
-    1. Every kit script, the module and scripts/deploy-enterprise.ps1 parse.
+    1. Every kit script, the module, scripts/deploy-enterprise.ps1 and Deployment/Setup-DevMachine.ps1 parse, and the
+       setup script still runs in Windows PowerShell 5.1 (ASCII, no PowerShell 7 syntax): it installs PowerShell 7.
     2. The module's derived values: the published paths (the callbacks, /brand-assets/* included, never the console),
        the callback host (the custom domain, else Front Door's name from the state), and the enterprise script's
        arguments with and without Front Door's name (CallbackHostName, DnsLinkVNetId), which the script accepts.
@@ -60,13 +61,32 @@ try {
     Write-Host '=== AI Workforce deployment kit: self-test (offline) ===' -ForegroundColor Cyan
 
     Write-Host '==> The scripts parse' -ForegroundColor Cyan
-    $files = @(Get-ChildItem -Path $kit -Include '*.ps1', '*.psm1' -File -Recurse) + @(Get-Item (Join-Path (Join-Path $root 'scripts') 'deploy-enterprise.ps1'))
+    $setup = Join-Path (Split-Path -Parent $kit) 'Setup-DevMachine.ps1'
+    $files = @(Get-ChildItem -Path $kit -Include '*.ps1', '*.psm1' -File -Recurse) + @(Get-Item (Join-Path (Join-Path $root 'scripts') 'deploy-enterprise.ps1')) + @(Get-Item $setup)
     foreach ($file in $files) {
         Test-That "$($file.Name) parses" {
             $errors = $null
             $null = [System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$null, [ref]$errors)
             if ($errors.Count) { throw (($errors | Select-Object -First 3 | ForEach-Object { "line $($_.Extent.StartLineNumber): $($_.Message)" }) -join '; ') }
         }
+    }
+    Test-That 'Setup-DevMachine.ps1 runs in Windows PowerShell 5.1 (it installs PowerShell 7)' {
+        $bytes = [System.IO.File]::ReadAllBytes($setup)
+        $high = [array]::FindIndex($bytes, [Predicate[byte]] { param($b) $b -gt 127 })
+        if ($high -ge 0) { throw "a non-ASCII character at byte ${high}: Windows PowerShell reads a file without a BOM as ANSI" }
+        $ast = [System.Management.Automation.Language.Parser]::ParseFile($setup, [ref]$null, [ref]$null)
+        $newer = @($ast.FindAll({
+                    param($n)
+                    $n -is [System.Management.Automation.Language.TernaryExpressionAst] -or $n -is [System.Management.Automation.Language.PipelineChainAst] -or
+                    ($n -is [System.Management.Automation.Language.BinaryExpressionAst] -and $n.Operator -eq 'QuestionQuestion') -or
+                    ($n -is [System.Management.Automation.Language.AssignmentStatementAst] -and $n.Operator -eq 'QuestionQuestionEquals') -or
+                    (($n -is [System.Management.Automation.Language.MemberExpressionAst] -or $n -is [System.Management.Automation.Language.IndexExpressionAst]) -and $n.NullConditional) -or
+                    ($n -is [System.Management.Automation.Language.CommandParameterAst] -and $n.ParameterName -in 'Parallel', 'AsHashtable', 'SkipCertificateCheck', 'SkipHttpErrorCheck', 'AsByteStream', 'AdditionalChildPath') -or
+                    ($n -is [System.Management.Automation.Language.VariableExpressionAst] -and $n.VariablePath.UserPath -in 'IsWindows', 'IsLinux', 'IsMacOS', 'IsCoreCLR')
+                }, $true))
+        if ($newer.Count) { throw ('PowerShell 7 only, line ' + (($newer | ForEach-Object { $_.Extent.StartLineNumber } | Select-Object -Unique) -join ', ')) }
+        if ($ast.ScriptRequirements -and $ast.ScriptRequirements.RequiredPSVersion -and $ast.ScriptRequirements.RequiredPSVersion.Major -gt 5) { throw '#Requires a version above 5.1' }
+        'ASCII, Windows PowerShell 5.1 syntax'
     }
 
     Write-Host "==> The module's derived values" -ForegroundColor Cyan

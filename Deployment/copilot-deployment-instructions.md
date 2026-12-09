@@ -60,7 +60,9 @@ Check with the engineer, and say what is missing:
 - This is the **jump host** (inside the network): `Resolve-DnsName login.microsoftonline.com` answers, and the
   repository is the organisation's private copy.
 - The tools: `pwsh --version` (7.4+), `az version` (2.60+), `docker info` (the daemon answers; needed for the private
-  registry), `node --version` (24), `git --version`.
+  registry), `git --version`, and `node --version` (24, optional). If one is missing, the engineer runs, in their own
+  Windows PowerShell (it asks for administrator rights once):
+  `powershell -ExecutionPolicy Bypass -File .\Deployment\Setup-DevMachine.ps1` (README A6).
 - The engineer is signed in: `az account show --query "{tenant:tenantId, user:user.name, subscription:id}"`. If not, they
   run `az login --tenant <Azure.TenantId>` in their own terminal.
 - Part A of [README.md](README.md) is done (A1 to A6; A7 only with a custom domain), and the parameter file is filled in.

@@ -130,8 +130,10 @@ Private Link.
 | For | Hosts (HTTPS 443) |
 | --- | --- |
 | Azure | `management.azure.com`, `login.microsoftonline.com`, `*.login.microsoftonline.com`, `graph.microsoft.com`, `aka.ms`, `azcliprod.blob.core.windows.net`, `azcliextensionsync.blob.core.windows.net`, `downloads.bicep.azure.com` |
+| The Azure CLI's `containerapp` extension (its Python packages) | `pypi.org`, `files.pythonhosted.org` |
 | GitHub and GitHub Copilot | `github.com`, `*.github.com`, `*.githubusercontent.com`, `*.githubassets.com`, `*.githubcopilot.com`, `default.exp-tas.com` ([GitHub's list](https://docs.github.com/en/copilot/reference/copilot-allowlist-reference)) |
 | VS Code and its extensions | `update.code.visualstudio.com`, `marketplace.visualstudio.com`, `*.gallerycdn.vsassets.io`, `*.vscode-cdn.net` |
+| Installing the tools, once ([A6](#a6-jump-host)) | `desktop.docker.com` (Docker Desktop), `vscode.download.prss.microsoft.com` (VS Code, only if it is missing); PowerShell, Git and WSL come from GitHub and the Azure CLI from `aka.ms` (above) |
 | The image build | `registry-1.docker.io`, `auth.docker.io`, `production.cloudflare.docker.com` (the Node.js base image), `registry.npmjs.org` |
 | The checks | `*.azurefd.net` (the smoke test through Front Door), `*.azurecontainerapps.dev` (`az containerapp exec`) |
 | Exchange (only if the mail grant runs there) | `outlook.office365.com`, `www.powershellgallery.com` |
@@ -203,7 +205,7 @@ the private DNS zones, reached through Bastion or VPN, with local administrator 
 | Tool | Version | Required | What it is for |
 | --- | --- | --- | --- |
 | **Docker Desktop** | Current, Linux containers (WSL 2) | **Yes, installed and running** | Builds the app's image and pushes it to the private registry |
-| VS Code with **GitHub Copilot** and **GitHub Copilot Chat** | Current | Yes | Runs the deployment with `/deploy-ai-workforce`, signed in with the Copilot Enterprise licence |
+| VS Code with **GitHub Copilot** (built in from VS Code 1.116) | Current | Yes | Runs the deployment with `/deploy-ai-workforce`, signed in with the Copilot Enterprise licence |
 | PowerShell | 7.4 or later | Yes | Runs the kit's scripts |
 | Azure CLI | 2.60 or later, with the `containerapp` extension and Bicep | Yes | Deploys and checks the Azure resources |
 | Git | Current | Yes | Clones and updates your private copy of this repository |
@@ -215,19 +217,20 @@ the private DNS zones, reached through Bastion or VPN, with local administrator 
   need a paid Docker subscription for the engineer ([A1](#a1-licences-and-subscription)).
 - A **Linux** jump host works too: Docker Engine (free) takes Docker Desktop's place, with PowerShell 7 and the Azure CLI.
 
-Install them, then start Docker Desktop (a restart may be needed the first time) and check that `docker version` shows
-its Server section. The preflight (phase 4.2) checks every tool again.
+**Set it up with one script.** On the jump host, in Windows PowerShell (a normal window, not *Run as administrator*),
+from the repository's root:
 
 ```powershell
-winget install -e --id Docker.DockerDesktop
-winget install -e --id Microsoft.VisualStudioCode
-winget install -e --id Git.Git
-winget install -e --id Microsoft.PowerShell
-winget install -e --id Microsoft.AzureCLI
-winget install -e --id OpenJS.NodeJS.LTS    # optional
-az extension add --name containerapp --upgrade; az bicep install
-docker version; pwsh --version; az version; git --version
+powershell -ExecutionPolicy Bypass -File .\Deployment\Setup-DevMachine.ps1
 ```
+
+[Setup-DevMachine.ps1](Setup-DevMachine.ps1) checks every tool and installs only what is missing, from each vendor's
+official download after checking the installer's digital signature: PowerShell 7 (LTS), the Azure CLI with Bicep and
+the `containerapp` extension, Git, WSL, Docker Desktop, and VS Code if it is missing. Windows asks for administrator
+rights once. It doesn't install Node.js (the deployment doesn't need it). After WSL or Docker Desktop is installed,
+restart Windows and run it again: it starts Docker Desktop (accept Docker's agreement the first time) and ends with
+`RESULT: PASS`. `-CheckOnly` only reports. Without Git yet, download the repository as a ZIP from GitHub (or just this
+file) to run it, then clone the repository ([B2](#b2-start-copilot)). The preflight (phase 4.2) checks every tool again.
 
 ### A7 Optional custom domain
 
